@@ -1,7 +1,7 @@
 const axios = require('axios');
 const https = require('https');
 const dns = require('dns');
-const { TonClient, WalletContractV5R1, WalletContractV4, internal } = require('@ton/ton');
+const { WalletContractV5R1, WalletContractV4, internal, external, beginCell, storeMessage } = require('@ton/ton');
 const { Cell } = require('@ton/core');
 const { mnemonicToPrivateKey } = require('@ton/crypto');
 const config = require('../config');
@@ -504,6 +504,120 @@ class FragmentService {
   }
 
   /**
+   * Hamyon balansi va seqno raqamini 429 (Rate Limit) xatosisiz olish
+   * (1-usul: TonAPI, 2-usul: Toncenter getWalletInformation)
+   */
+  async _fetchWalletBalanceAndSeqno(address) {
+    // 1. TonAPI orqali (Rate-limit yo'q va juda tez)
+    try {
+      const [accRes, seqRes] = await Promise.all([
+        axios.get(`https://tonapi.io/v2/accounts/${encodeURIComponent(address)}`, {
+          httpsAgent: fragmentHttpsAgent,
+          timeout: 10000
+        }),
+        axios
+          .get(`https://tonapi.io/v2/wallet/${encodeURIComponent(address)}/seqno`, {
+            httpsAgent: fragmentHttpsAgent,
+            timeout: 10000
+          })
+          .catch(() => ({ data: { seqno: 0 } }))
+      ]);
+
+      if (accRes.data && accRes.data.balance !== undefined) {
+        const balanceNano = BigInt(accRes.data.balance || '0');
+        const seqno = Number(seqRes.data?.seqno || 0);
+        const state = accRes.data.status || 'active';
+        return { balanceNano, seqno, state };
+      }
+    } catch (e) {}
+
+    // 2. Zaxira: Toncenter getWalletInformation (bitta so'rovda ham balans, ham seqno keladi)
+    const headers = {};
+    if (config.fragment.toncenterApiKey) {
+      headers['X-API-Key'] = config.fragment.toncenterApiKey;
+    }
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const res = await axios.get(
+          `https://toncenter.com/api/v2/getWalletInformation?address=${encodeURIComponent(address)}`,
+          { headers, httpsAgent: fragmentHttpsAgent, timeout: 10000 }
+        );
+        if (res.data?.ok && res.data?.result) {
+          return {
+            balanceNano: BigInt(res.data.result.balance || '0'),
+            seqno: Number(res.data.result.seqno || 0),
+            state: res.data.result.account_state || 'active'
+          };
+        }
+      } catch (err) {
+        if (err.response?.status === 429 && attempt < 2) {
+          await new Promise(r => setTimeout(r, 1300 * (attempt + 1)));
+          continue;
+        }
+        throw err;
+      }
+    }
+
+    throw new Error('TON tarmog\'idan hamyon ma\'lumotlarini olib bo\'lmadi');
+  }
+
+  /**
+   * Imzolangan BOC tranzaksiyani TON blokcheyniga yuborish (TonAPI + Toncenter fallback bilan)
+   */
+  async _broadcastSignedBoc(bocBase64) {
+    // 1. TonAPI orqali yuborish (429 cheklovisiz)
+    try {
+      const res = await axios.post(
+        'https://tonapi.io/v2/blockchain/message',
+        { boc: bocBase64 },
+        {
+          headers: { 'Content-Type': 'application/json' },
+          httpsAgent: fragmentHttpsAgent,
+          timeout: 15000
+        }
+      );
+      if (res.status >= 200 && res.status < 300) {
+        return { ok: true, provider: 'tonapi.io' };
+      }
+    } catch (tonApiErr) {
+      console.warn('[FragmentService] TonAPI broadcast fallback to Toncenter:', tonApiErr.response?.data || tonApiErr.message);
+    }
+
+    // 2. Zaxira: Toncenter sendBoc orqali yuborish (429 bo'lsa kutib qayta urinadi)
+    const headers = { 'Content-Type': 'application/json' };
+    if (config.fragment.toncenterApiKey) {
+      headers['X-API-Key'] = config.fragment.toncenterApiKey;
+    }
+
+    let lastErr = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        if (attempt > 0) {
+          await new Promise(r => setTimeout(r, 1400 * attempt));
+        }
+        const res = await axios.post(
+          'https://toncenter.com/api/v2/sendBoc',
+          { boc: bocBase64 },
+          { headers, httpsAgent: fragmentHttpsAgent, timeout: 15000 }
+        );
+        if (res.data?.ok) {
+          return { ok: true, provider: 'toncenter.com' };
+        }
+      } catch (err) {
+        lastErr = err;
+        if (err.response?.status === 429) {
+          continue;
+        }
+        break;
+      }
+    }
+
+    const errMsg = lastErr?.response?.data?.error || lastErr?.message || 'TON blokcheyniga tranzaksiya yuborishda xatolik';
+    throw new Error(errMsg);
+  }
+
+  /**
    * TON Hamyon balansini va ma'lumotlarini olish
    */
   async getWalletInfo() {
@@ -527,21 +641,11 @@ class FragmentService {
 
     if (derivedAddress) {
       try {
-        const headers = {};
-        if (config.fragment.toncenterApiKey) {
-          headers['X-API-Key'] = config.fragment.toncenterApiKey;
-        }
-        const res = await axios.get(
-          `https://toncenter.com/api/v2/getAddressInformation?address=${encodeURIComponent(derivedAddress)}`,
-          { headers, httpsAgent: fragmentHttpsAgent, timeout: 10000 }
-        );
-        if (res.data?.ok && res.data?.result) {
-          balanceNano = BigInt(res.data.result.balance || '0');
-          balanceTon = Number(balanceNano) / 1e9;
-          state = res.data.result.state || 'active';
-        }
+        const info = await this._fetchWalletBalanceAndSeqno(derivedAddress);
+        balanceNano = info.balanceNano;
+        balanceTon = Number(balanceNano) / 1e9;
+        state = info.state;
       } catch (err) {
-        // Zaxira sifatida fragment-api.uz wallet/balance dan olish
         if (config.fragment.apiUzKey) {
           const fb = await axios
             .post(
@@ -578,16 +682,9 @@ class FragmentService {
       throw new Error('FRAGMENT_WALLET_MNEMONIC .env faylida kiritilmagan!');
     }
 
-    const { wallet, keyPair } = await this._resolveWalletFromMnemonic(mnemonicStr);
+    const { wallet, keyPair, address: fromAddress } = await this._resolveWalletFromMnemonic(mnemonicStr);
+    const { balanceNano, seqno } = await this._fetchWalletBalanceAndSeqno(fromAddress);
 
-    const endpoint = 'https://toncenter.com/api/v2/jsonRPC';
-    const client = new TonClient({
-      endpoint,
-      apiKey: config.fragment.toncenterApiKey || undefined
-    });
-
-    const contract = client.open(wallet);
-    const balanceNano = await contract.getBalance();
     const requiredNano = BigInt(amountNano);
     const gasReserveNano = 12000000n; // ~0.012 TON blokcheyn komissiyasi (gaz) uchun
 
@@ -595,15 +692,15 @@ class FragmentService {
       const haveTon = (Number(balanceNano) / 1e9).toFixed(4);
       const needTon = (Number(requiredNano + gasReserveNano) / 1e9).toFixed(4);
       throw new Error(
-        `TON hamyonda mablag' yetarli emas! Mavjud: ${haveTon} TON, Kerak: ${needTon} TON (Hamyon: ${wallet.address.toString({ bounceable: false })})`
+        `TON hamyonda mablag' yetarli emas! Mavjud: ${haveTon} TON, Kerak: ${needTon} TON (Hamyon: ${fromAddress})`
       );
     }
 
-    const seqno = await contract.getSeqno();
     const bodyCell = parsePayloadCell(payloadBase64);
     const refCode = extractRefFromPayload(bodyCell);
 
-    await contract.sendTransfer({
+    // Tranzaksiyani xotirada (offline) imzolab BOC yaratish — RPC chaqiruvsiz!
+    const transferCell = wallet.createTransfer({
       seqno,
       secretKey: keyPair.secretKey,
       messages: [
@@ -616,9 +713,21 @@ class FragmentService {
       ]
     });
 
+    const extMsg = external({
+      to: wallet.address,
+      init: seqno === 0 ? wallet.init : undefined,
+      body: transferCell
+    });
+
+    const signedBocBase64 = beginCell().store(storeMessage(extMsg)).endCell().toBoc().toString('base64');
+
+    // Blokcheynga yuborish (TonAPI -> Toncenter fallback)
+    await this._broadcastSignedBoc(signedBocBase64);
+
     return {
       seqno,
-      fromAddress: wallet.address.toString({ bounceable: false }),
+      boc: signedBocBase64,
+      fromAddress,
       toAddress,
       amountTon: (Number(requiredNano) / 1e9).toFixed(4),
       refCode
@@ -709,6 +818,16 @@ class FragmentService {
       amountNano: txMsg.amount,
       payloadBase64: txMsg.payload
     });
+
+    // Fragment.com ga BOC tasdig'ini yuborish (ixtiyoriy tezlashtirish)
+    if (txResult.boc) {
+      this.apiRequest('confirmReq', { id: reqId, boc: txResult.boc }, '/premium/gift').catch(() => {});
+    }
+
+    // Fragment.com ga BOC tasdig'ini yuborish (ixtiyoriy tezlashtirish)
+    if (txResult.boc) {
+      this.apiRequest('confirmReq', { id: reqId, boc: txResult.boc }, '/stars/buy').catch(() => {});
+    }
 
     return {
       id: txResult.refCode || reqId,
@@ -808,6 +927,16 @@ class FragmentService {
       amountNano: txMsg.amount,
       payloadBase64: txMsg.payload
     });
+
+    // Fragment.com ga BOC tasdig'ini yuborish (ixtiyoriy tezlashtirish)
+    if (txResult.boc) {
+      this.apiRequest('confirmReq', { id: reqId, boc: txResult.boc }, '/premium/gift').catch(() => {});
+    }
+
+    // Fragment.com ga BOC tasdig'ini yuborish (ixtiyoriy tezlashtirish)
+    if (txResult.boc) {
+      this.apiRequest('confirmReq', { id: reqId, boc: txResult.boc }, '/stars/buy').catch(() => {});
+    }
 
     return {
       id: txResult.refCode || reqId,
