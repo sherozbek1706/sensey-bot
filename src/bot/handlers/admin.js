@@ -2,6 +2,7 @@ const keyboards = require('../keyboards');
 const repo = require('../../db/repository');
 const resellerApi = require('../../services/resellerApi');
 const seenSmsApi = require('../../services/seenSmsApi');
+const fragmentService = require('../../services/fragmentService');
 const smmService = require('../../services/smmService');
 const catalogService = require('../../services/catalogService');
 const config = require('../../config');
@@ -48,6 +49,66 @@ function registerAdminHandlers(bot) {
       await ctx.reply('Statistikani olishda xatolik.');
     }
   });
+
+  // Fragment.com & TON Hamyon holati va narxlar
+  async function showFragmentAdminStatus(ctx) {
+    if (ctx.from.id !== config.adminId) return;
+    try {
+      const [pkgData, wallet, session] = await Promise.all([
+        fragmentService.getAllPackages(true),
+        fragmentService.getWalletInfo(),
+        fragmentService.ensureSession(false).catch(() => null)
+      ]);
+
+      const starsPct = Math.round((pkgData.starsMultiplier - 1) * 100);
+      const premPct = Math.round((pkgData.premiumMultiplier - 1) * 100);
+      const maxStarsAffordable = pkgData.tonRate > 0
+        ? Math.max(0, Math.floor(((wallet.balanceTon - 0.015) * pkgData.tonRate) / 0.015))
+        : 0;
+
+      const sampleQuantities = [50, 100, 200, 500, 1000];
+      const sampleStarsLines = sampleQuantities
+        .map(q => {
+          const p = pkgData.stars.find(s => s.quantity === q) || fragmentService.calculateStarsPackagePricing(q, pkgData.tonRate);
+          return `• <b>${q} ⭐️:</b> ${smmService.formatUzs(p.retailPrice)} <i>(tannarx: ${smmService.formatUzs(p.wholesalePrice)}, foyda: +${smmService.formatUzs(p.profit)})</i>`;
+        })
+        .join('\n');
+
+      const samplePremLines = (pkgData.premium || [])
+        .map(p => {
+          return `• <b>${p.months} oy:</b> ${smmService.formatUzs(p.retailPrice)} <i>(tannarx: ${smmService.formatUzs(p.wholesalePrice)}, foyda: +${smmService.formatUzs(p.profit)})</i>`;
+        })
+        .join('\n');
+
+      const text =
+        `⭐️ <b>Fragment.com & TON Hamyon holati:</b>\n\n` +
+        `👤 <b>Fragment akkaunt:</b> ${session?.accountName ? `✅ ${session.accountName}` : '⚠️ Cookie tekshirilmagan'}\n` +
+        `⚙️ <b>Ishlash rejimi:</b> <code>${config.fragment.mode.toUpperCase()}</code>\n` +
+        `💎 <b>Fragment TON kursi:</b> <code>1 TON = $${pkgData.tonRate.toFixed(4)}</code>\n` +
+        `💵 <b>USD kursi (.env):</b> <code>1 USD = ${smmService.formatUzs(pkgData.usdToUzsRate)}</code>\n\n` +
+        `👛 <b>TON Hamyon (${wallet.walletVersion}):</b>\n` +
+        `<code>${wallet.address || 'Kiritilmagan'}</code>\n` +
+        `💰 <b>TON Balans:</b> <b>${wallet.balanceTon.toFixed(4)} TON</b> (~${maxStarsAffordable} ⭐️ ga yetadi)\n\n` +
+        `📈 <b>Foyda sozlamalari (.env):</b>\n` +
+        `• Stars foyda: <code>+${starsPct}%</code> (<code>STARS_PROFIT_MULTIPLIER=${config.fragment.starsProfitMultiplier}</code>)\n` +
+        `• Premium foyda: <code>+${premPct}%</code> (<code>PREMIUM_PROFIT_MULTIPLIER=${config.fragment.premiumProfitMultiplier}</code>)\n\n` +
+        `⭐️ <b>Stars narxlari (Mijozga / Tannarx / Foyda):</b>\n${sampleStarsLines}\n\n` +
+        `💎 <b>Premium narxlari:</b>\n${samplePremLines}`;
+
+      await ctx.replyWithHTML(text);
+    } catch (error) {
+      console.error('[AdminFragmentStatus] xatolik:', error);
+      await ctx.reply(`Fragment holatini tekshirishda xatolik: ${error.message}`);
+    }
+  }
+
+  bot.action('admin_fragment_status', async (ctx) => {
+    if (ctx.from.id !== config.adminId) return;
+    await ctx.answerCbQuery('Fragment.com tekshirilmoqda...');
+    await showFragmentAdminStatus(ctx);
+  });
+
+  bot.command('fragment', showFragmentAdminStatus);
 
   // SeenSMS balansi
   bot.action('admin_seensms_balance', async (ctx) => {

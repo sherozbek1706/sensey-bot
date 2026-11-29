@@ -5,6 +5,7 @@ const catalogService = require('../../services/catalogService');
 const smmService = require('../../services/smmService');
 const resellerApi = require('../../services/resellerApi');
 const seenSmsApi = require('../../services/seenSmsApi');
+const fragmentService = require('../../services/fragmentService');
 const { notifySalesChannel } = require('../../services/channelNotifier');
 const keyboards = require('../../bot/keyboards');
 const config = require('../../config');
@@ -441,55 +442,26 @@ router.post('/deposit', async (req, res) => {
   }
 });
 
-// Stars & Premium kesh
-let starsCache = { data: null, lastFetched: 0 };
-
-function getStarsMultiplier() {
-  let m = Number(config.seenSms.starsProfitMultiplier) || 1.15;
-  if (m > 0 && m < 1) return 1 + m;
-  return m > 0 ? m : 1.15;
-}
-
 /**
- * 8. Telegram Stars va Premium paketlari hamda narxlari
+ * 8. Telegram Stars va Premium paketlari hamda narxlari (Fragment.com orqali)
  */
 router.get('/stars/packages', async (req, res) => {
   try {
-    const now = Date.now();
-    if (!starsCache.data || now - starsCache.lastFetched > 5 * 60 * 1000) {
-      const [rawStars, rawPremium] = await Promise.all([
-        seenSmsApi.getStarsPrices(),
-        seenSmsApi.getPremiumPrices()
-      ]);
-      starsCache.data = { rawStars: rawStars || [], rawPremium: rawPremium || [] };
-      starsCache.lastFetched = now;
-    }
-
-    const mult = getStarsMultiplier();
-    const stars = (starsCache.data.rawStars || []).map(item => {
-      const wholesalePrice = Number(item.price) || 0;
-      const retailPrice = Math.round((wholesalePrice * mult) / 100) * 100;
-      return {
-        quantity: Number(item.quantity),
-        wholesalePrice,
-        retailPrice
-      };
-    });
-
-    const premium = (starsCache.data.rawPremium || []).map(item => {
-      const wholesalePrice = Number(item.price) || 0;
-      const retailPrice = Math.round((wholesalePrice * mult) / 100) * 100;
-      return {
-        months: Number(item.months),
-        wholesalePrice,
-        retailPrice
-      };
-    });
+    const force = req.query.refresh === 'true';
+    const pkgData = await fragmentService.getAllPackages(force);
 
     res.json({
       success: true,
-      stars,
-      premium
+      tonRate: pkgData.tonRate,
+      usdToUzsRate: pkgData.usdToUzsRate,
+      starsMultiplier: pkgData.starsMultiplier,
+      premiumMultiplier: pkgData.premiumMultiplier,
+      minCustomStars: pkgData.minCustomStars,
+      maxCustomStars: pkgData.maxCustomStars,
+      retailPerStarUzs: pkgData.retailPerStarUzs,
+      wholesalePerStarUzs: pkgData.wholesalePerStarUzs,
+      stars: pkgData.stars,
+      premium: pkgData.premium
     });
   } catch (err) {
     console.error('[WebApp Stars Packages Error]:', err);
@@ -498,7 +470,7 @@ router.get('/stars/packages', async (req, res) => {
 });
 
 /**
- * 9. Qabul qiluvchi Telegram @username ni tekshirish (avatar va ism)
+ * 9. Qabul qiluvchi Telegram @username ni tekshirish (Fragment.com avatar va ism)
  */
 router.get('/stars/check-user', async (req, res) => {
   try {
@@ -509,7 +481,7 @@ router.get('/stars/check-user', async (req, res) => {
       return res.status(400).json({ found: false, error: 'Username kamida 3 ta belgidan iborat bo\'lishi kerak' });
     }
 
-    const info = await seenSmsApi.checkTelegramUser(username, type);
+    const info = await fragmentService.checkTelegramUser(username, type);
     res.json(info);
   } catch (err) {
     res.json({ found: false, error: err.message });
@@ -517,7 +489,7 @@ router.get('/stars/check-user', async (req, res) => {
 });
 
 /**
- * 10. Telegram Stars yoki Premium xarid qilish
+ * 10. Telegram Stars yoki Premium xarid qilish (Fragment.com + TON hamyon orqali)
  */
 router.post('/buy/stars', async (req, res) => {
   try {
@@ -530,29 +502,42 @@ router.post('/buy/stars', async (req, res) => {
       return res.status(400).json({ error: 'Qabul qiluvchi Telegram @username ni kiriting' });
     }
 
-    // Paket narxini aniqlash
-    const mult = getStarsMultiplier();
+    const pkgData = await fragmentService.getAllPackages(false);
     let wholesaleCost = 0;
     let retailTotal = 0;
+    let priceTon = 0;
+    let priceUsd = 0;
     let itemTitle = '';
     let unitQty = 1;
 
     if (isPremium) {
-      const rawPremium = starsCache.data?.rawPremium || (await seenSmsApi.getPremiumPrices());
-      const pkg = (rawPremium || []).find(p => Number(p.months) === Number(months));
-      if (!pkg) return res.status(400).json({ error: 'Premium muddati noto\'g\'ri tanlandi' });
-      wholesaleCost = Number(pkg.price);
-      retailTotal = Math.round((wholesaleCost * mult) / 100) * 100;
+      const m = Number(months);
+      const pkg = (pkgData.premium || []).find(p => Number(p.months) === m);
+      if (!pkg) {
+        return res.status(400).json({ error: 'Premium muddati noto\'g\'ri tanlandi (3, 6 yoki 12 oy)' });
+      }
+      wholesaleCost = pkg.wholesalePrice;
+      retailTotal = pkg.retailPrice;
+      priceTon = pkg.priceTon;
+      priceUsd = pkg.priceUsd;
       itemTitle = `💎 Telegram Premium (${pkg.months} oy)`;
-      unitQty = Number(pkg.months);
+      unitQty = pkg.months;
     } else {
-      const rawStars = starsCache.data?.rawStars || (await seenSmsApi.getStarsPrices());
-      const pkg = (rawStars || []).find(s => Number(s.quantity) === Number(quantity));
-      if (!pkg) return res.status(400).json({ error: 'Stars miqdori noto\'g\'ri tanlandi' });
-      wholesaleCost = Number(pkg.price);
-      retailTotal = Math.round((wholesaleCost * mult) / 100) * 100;
-      itemTitle = `⭐️ Telegram Stars (${pkg.quantity} ⭐️)`;
-      unitQty = Number(pkg.quantity);
+      const qty = parseInt(quantity, 10);
+      const minStars = pkgData.minCustomStars || 50;
+      const maxStars = pkgData.maxCustomStars || 1000000;
+      if (isNaN(qty) || qty < minStars || qty > maxStars) {
+        return res.status(400).json({
+          error: `Stars miqdori kamida ${minStars} va ko'pi bilan ${maxStars.toLocaleString()} oralig'ida bo'lishi kerak`
+        });
+      }
+      const calc = fragmentService.calculateStarsPackagePricing(qty, pkgData.tonRate);
+      wholesaleCost = calc.wholesalePrice;
+      retailTotal = calc.retailPrice;
+      priceTon = calc.priceTon;
+      priceUsd = calc.priceUsd;
+      itemTitle = `⭐️ Telegram Stars (${qty.toLocaleString()} ⭐️)`;
+      unitQty = qty;
     }
 
     const profit = retailTotal - wholesaleCost;
@@ -567,7 +552,7 @@ router.post('/buy/stars', async (req, res) => {
 
     const orderCode = `STR-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`;
 
-    // 1. Balansdan yechish
+    // 1. Foydalanuvchi balansidan yechish
     repo.adjustUserBalance(
       telegramId,
       -retailTotal,
@@ -576,15 +561,16 @@ router.post('/buy/stars', async (req, res) => {
       `${itemTitle} -> @${cleanTarget} (#${orderCode})`
     );
 
-    // 2. SeenSMS API orqali Stars yoki Premium yuborish
+    // 2. Fragment.com (TON hamyon) orqali Stars yoki Premium yuborish
     let apiRes;
     try {
       if (isPremium) {
-        apiRes = await seenSmsApi.buyPremium({ username: cleanTarget, months: unitQty });
+        apiRes = await fragmentService.buyPremium({ username: cleanTarget, months: unitQty });
       } else {
-        apiRes = await seenSmsApi.buyStars({ username: cleanTarget, quantity: unitQty });
+        apiRes = await fragmentService.buyStars({ username: cleanTarget, quantity: unitQty });
       }
     } catch (apiError) {
+      console.error('[Fragment Buy Error]:', apiError.message);
       // Avtomatik refund
       repo.adjustUserBalance(
         telegramId,
@@ -593,18 +579,40 @@ router.post('/buy/stars', async (req, res) => {
         'internal',
         `Avtomatik qaytarildi (#${orderCode}) - Xato: ${apiError.message}`
       );
+
+      // Adminga ogohlantirish yuborish (masalan TON hamyonda balans kam qolgan bo'lsa)
+      if (req.bot) {
+        try {
+          await req.bot.telegram.sendMessage(
+            config.adminId,
+            `⚠️ <b>DIQQAT! Fragment.com xaridida xatolik yuz berdi:</b>\n\n` +
+            `👤 Xaridor: ${firstName || telegramId} (@${username || 'yoq'})\n` +
+            `🎯 Qabul qiluvchi: @${cleanTarget}\n` +
+            `📦 Paket: ${itemTitle} (~${priceTon} TON)\n` +
+            `❌ Sabab: <code>${apiError.message}</code>\n\n` +
+            `<i>Foydalanuvchining ${smmService.formatUzs(retailTotal)} mablag'i balansiga avtomatik qaytarildi.</i>`,
+            { parse_mode: 'HTML' }
+          );
+        } catch (e) {}
+      }
+
+      const isUserNotFound = /topilmadi|username|recipient/i.test(String(apiError.message));
+      const clientErrMsg = isUserNotFound
+        ? `Kiritilgan @${cleanTarget} foydalanuvchisi topilmadi. Mablag'ingiz hisobingizga to'liq qaytarildi.`
+        : `Tizimda vaqtinchalik yuklama. Mablag'ingiz balansingizga to'liq qaytarildi, birozdan so'ng qayta urinib ko'ring.`;
+
       return res.status(502).json({
-        error: `Xarid bajarilmadi: ${apiError.message}. Mablag'ingiz hisobingizga qaytarildi.`
+        error: clientErrMsg
       });
     }
 
-    const seensmsOrderId = apiRes.id || apiRes.order || 0;
+    const fragmentOrderId = apiRes.id || apiRes.refCode || 0;
 
     // 3. Buyurtmani bazaga saqlash
-    repo.createSmmOrderRecord({
+    const savedOrder = repo.createSmmOrderRecord({
       orderCode,
       userId: telegramId,
-      seensmsOrderId,
+      seensmsOrderId: fragmentOrderId,
       serviceId: isPremium ? 99999 : 88888,
       serviceName: itemTitle,
       targetLink: `@${cleanTarget}`,
@@ -614,6 +622,11 @@ router.post('/buy/stars', async (req, res) => {
       profitUzs: profit
     });
 
+    try {
+      db.prepare("UPDATE smm_orders SET status = 'Completed' WHERE order_code = ?").run(orderCode);
+      if (typeof db.saveSnapshot === 'function') db.saveSnapshot();
+    } catch (e) {}
+
     const updatedUser = repo.getUser(telegramId);
 
     // 4. Xaridorga, adminga va sotuvlar kanaliga xabar
@@ -621,11 +634,11 @@ router.post('/buy/stars', async (req, res) => {
       try {
         await req.bot.telegram.sendMessage(
           telegramId,
-          `🎉 <b>${itemTitle} buyurtmangiz qabul qilindi!</b>\n\n` +
+          `🎉 <b>${itemTitle} muvaffaqiyatli yuborildi!</b>\n\n` +
           `👤 <b>Qabul qiluvchi:</b> @${cleanTarget}\n` +
           `🔢 <b>Buyurtma kodi:</b> <code>${orderCode}</code>\n` +
           `💰 <b>To'landi:</b> ${smmService.formatUzs(retailTotal)}\n\n` +
-          `⚡️ <i>1–2 daqiqa ichida @${cleanTarget} hisobiga tushadi!</i>`,
+          `⚡️ <i>@${cleanTarget} hisobiga avtomatik tushirildi!</i>`,
           { parse_mode: 'HTML' }
         );
       } catch (e) {}
@@ -633,10 +646,12 @@ router.post('/buy/stars', async (req, res) => {
       try {
         await req.bot.telegram.sendMessage(
           config.adminId,
-          `⭐️ <b>Yangi Stars / Premium xaridi!</b>\n\n` +
+          `⭐️ <b>Fragment.com orqali yangi Stars / Premium xaridi!</b>\n\n` +
           `👤 Xaridor: ${firstName || telegramId} (@${username || 'yoq'})\n` +
           `🎯 Qabul qiluvchi: @${cleanTarget}\n` +
           `📦 Paket: ${itemTitle}\n` +
+          `💎 Fragment yechildi: <code>${apiRes.costTon || priceTon} TON</code> ($${priceUsd})\n` +
+          (apiRes.refCode ? `🔗 Fragment Ref: <code>Ref#${apiRes.refCode}</code>\n` : '') +
           `💵 Sotildi: ${smmService.formatUzs(retailTotal)}\n` +
           `📉 Tannarxi: ${smmService.formatUzs(wholesaleCost)}\n` +
           `💰 <b>Sof foyda: +${smmService.formatUzs(profit)}</b>`,
@@ -645,7 +660,7 @@ router.post('/buy/stars', async (req, res) => {
       } catch (e) {}
 
       notifySalesChannel(req.bot, {
-        type: 'smm',
+        type: 'stars',
         orderCode,
         serviceName: itemTitle,
         quantity: unitQty,
@@ -657,7 +672,8 @@ router.post('/buy/stars', async (req, res) => {
     res.json({
       success: true,
       orderCode,
-      seensmsOrderId,
+      fragmentRef: apiRes.refCode || fragmentOrderId,
+      savedOrder,
       newBalance: updatedUser.balance_uzs
     });
   } catch (err) {

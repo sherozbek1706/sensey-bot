@@ -863,7 +863,24 @@
 
       <div class="section-head" style="margin-top: 6px;">
         <h2 class="section-title" style="font-size: 16px;">⭐️ Telegram Stars paketlari</h2>
-        <span class="section-meta" id="starsCountMeta">Yuklanmoqda...</span>
+        <span class="section-meta" id="starsCountMeta">Rasmiy • Avto</span>
+      </div>
+
+      <div class="wallet-card" style="padding: 14px 16px; margin-bottom: 14px;">
+        <label class="form-label">🔢 Ixtiyoriy miqdorda Stars olish (50 – 1 000 000)</label>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <input type="number" id="customStarsInput" class="form-input" placeholder="Masalan: 200" min="50" max="1000000" value="100" oninput="onCustomStarsInput()" />
+          <button class="btn-primary" style="width: auto; padding: 12px 16px; flex-shrink: 0; white-space: nowrap;" onclick="openCustomStarsBuyModal()">
+            ⚡️ <span id="customStarsPriceBtnText">Olish</span>
+          </button>
+        </div>
+        <div class="preset-chips" style="margin-top: 8px;">
+          <span class="preset-chip" onclick="setCustomStarsQty(50)">50 ⭐️</span>
+          <span class="preset-chip" onclick="setCustomStarsQty(100)">100 ⭐️</span>
+          <span class="preset-chip" onclick="setCustomStarsQty(200)">200 ⭐️</span>
+          <span class="preset-chip" onclick="setCustomStarsQty(500)">500 ⭐️</span>
+          <span class="preset-chip" onclick="setCustomStarsQty(1000)">1 000 ⭐️</span>
+        </div>
       </div>
 
       <div id="starsPackagesGrid" class="stars-grid">
@@ -1303,10 +1320,57 @@
       }
     }
 
-    // 1.5. Load Telegram Stars & Premium Packages
+    // 1.5. Load Telegram Stars & Premium Packages (Fragment.com)
     let starsPackages = [];
     let premiumPackages = [];
+    let starsMeta = {
+      tonRate: 0.94,
+      usdToUzsRate: 13000,
+      starsMultiplier: 1.15,
+      minCustomStars: 50,
+      maxCustomStars: 1000000,
+      retailPerStarUzs: 225
+    };
     let verifiedRecipient = null;
+
+    function calcCustomStarsRetailUzs(qty) {
+      const exactPkg = starsPackages.find(s => Number(s.quantity) === Number(qty));
+      if (exactPkg) return exactPkg.retailPrice;
+      const usd = Number((qty * 0.015).toFixed(4));
+      const wholesale = Math.round(usd * (starsMeta.usdToUzsRate || 13000));
+      return Math.round((wholesale * (starsMeta.starsMultiplier || 1.15)) / 100) * 100;
+    }
+
+    function onCustomStarsInput() {
+      const inp = document.getElementById('customStarsInput');
+      const btnText = document.getElementById('customStarsPriceBtnText');
+      if (!inp || !btnText) return;
+      const qty = parseInt(inp.value, 10);
+      if (!qty || qty < (starsMeta.minCustomStars || 50)) {
+        btnText.textContent = 'Min 50 ⭐️';
+        return;
+      }
+      btnText.textContent = formatUzs(calcCustomStarsRetailUzs(qty));
+    }
+
+    function setCustomStarsQty(qty) {
+      const inp = document.getElementById('customStarsInput');
+      if (inp) {
+        inp.value = qty;
+        onCustomStarsInput();
+      }
+    }
+
+    function openCustomStarsBuyModal() {
+      const inp = document.getElementById('customStarsInput');
+      const qty = parseInt(inp?.value, 10);
+      const minS = starsMeta.minCustomStars || 50;
+      const maxS = starsMeta.maxCustomStars || 1000000;
+      if (!qty || qty < minS || qty > maxS) {
+        return showToast(`⚠️ Stars miqdori ${minS} va ${maxS.toLocaleString()} orasida bo'lishi kerak`);
+      }
+      openStarsBuyModal('stars', qty);
+    }
 
     async function loadStarsPackages() {
       try {
@@ -1315,7 +1379,16 @@
         if (data.success) {
           starsPackages = data.stars || [];
           premiumPackages = data.premium || [];
+          starsMeta = {
+            tonRate: data.tonRate || 0.94,
+            usdToUzsRate: data.usdToUzsRate || 13000,
+            starsMultiplier: data.starsMultiplier || 1.15,
+            minCustomStars: data.minCustomStars || 50,
+            maxCustomStars: data.maxCustomStars || 1000000,
+            retailPerStarUzs: data.retailPerStarUzs || 225
+          };
           renderStarsPackages();
+          onCustomStarsInput();
         }
       } catch (e) {
         document.getElementById('starsPackagesGrid').innerHTML = '<div class="empty-state" style="grid-column:span 2;">Yuklashda xatolik</div>';
@@ -1325,7 +1398,7 @@
     function renderStarsPackages() {
       const starsGrid = document.getElementById('starsPackagesGrid');
       const premList = document.getElementById('premiumPackagesList');
-      document.getElementById('starsCountMeta').textContent = `${starsPackages.length} ta paket`;
+      document.getElementById('starsCountMeta').textContent = `${starsPackages.length} ta tayyor paket`;
 
       if (starsPackages.length === 0) {
         starsGrid.innerHTML = '<div class="empty-state" style="grid-column:span 2;">Paketlar topilmadi</div>';
@@ -1338,7 +1411,7 @@
             </div>
             <div>
               <div class="item-price" style="font-size:15px;">${formatUzs(pkg.retailPrice)}</div>
-              <span class="item-unit">1 bosishda</span>
+              <span class="item-unit">1 bosishda • Avto</span>
             </div>
           </div>
         `).join('');
@@ -1347,19 +1420,20 @@
       if (premiumPackages.length === 0) {
         premList.innerHTML = '<div class="empty-state">Premium paketlar topilmadi</div>';
       } else {
+        const discountBadges = { 3: '-20% CHEGIRMA', 6: '-47% CHEGIRMA', 12: '-52% ENG ARZON' };
         premList.innerHTML = premiumPackages.map(pkg => `
           <div class="item-card" onclick="openStarsBuyModal('premium', ${pkg.months})">
             <div class="item-info">
               <div class="item-badges">
                 <span class="badge platform">💎 Official Gift</span>
-                <span class="badge stock-ok">⚡️ Avto</span>
+                <span class="badge stock-ok">${discountBadges[pkg.months] || '⚡️ Avto'}</span>
               </div>
-              <div class="item-title">Telegram Premium — ${pkg.months} Oylik</div>
+              <div class="item-title">Telegram Premium — ${pkg.months === 12 ? '1 Yillik (12 Oy)' : pkg.months + ' Oylik'}</div>
               <div class="item-sub">Akkauntga kirmasdan @username orqali</div>
             </div>
             <div class="item-price-col">
               <div class="item-price">${formatUzs(pkg.retailPrice)}</div>
-              <span class="item-unit">${pkg.months} oy</span>
+              <span class="item-unit">${pkg.months} oyga</span>
             </div>
           </div>
         `).join('');
@@ -1424,9 +1498,19 @@
       }
 
       const isPrem = type === 'premium';
-      const pkg = isPrem
+      let pkg = isPrem
         ? premiumPackages.find(p => p.months === Number(val))
         : starsPackages.find(s => s.quantity === Number(val));
+
+      if (!pkg && !isPrem) {
+        const qty = Number(val);
+        if (qty >= (starsMeta.minCustomStars || 50)) {
+          pkg = {
+            quantity: qty,
+            retailPrice: calcCustomStarsRetailUzs(qty)
+          };
+        }
+      }
 
       if (!pkg) return;
 
@@ -1751,15 +1835,19 @@
         let html = '';
 
         smmOrders.forEach(ord => {
+          const isStarsOrPrem = Number(ord.service_id) === 88888 || Number(ord.service_id) === 99999;
+          const badgeLabel = isStarsOrPrem
+            ? `⭐️ Stars & Premium #${ord.id}`
+            : `🚀 SMM #${ord.seensms_order_id}`;
           html += `
             <div class="item-card" style="cursor:default;">
               <div class="item-info">
                 <div class="item-badges">
-                  <span class="badge platform">🚀 SMM #${ord.seensms_order_id}</span>
+                  <span class="badge platform">${badgeLabel}</span>
                   <span class="badge stock-ok">${ord.status}</span>
                 </div>
                 <div class="item-title">${ord.service_name}</div>
-                <div class="item-sub">Miqdor: ${ord.quantity} ta • ${ord.target_link}</div>
+                <div class="item-sub">${isStarsOrPrem ? 'Qabul qiluvchi: ' + ord.target_link : 'Miqdor: ' + ord.quantity + ' ta • ' + ord.target_link}</div>
               </div>
               <div class="item-price-col">
                 <div class="item-price">${formatUzs(ord.total_uzs)}</div>

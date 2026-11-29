@@ -1,4 +1,3 @@
-const Database = require('better-sqlite3');
 const path = require('path');
 const fs = require('fs');
 const zlib = require('zlib');
@@ -13,7 +12,42 @@ if (!fs.existsSync(dataDir)) {
 
 const dbPath = path.join(dataDir, 'sensey_bot.sqlite');
 const snapshotPath = path.join(defaultDataDir, 'initial_snapshot.json');
-const db = new Database(dbPath);
+
+function createSqliteInstance(filePath) {
+  try {
+    const BetterSqlite3 = require('better-sqlite3');
+    return new BetterSqlite3(filePath);
+  } catch (err) {
+    const { DatabaseSync } = require('node:sqlite');
+    const nativeDb = new DatabaseSync(filePath);
+    let inTx = false;
+    nativeDb.pragma = function (pragmaStr) {
+      nativeDb.exec(`PRAGMA ${pragmaStr}`);
+    };
+    nativeDb.transaction = function (fn) {
+      return function (...args) {
+        if (inTx) return fn(...args);
+        inTx = true;
+        nativeDb.exec('BEGIN');
+        try {
+          const res = fn(...args);
+          nativeDb.exec('COMMIT');
+          inTx = false;
+          return res;
+        } catch (txErr) {
+          try {
+            nativeDb.exec('ROLLBACK');
+          } catch (e) {}
+          inTx = false;
+          throw txErr;
+        }
+      };
+    };
+    return nativeDb;
+  }
+}
+
+const db = createSqliteInstance(dbPath);
 
 // WAL rejimini yoqish (yuqori tezlik va barqarorlik uchun)
 db.pragma('journal_mode = WAL');

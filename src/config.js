@@ -1,9 +1,19 @@
-require('dotenv').config();
+require('dotenv').config({ override: true });
+
+function parsePackagesList(envVal, defaultList) {
+  if (!envVal) return defaultList;
+  const parsed = String(envVal)
+    .split(',')
+    .map(v => parseInt(v.trim(), 10))
+    .filter(v => !isNaN(v) && v >= 50);
+  return parsed.length > 0 ? parsed : defaultList;
+}
 
 module.exports = {
   port: process.env.PORT || 3000,
   nodeEnv: process.env.NODE_ENV || 'development',
   botToken: process.env.BOT_TOKEN,
+  disableBotPolling: process.env.DISABLE_BOT_POLLING === 'true',
   adminId: process.env.ADMIN_ID ? Number(process.env.ADMIN_ID) : 1118457274,
   resellerApi: {
     baseUrl: process.env.AIVAULTHUB_BASE_URL || 'https://reseller.aivaulthub.store',
@@ -14,6 +24,38 @@ module.exports = {
     apiKey: process.env.SEENSMS_API_KEY || 'TUJxv3Vh0jWztlIEi28jZfx2EEQyQcRQ',
     profitMultiplier: Number(process.env.SEENSMS_PROFIT_MULTIPLIER) || 1.5,
     starsProfitMultiplier: Number(process.env.STARS_PROFIT_MULTIPLIER) || 1.15
+  },
+  fragment: {
+    // 'direct' = to'g'ridan-to'g'ri fragment.com + TON hamyon, 'fragment_api_uz' = fragment-api.uz orqali
+    mode: (process.env.FRAGMENT_MODE || 'direct').trim().toLowerCase(),
+    stelSsid: (process.env.FRAGMENT_STEL_SSID || '').trim(),
+    stelToken: (process.env.FRAGMENT_STEL_TOKEN || '').trim(),
+    stelTonToken: (process.env.FRAGMENT_STEL_TON_TOKEN || '').trim(),
+    stelDt: (process.env.FRAGMENT_STEL_DT || '-300').trim(),
+    showSender: process.env.FRAGMENT_SHOW_SENDER === '1' || process.env.FRAGMENT_SHOW_SENDER === 'true',
+
+    // TON Hamyon sozlamalari (V5R1 / W5R1 yoki V4R2)
+    walletMnemonic: (process.env.FRAGMENT_WALLET_MNEMONIC || '').trim(),
+    walletVersion: (process.env.FRAGMENT_WALLET_VERSION || 'V5R1').trim().toUpperCase(),
+    walletAddress: (process.env.FRAGMENT_WALLET_ADDRESS || '').trim(),
+    toncenterApiKey: (process.env.TONCENTER_API_KEY || '').trim(),
+
+    // Zaxira sifatida fragment-api.uz sozlamalari
+    apiUzBaseUrl: (process.env.FRAGMENT_API_UZ_URL || 'https://fragment-api.uz/api/v1').trim(),
+    apiUzKey: (process.env.FRAGMENT_API_UZ_KEY || '').trim(),
+
+    // Foyda va narx sozlamalari (.env orqali boshqariladi)
+    starsProfitMultiplier: Number(process.env.STARS_PROFIT_MULTIPLIER ?? 1.15),
+    premiumProfitMultiplier: Number(process.env.PREMIUM_PROFIT_MULTIPLIER ?? process.env.STARS_PROFIT_MULTIPLIER ?? 1.15),
+    starsExtraFeeUzs: Number(process.env.STARS_EXTRA_FEE_UZS) || 0,
+    premiumExtraFeeUzs: Number(process.env.PREMIUM_EXTRA_FEE_UZS) || 0,
+    tonToUzsRate: Number(process.env.TON_TO_UZS_RATE) || 0,
+    starsPackages: parsePackagesList(
+      process.env.STARS_PACKAGES,
+      [50, 75, 100, 150, 200, 250, 350, 500, 750, 1000, 1500, 2500, 5000, 10000, 25000, 50000]
+    ),
+    minCustomStars: Number(process.env.STARS_MIN_CUSTOM) || 50,
+    maxCustomStars: Number(process.env.STARS_MAX_CUSTOM) || 1000000
   },
   currency: {
     usdToUzsRate: Number(process.env.USD_TO_UZS_RATE) || 13000,

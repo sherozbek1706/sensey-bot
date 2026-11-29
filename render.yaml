@@ -26,7 +26,29 @@ services:
       - key: DEFAULT_PROFIT_MULTIPLIER
         value: "1"
       - key: SEENSMS_PROFIT_MULTIPLIER
-        value: "0.7"
+        value: "1.5"
+      - key: FRAGMENT_MODE
+        value: "direct"
+      - key: FRAGMENT_STEL_SSID
+        sync: false
+      - key: FRAGMENT_STEL_TOKEN
+        sync: false
+      - key: FRAGMENT_STEL_TON_TOKEN
+        sync: false
+      - key: FRAGMENT_WALLET_VERSION
+        value: "V4R2"
+      - key: FRAGMENT_WALLET_ADDRESS
+        sync: false
+      - key: FRAGMENT_WALLET_MNEMONIC
+        sync: false
+      - key: FRAGMENT_API_UZ_KEY
+        sync: false
+      - key: STARS_PROFIT_MULTIPLIER
+        value: "1.15"
+      - key: PREMIUM_PROFIT_MULTIPLIER
+        value: "1.15"
+      - key: STARS_PACKAGES
+        value: "50,75,100,150,200,250,350,500,750,1000,1500,2500,5000,10000,25000,50000"
       - key: PAYMENT_CARD_NUMBER
         value: "5614 6818 7500 9551"
       - key: PAYMENT_CARD_HOLDER

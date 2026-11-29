@@ -1,0 +1,825 @@
+const axios = require('axios');
+const https = require('https');
+const dns = require('dns');
+const { TonClient, WalletContractV5R1, WalletContractV4, internal } = require('@ton/ton');
+const { Cell } = require('@ton/core');
+const { mnemonicToPrivateKey } = require('@ton/crypto');
+const config = require('../config');
+
+try {
+  if (typeof dns.setDefaultResultOrder === 'function') {
+    dns.setDefaultResultOrder('ipv4first');
+  }
+} catch (e) {}
+
+const fallbackResolver = new dns.Resolver();
+try {
+  fallbackResolver.setServers(['1.1.1.1', '8.8.8.8']);
+} catch (e) {}
+
+const fragmentHttpsAgent = new https.Agent({
+  keepAlive: true,
+  family: 4,
+  lookup: (hostname, options, callback) => {
+    dns.lookup(hostname, { ...options, family: 4 }, (err, address, family) => {
+      if (!err && address) {
+        return callback(null, address, family || 4);
+      }
+      fallbackResolver.resolve4(hostname, (resErr, addresses) => {
+        if (!resErr && addresses && addresses.length > 0) {
+          if (options && options.all) {
+            return callback(null, addresses.map(a => ({ address: a, family: 4 })));
+          }
+          return callback(null, addresses[0], 4);
+        }
+        return callback(err || resErr);
+      });
+    });
+  }
+});
+
+function decodeHtmlEntities(str = '') {
+  return String(str)
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>');
+}
+
+function extractImgSrc(photoHtml = '') {
+  const m = String(photoHtml).match(/src="([^"]+)"/i) || String(photoHtml).match(/src=\\?"([^"\\]+)\\?"/i);
+  if (!m) return '';
+  return m[1].replace(/\\\//g, '/');
+}
+
+function parsePayloadCell(b64) {
+  if (!b64) return undefined;
+  let norm = String(b64).trim().replace(/-/g, '+').replace(/_/g, '/');
+  while (norm.length % 4 !== 0) norm += '=';
+  return Cell.fromBoc(Buffer.from(norm, 'base64'))[0];
+}
+
+function extractRefFromPayload(cell) {
+  try {
+    if (!cell) return '';
+    const slice = cell.beginParse();
+    if (slice.remainingBits >= 32) {
+      const op = slice.loadUint(32);
+      if (op === 0) {
+        const comment = slice.loadStringTail();
+        const refMatch = comment.match(/Ref#([A-Za-z0-9_-]+)/);
+        return refMatch ? refMatch[1] : comment.replace(/\s+/g, ' ').trim();
+      }
+    }
+  } catch (e) {}
+  return '';
+}
+
+class FragmentService {
+  constructor() {
+    this.sessionCache = {
+      hash: null,
+      tonRate: 0.94, // 1 TON = X USD (Fragment live rate)
+      accountName: null,
+      connectedWalletRaw: null,
+      premiumPackagesRaw: null,
+      lastFetched: 0
+    };
+    this.sessionTTL = 4 * 60 * 1000; // 4 daqiqa kesh
+  }
+
+  /**
+   * Foyda koeffitsientini normallashtirish:
+   * - 1.15 -> 1.15 (+15%)
+   * - 0.15 -> 1.15 (+15%)
+   * - 15   -> 1.15 (+15%)
+   * - 0    -> 1.00 (0%)
+   */
+  normalizeMultiplier(rawVal, fallback = 1.15) {
+    const num = Number(rawVal);
+    if (isNaN(num) || num < 0) return fallback;
+    if (num === 0) return 1.0;
+    if (num > 0 && num < 1) return 1 + num;
+    if (num >= 5) return 1 + num / 100;
+    return num;
+  }
+
+  getStarsMultiplier() {
+    return this.normalizeMultiplier(config.fragment.starsProfitMultiplier, 1.15);
+  }
+
+  getPremiumMultiplier() {
+    return this.normalizeMultiplier(config.fragment.premiumProfitMultiplier, this.getStarsMultiplier());
+  }
+
+  getCookieHeader() {
+    const { stelSsid, stelToken, stelTonToken, stelDt } = config.fragment;
+    const parts = [];
+    if (stelSsid) parts.push(`stel_ssid=${stelSsid}`);
+    if (stelToken) parts.push(`stel_token=${stelToken}`);
+    if (stelTonToken) parts.push(`stel_ton_token=${stelTonToken}`);
+    parts.push(`stel_dt=${stelDt || '-300'}`);
+    return parts.join('; ');
+  }
+
+  hasDirectCookies() {
+    return Boolean(config.fragment.stelSsid && config.fragment.stelToken);
+  }
+
+  /**
+   * Fragment.com sahifasidan joriy `hash`, `tonRate` va Premium paket narxlarini olish
+   */
+  async ensureSession(force = false) {
+    const now = Date.now();
+    if (
+      !force &&
+      this.sessionCache.hash &&
+      this.sessionCache.premiumPackagesRaw &&
+      now - this.sessionCache.lastFetched < this.sessionTTL
+    ) {
+      return this.sessionCache;
+    }
+
+    const headers = {
+      Cookie: this.getCookieHeader(),
+      'User-Agent':
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+      Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+    };
+
+    const [starsHtmlRes, premHtmlRes] = await Promise.all([
+      axios.get('https://fragment.com/stars/buy', { headers, httpsAgent: fragmentHttpsAgent, timeout: 15000 }),
+      axios.get('https://fragment.com/premium/gift', { headers, httpsAgent: fragmentHttpsAgent, timeout: 15000 }).catch(() => null)
+    ]);
+
+    const starsHtml = String(starsHtmlRes.data || '');
+    const premHtml = premHtmlRes ? String(premHtmlRes.data || '') : '';
+
+    // 1. apiUrl hash ni ajratib olish
+    const hashMatch = starsHtml.match(/"apiUrl"\s*:\s*"\\?\/api\?hash=([a-zA-Z0-9_-]+)"/);
+    if (!hashMatch) {
+      throw new Error('Fragment.com hash topilmadi. Cookie (stel_ssid / stel_token) ma\'lumotlarini tekshiring.');
+    }
+    const hash = hashMatch[1];
+
+    // 2. tonRate (1 TON necha USD) ni ajratib olish
+    const rateMatch = starsHtml.match(/"tonRate"\s*:\s*([0-9.]+)/);
+    const tonRate = rateMatch ? parseFloat(rateMatch[1]) : 0.94;
+
+    // 3. Foydalanuvchi ismi va ulangan hamyonni ajratib olish
+    const nameMatch = starsHtml.match(/"myself"\s*:\s*true[^}]*"name"\s*:\s*"([^"]+)"/);
+    const accountName = nameMatch ? decodeHtmlEntities(nameMatch[1]) : null;
+
+    const walletInitMatch = starsHtml.match(/Wallet\.init\(\{"address"\s*:\s*"([^"]+)"/);
+    const connectedWalletRaw = walletInitMatch ? walletInitMatch[1] : null;
+
+    // 4. Premium 3, 6, 12 oylik paketlarni HTML'dan o'qish
+    const premiumPackagesRaw = this._parsePremiumPackagesFromHtml(premHtml, tonRate);
+
+    this.sessionCache = {
+      hash,
+      tonRate: tonRate > 0 ? tonRate : 0.94,
+      accountName,
+      connectedWalletRaw,
+      premiumPackagesRaw,
+      lastFetched: now
+    };
+
+    return this.sessionCache;
+  }
+
+  _parsePremiumPackagesFromHtml(html, tonRate) {
+    const defaults = [
+      { months: 3, usd: 11.99, ton: Number((11.99 / tonRate).toFixed(4)) },
+      { months: 6, usd: 15.99, ton: Number((15.99 / tonRate).toFixed(4)) },
+      { months: 12, usd: 28.99, ton: Number((28.99 / tonRate).toFixed(4)) }
+    ];
+
+    if (!html) return defaults;
+
+    try {
+      const results = [];
+      const blockRegex = /<input[^>]+name="months"[^>]+value="(\d+)"[^>]*>[\s\S]*?<\/label>/gi;
+      let match;
+      while ((match = blockRegex.exec(html)) !== null) {
+        const months = parseInt(match[1], 10);
+        const block = match[0];
+
+        // TON qiymati: <div class="tm-value icon-before icon-ton">30<span class="mini-frac">.82</span></div>
+        const tonMatch = block.match(/icon-ton">([0-9,]+)(?:<span[^>]*>(\.[0-9]+)<\/span>)?/i);
+        let ton = 0;
+        if (tonMatch) {
+          ton = parseFloat((tonMatch[1].replace(/,/g, '') + (tonMatch[2] || '')).trim());
+        }
+
+        // USD qiymati: <div class="tm-radio-desc">&#036;28.99</div>
+        const usdMatch = block.match(/tm-radio-desc">(?:&#036;|\$)?\s*([0-9.,]+)/i);
+        let usd = 0;
+        if (usdMatch) {
+          usd = parseFloat(usdMatch[1].replace(/,/g, '').trim());
+        }
+
+        if (months && (ton > 0 || usd > 0)) {
+          if (!usd && ton > 0) usd = Number((ton * tonRate).toFixed(2));
+          if (!ton && usd > 0) ton = Number((usd / tonRate).toFixed(4));
+          results.push({ months, ton, usd });
+        }
+      }
+
+      if (results.length > 0) {
+        results.sort((a, b) => a.months - b.months);
+        return results;
+      }
+    } catch (e) {
+      console.warn('[FragmentService] Premium HTML parse warning:', e.message);
+    }
+
+    return defaults;
+  }
+
+  /**
+   * Fragment.com /api?hash=... ga POST so'rov yuborish
+   */
+  async apiRequest(method, params = {}, refererPath = '/stars/buy', retried = false) {
+    const session = await this.ensureSession(retried);
+    const form = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) {
+      if (v !== undefined && v !== null) {
+        form.append(k, String(v));
+      }
+    }
+    form.append('method', method);
+
+    const response = await axios.post(`https://fragment.com/api?hash=${session.hash}`, form.toString(), {
+      headers: {
+        Cookie: this.getCookieHeader(),
+        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+        'X-Requested-With': 'XMLHttpRequest',
+        Origin: 'https://fragment.com',
+        Referer: `https://fragment.com${refererPath}`,
+        'User-Agent':
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+      },
+      httpsAgent: fragmentHttpsAgent,
+      timeout: 15000
+    });
+
+    const data = response.data;
+    if (data && data.error && !retried && /access|expired|hash|session/i.test(String(data.error))) {
+      return this.apiRequest(method, params, refererPath, true);
+    }
+
+    return data;
+  }
+
+  /**
+   * 1 TON va 1 USD kursiga asosan so'mdagi (UZS) tannarx va sotuv narxini hisoblash
+   */
+  calculateStarsPackagePricing(quantity, tonRate = 0.94) {
+    const qty = Number(quantity);
+    // Fragment.com rasmiy narxi: 1 Star = $0.015 USD
+    const usd = Number((qty * 0.015).toFixed(4));
+    const ton = Number((usd / (tonRate > 0 ? tonRate : 0.94)).toFixed(4));
+
+    const usdToUzs = Number(config.currency.usdToUzsRate) || 13000;
+    const customTonToUzs = Number(config.fragment.tonToUzsRate) || 0;
+
+    const wholesalePrice = customTonToUzs > 0
+      ? Math.round(ton * customTonToUzs)
+      : Math.round(usd * usdToUzs);
+
+    const mult = this.getStarsMultiplier();
+    const extraFee = Number(config.fragment.starsExtraFeeUzs) || 0;
+    const retailPrice = Math.round((wholesalePrice * mult + extraFee) / 100) * 100;
+    const profit = retailPrice - wholesalePrice;
+
+    return {
+      quantity: qty,
+      priceUsd: usd,
+      priceTon: ton,
+      wholesalePrice,
+      retailPrice,
+      profit
+    };
+  }
+
+  calculatePremiumPackagePricing(pkg, tonRate = 0.94) {
+    const months = Number(pkg.months);
+    const usd = Number(pkg.usd);
+    const ton = Number(pkg.ton || (usd / (tonRate > 0 ? tonRate : 0.94)).toFixed(4));
+
+    const usdToUzs = Number(config.currency.usdToUzsRate) || 13000;
+    const customTonToUzs = Number(config.fragment.tonToUzsRate) || 0;
+
+    const wholesalePrice = customTonToUzs > 0
+      ? Math.round(ton * customTonToUzs)
+      : Math.round(usd * usdToUzs);
+
+    const mult = this.getPremiumMultiplier();
+    const extraFee = Number(config.fragment.premiumExtraFeeUzs) || 0;
+    const retailPrice = Math.round((wholesalePrice * mult + extraFee) / 100) * 100;
+    const profit = retailPrice - wholesalePrice;
+
+    return {
+      months,
+      priceUsd: usd,
+      priceTon: ton,
+      wholesalePrice,
+      retailPrice,
+      profit
+    };
+  }
+
+  /**
+   * Barcha Stars va Premium paketlarini narxlari bilan olish
+   */
+  async getAllPackages(forceRefresh = false) {
+    let tonRate = 0.94;
+    let rawPremium = [
+      { months: 3, usd: 11.99, ton: 12.74 },
+      { months: 6, usd: 15.99, ton: 17.0 },
+      { months: 12, usd: 28.99, ton: 30.82 }
+    ];
+
+    try {
+      if (this.hasDirectCookies()) {
+        const session = await this.ensureSession(forceRefresh);
+        tonRate = session.tonRate;
+        rawPremium = session.premiumPackagesRaw || rawPremium;
+      } else if (config.fragment.apiUzKey) {
+        const [s50, premRes] = await Promise.all([
+          axios.post(
+            `${config.fragment.apiUzBaseUrl}/stars/pricing`,
+            { amount: 50 },
+            { headers: { 'X-API-Key': config.fragment.apiUzKey }, timeout: 10000 }
+          ),
+          axios.post(
+            `${config.fragment.apiUzBaseUrl}/premium/pricing`,
+            {},
+            { headers: { 'X-API-Key': config.fragment.apiUzKey }, timeout: 10000 }
+          )
+        ]);
+        const p50 = s50.data?.result?.price;
+        if (p50?.ton && p50?.usd) {
+          tonRate = parseFloat(p50.usd) / parseFloat(p50.ton);
+        }
+        if (Array.isArray(premRes.data?.result?.packages)) {
+          rawPremium = premRes.data.result.packages.map(p => ({
+            months: Number(p.months),
+            ton: parseFloat(p.ton),
+            usd: parseFloat(p.usd)
+          }));
+        }
+      }
+    } catch (err) {
+      console.warn('[FragmentService] getAllPackages session warning:', err.message);
+    }
+
+    const packageQuantities = config.fragment.starsPackages;
+    const stars = packageQuantities.map(qty => this.calculateStarsPackagePricing(qty, tonRate));
+    const premium = rawPremium.map(pkg => this.calculatePremiumPackagePricing(pkg, tonRate));
+
+    // 1 Star narxi (ixtiyoriy miqdor kalkulyatori uchun)
+    const singleStar = this.calculateStarsPackagePricing(100, tonRate);
+    const retailPerStarUzs = Math.ceil(singleStar.retailPrice / 100);
+    const wholesalePerStarUzs = Math.ceil(singleStar.wholesalePrice / 100);
+
+    return {
+      tonRate,
+      usdToUzsRate: config.currency.usdToUzsRate,
+      starsMultiplier: this.getStarsMultiplier(),
+      premiumMultiplier: this.getPremiumMultiplier(),
+      minCustomStars: config.fragment.minCustomStars,
+      maxCustomStars: config.fragment.maxCustomStars,
+      retailPerStarUzs,
+      wholesalePerStarUzs,
+      stars,
+      premium
+    };
+  }
+
+  /**
+   * Qabul qiluvchi Telegram @username ni Fragment.com orqali tekshirish
+   */
+  async checkTelegramUser(username, type = 'stars') {
+    const cleanUsername = String(username || '').replace(/^@/, '').trim();
+    if (!cleanUsername || cleanUsername.length < 3) {
+      throw new Error('Username kamida 3 ta belgidan iborat bo\'lishi kerak');
+    }
+
+    // 1. To'g'ridan-to'g'ri Fragment.com orqali tekshirish
+    if (this.hasDirectCookies()) {
+      const isPrem = type === 'premium';
+      const method = isPrem ? 'searchPremiumGiftRecipient' : 'searchStarsRecipient';
+      const params = isPrem
+        ? { query: cleanUsername, months: 3 }
+        : { query: cleanUsername, quantity: '' };
+      const referer = isPrem ? '/premium/gift' : '/stars/buy';
+
+      const data = await this.apiRequest(method, params, referer);
+
+      if (data && data.error) {
+        return {
+          found: false,
+          error: data.error
+        };
+      }
+
+      if (data && data.found && data.found.recipient) {
+        return {
+          found: true,
+          username: cleanUsername,
+          name: decodeHtmlEntities(data.found.name || cleanUsername),
+          recipient: data.found.recipient,
+          avatar: extractImgSrc(data.found.photo),
+          myself: Boolean(data.found.myself)
+        };
+      }
+    }
+
+    // 2. Zaxira sifatida fragment-api.uz orqali tekshirish
+    if (config.fragment.apiUzKey) {
+      const res = await axios.post(
+        `${config.fragment.apiUzBaseUrl}/getInfo`,
+        { username: cleanUsername },
+        { headers: { 'X-API-Key': config.fragment.apiUzKey }, timeout: 10000 }
+      );
+      if (res.data?.ok && res.data?.result) {
+        const r = res.data.result;
+        return {
+          found: true,
+          username: r.username || cleanUsername,
+          name: r.name || cleanUsername,
+          recipient: r.username || cleanUsername,
+          avatar: r.photo || '',
+          isPremium: Boolean(r.is_premium)
+        };
+      }
+    }
+
+    return {
+      found: false,
+      error: 'Bunday Telegram foydalanuvchi topilmadi'
+    };
+  }
+
+  /**
+   * 24 ta maxfiy so'zdan (mnemonic) V4R2 yoki V5R1 hamyonni avtomatik aniqlash
+   */
+  async _resolveWalletFromMnemonic(mnemonicStr) {
+    const words = String(mnemonicStr || '').trim().split(/\s+/).filter(Boolean);
+    if (words.length !== 24) {
+      throw new Error('FRAGMENT_WALLET_MNEMONIC 24 ta so\'zdan iborat bo\'lishi kerak!');
+    }
+
+    const keyPair = await mnemonicToPrivateKey(words);
+    const w4 = WalletContractV4.create({ workchain: 0, publicKey: keyPair.publicKey });
+    const w5 = WalletContractV5R1.create({ workchain: 0, publicKey: keyPair.publicKey });
+
+    const addr4 = w4.address.toString({ bounceable: false });
+    const addr5 = w5.address.toString({ bounceable: false });
+    const configuredAddr = (config.fragment.walletAddress || '').trim();
+
+    if (configuredAddr && configuredAddr === addr4) {
+      return { wallet: w4, keyPair, address: addr4, walletVersion: 'V4R2', mismatch: false };
+    }
+    if (configuredAddr && configuredAddr === addr5) {
+      return { wallet: w5, keyPair, address: addr5, walletVersion: 'V5R1', mismatch: false };
+    }
+
+    const preferredVer = (config.fragment.walletVersion || 'V5R1').toUpperCase();
+    const isV4 = preferredVer === 'V4R2' || preferredVer === 'V4';
+    const chosenWallet = isV4 ? w4 : w5;
+    const chosenAddr = isV4 ? addr4 : addr5;
+
+    return {
+      wallet: chosenWallet,
+      keyPair,
+      address: chosenAddr,
+      walletVersion: isV4 ? 'V4R2' : 'V5R1',
+      mismatch: Boolean(configuredAddr && configuredAddr !== addr4 && configuredAddr !== addr5),
+      configuredAddr
+    };
+  }
+
+  /**
+   * TON Hamyon balansini va ma'lumotlarini olish
+   */
+  async getWalletInfo() {
+    const mnemonicStr = config.fragment.walletMnemonic;
+    let derivedAddress = config.fragment.walletAddress;
+    let walletVersion = config.fragment.walletVersion || 'V5R1';
+    let addressMismatch = false;
+
+    if (mnemonicStr) {
+      try {
+        const resolved = await this._resolveWalletFromMnemonic(mnemonicStr);
+        derivedAddress = resolved.address;
+        walletVersion = resolved.walletVersion;
+        addressMismatch = resolved.mismatch;
+      } catch (e) {}
+    }
+
+    let balanceTon = 0;
+    let balanceNano = 0n;
+    let state = 'unknown';
+
+    if (derivedAddress) {
+      try {
+        const headers = {};
+        if (config.fragment.toncenterApiKey) {
+          headers['X-API-Key'] = config.fragment.toncenterApiKey;
+        }
+        const res = await axios.get(
+          `https://toncenter.com/api/v2/getAddressInformation?address=${encodeURIComponent(derivedAddress)}`,
+          { headers, httpsAgent: fragmentHttpsAgent, timeout: 10000 }
+        );
+        if (res.data?.ok && res.data?.result) {
+          balanceNano = BigInt(res.data.result.balance || '0');
+          balanceTon = Number(balanceNano) / 1e9;
+          state = res.data.result.state || 'active';
+        }
+      } catch (err) {
+        // Zaxira sifatida fragment-api.uz wallet/balance dan olish
+        if (config.fragment.apiUzKey) {
+          const fb = await axios
+            .post(
+              `${config.fragment.apiUzBaseUrl}/wallet/balance`,
+              {},
+              { headers: { 'X-API-Key': config.fragment.apiUzKey }, timeout: 10000 }
+            )
+            .catch(() => null);
+          if (fb?.data?.ok && fb?.data?.result) {
+            balanceTon = parseFloat(fb.data.result.balance_ton || '0');
+            balanceNano = BigInt(Math.round(balanceTon * 1e9));
+          }
+        }
+      }
+    }
+
+    return {
+      address: derivedAddress,
+      configuredAddress: config.fragment.walletAddress,
+      addressMismatch,
+      walletVersion,
+      balanceTon,
+      balanceNano,
+      state
+    };
+  }
+
+  /**
+   * TON Hamyon orqali Fragment to'lov tranzaksiyasini imzolab blokcheynga yuborish
+   */
+  async _sendTonTransaction({ toAddress, amountNano, payloadBase64 }) {
+    const mnemonicStr = config.fragment.walletMnemonic;
+    if (!mnemonicStr) {
+      throw new Error('FRAGMENT_WALLET_MNEMONIC .env faylida kiritilmagan!');
+    }
+
+    const { wallet, keyPair } = await this._resolveWalletFromMnemonic(mnemonicStr);
+
+    const endpoint = 'https://toncenter.com/api/v2/jsonRPC';
+    const client = new TonClient({
+      endpoint,
+      apiKey: config.fragment.toncenterApiKey || undefined
+    });
+
+    const contract = client.open(wallet);
+    const balanceNano = await contract.getBalance();
+    const requiredNano = BigInt(amountNano);
+    const gasReserveNano = 12000000n; // ~0.012 TON blokcheyn komissiyasi (gaz) uchun
+
+    if (balanceNano < requiredNano + gasReserveNano) {
+      const haveTon = (Number(balanceNano) / 1e9).toFixed(4);
+      const needTon = (Number(requiredNano + gasReserveNano) / 1e9).toFixed(4);
+      throw new Error(
+        `TON hamyonda mablag' yetarli emas! Mavjud: ${haveTon} TON, Kerak: ${needTon} TON (Hamyon: ${wallet.address.toString({ bounceable: false })})`
+      );
+    }
+
+    const seqno = await contract.getSeqno();
+    const bodyCell = parsePayloadCell(payloadBase64);
+    const refCode = extractRefFromPayload(bodyCell);
+
+    await contract.sendTransfer({
+      seqno,
+      secretKey: keyPair.secretKey,
+      messages: [
+        internal({
+          to: toAddress,
+          value: requiredNano,
+          bounce: false,
+          body: bodyCell
+        })
+      ]
+    });
+
+    return {
+      seqno,
+      fromAddress: wallet.address.toString({ bounceable: false }),
+      toAddress,
+      amountTon: (Number(requiredNano) / 1e9).toFixed(4),
+      refCode
+    };
+  }
+
+  /**
+   * ⭐️ Fragment.com orqali Telegram Stars sotib olish va yuborish
+   */
+  async buyStars({ username, quantity }) {
+    const cleanUsername = String(username || '').replace(/^@/, '').trim();
+    const qty = Number(quantity);
+
+    if (!cleanUsername) throw new Error('Telegram username kiritilmadi');
+    if (!qty || qty < 50) throw new Error('Stars miqdori kamida 50 ta bo\'lishi kerak');
+
+    // Agar rejim 'fragment_api_uz' bo'lsa
+    if (config.fragment.mode === 'fragment_api_uz' && config.fragment.apiUzKey) {
+      const res = await axios.post(
+        `${config.fragment.apiUzBaseUrl}/stars/buy`,
+        { username: cleanUsername, amount: qty },
+        { headers: { 'X-API-Key': config.fragment.apiUzKey }, timeout: 45000 }
+      );
+      if (!res.data?.ok) {
+        throw new Error(res.data?.message || 'Fragment-API.uz xarid xatosi');
+      }
+      return {
+        id: res.data.result?.order_id || Date.now(),
+        status: 'completed',
+        costTon: res.data.result?.cost,
+        provider: 'fragment-api.uz'
+      };
+    }
+
+    // To'g'ridan-to'g'ri Fragment.com + TON hamyon orqali xarid
+    // 1-qadam: Qabul qiluvchini qidirish
+    const searchRes = await this.apiRequest(
+      'searchStarsRecipient',
+      { query: cleanUsername, quantity: qty },
+      '/stars/buy'
+    );
+    if (searchRes?.error || !searchRes?.found?.recipient) {
+      throw new Error(searchRes?.error || `@${cleanUsername} foydalanuvchisi Fragment.com da topilmadi`);
+    }
+
+    const recipient = searchRes.found.recipient;
+
+    // 2-qadam: Buyurtmani boshlash (initBuyStarsRequest)
+    const initRes = await this.apiRequest(
+      'initBuyStarsRequest',
+      {
+        recipient,
+        quantity: qty,
+        payment_method: 'ton'
+      },
+      '/stars/buy'
+    );
+
+    if (initRes?.error || !initRes?.req_id) {
+      throw new Error(initRes?.error || 'Fragment.com buyurtma yaratishda xatolik berdi (initBuyStarsRequest)');
+    }
+
+    const reqId = initRes.req_id;
+
+    // 3-qadam: To'lov tranzaksiyasi va BOC payload'ni olish (getBuyStarsLink)
+    const linkRes = await this.apiRequest(
+      'getBuyStarsLink',
+      {
+        id: reqId,
+        show_sender: config.fragment.showSender ? 1 : 0,
+        transaction: 1
+      },
+      '/stars/buy'
+    );
+
+    if (linkRes?.need_verify) {
+      throw new Error('Fragment.com akkauntida KYC tasdiqlash talab etilmoqda');
+    }
+    if (linkRes?.error || !linkRes?.transaction?.messages?.[0]) {
+      throw new Error(linkRes?.error || 'Fragment.com to\'lov ma\'lumotlarini qaytarishda xatolik berdi');
+    }
+
+    const txMsg = linkRes.transaction.messages[0];
+
+    // 4-qadam: TON hamyondan tranzaksiyani imzolab blokcheynga yuborish
+    const txResult = await this._sendTonTransaction({
+      toAddress: txMsg.address,
+      amountNano: txMsg.amount,
+      payloadBase64: txMsg.payload
+    });
+
+    return {
+      id: txResult.refCode || reqId,
+      reqId,
+      refCode: txResult.refCode,
+      status: 'completed',
+      costTon: txResult.amountTon,
+      fromAddress: txResult.fromAddress,
+      toAddress: txResult.toAddress,
+      provider: 'fragment.com'
+    };
+  }
+
+  /**
+   * 💎 Fragment.com orqali Telegram Premium (3, 6, 12 oy) sotib olish va sovg'a qilish
+   */
+  async buyPremium({ username, months }) {
+    const cleanUsername = String(username || '').replace(/^@/, '').trim();
+    const duration = Number(months);
+
+    if (!cleanUsername) throw new Error('Telegram username kiritilmadi');
+    if (![3, 6, 12].includes(duration)) {
+      throw new Error('Premium muddati faqat 3, 6 yoki 12 oy bo\'lishi mumkin');
+    }
+
+    // Agar rejim 'fragment_api_uz' bo'lsa
+    if (config.fragment.mode === 'fragment_api_uz' && config.fragment.apiUzKey) {
+      const res = await axios.post(
+        `${config.fragment.apiUzBaseUrl}/premium/buy`,
+        { username: cleanUsername, duration },
+        { headers: { 'X-API-Key': config.fragment.apiUzKey }, timeout: 45000 }
+      );
+      if (!res.data?.ok) {
+        throw new Error(res.data?.message || 'Fragment-API.uz Premium xarid xatosi');
+      }
+      return {
+        id: res.data.result?.order_id || Date.now(),
+        status: 'completed',
+        costTon: res.data.result?.cost,
+        provider: 'fragment-api.uz'
+      };
+    }
+
+    // To'g'ridan-to'g'ri Fragment.com + TON hamyon orqali Premium sovg'a qilish
+    // 1-qadam: Qabul qiluvchini qidirish
+    const searchRes = await this.apiRequest(
+      'searchPremiumGiftRecipient',
+      { query: cleanUsername, months: duration },
+      '/premium/gift'
+    );
+    if (searchRes?.error || !searchRes?.found?.recipient) {
+      throw new Error(searchRes?.error || `@${cleanUsername} foydalanuvchisi Fragment.com da topilmadi`);
+    }
+
+    const recipient = searchRes.found.recipient;
+
+    // 2-qadam: Buyurtmani boshlash (initGiftPremiumRequest)
+    const initRes = await this.apiRequest(
+      'initGiftPremiumRequest',
+      {
+        recipient,
+        months: duration,
+        payment_method: 'ton'
+      },
+      '/premium/gift'
+    );
+
+    if (initRes?.error || !initRes?.req_id) {
+      throw new Error(initRes?.error || 'Fragment.com Premium buyurtma yaratishda xatolik berdi');
+    }
+
+    const reqId = initRes.req_id;
+
+    // 3-qadam: To'lov tranzaksiyasi va BOC payload'ni olish (getGiftPremiumLink)
+    const linkRes = await this.apiRequest(
+      'getGiftPremiumLink',
+      {
+        id: reqId,
+        show_sender: config.fragment.showSender ? 1 : 0,
+        transaction: 1
+      },
+      '/premium/gift'
+    );
+
+    if (linkRes?.need_verify) {
+      throw new Error('Fragment.com akkauntida KYC tasdiqlash talab etilmoqda');
+    }
+    if (linkRes?.error || !linkRes?.transaction?.messages?.[0]) {
+      throw new Error(linkRes?.error || 'Fragment.com Premium to\'lov ma\'lumotlarini qaytarishda xatolik berdi');
+    }
+
+    const txMsg = linkRes.transaction.messages[0];
+
+    // 4-qadam: TON hamyondan tranzaksiyani imzolab blokcheynga yuborish
+    const txResult = await this._sendTonTransaction({
+      toAddress: txMsg.address,
+      amountNano: txMsg.amount,
+      payloadBase64: txMsg.payload
+    });
+
+    return {
+      id: txResult.refCode || reqId,
+      reqId,
+      refCode: txResult.refCode,
+      status: 'completed',
+      costTon: txResult.amountTon,
+      fromAddress: txResult.fromAddress,
+      toAddress: txResult.toAddress,
+      provider: 'fragment.com'
+    };
+  }
+}
+
+module.exports = new FragmentService();

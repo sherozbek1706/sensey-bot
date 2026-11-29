@@ -33,6 +33,15 @@ async function notifySalesChannel(bot, order) {
         `⏱ <b>Vaqti:</b> ${dateStr}\n\n` +
         `⚡️ <i>Litsenziya 1 soniyada avtomatik yetkazildi.</i>\n` +
         `🤖 <b>Xarid qilish uchun:</b> @senseyboybot`;
+    } else if (order.type === 'stars') {
+      text = `⭐️ <b>Yangi Stars / Premium xaridi!</b>\n\n` +
+        `📦 <b>Paket:</b> ${order.serviceName}\n` +
+        `💰 <b>Narxi:</b> ${smmService.formatUzs(order.totalUzs)}\n` +
+        `🔢 <b>Buyurtma kodi:</b> <code>${order.orderCode}</code>\n` +
+        `👤 <b>Xaridor:</b> ${maskedUser}\n` +
+        `⏱ <b>Vaqti:</b> ${dateStr}\n\n` +
+        `⚡️ <i>Avtomatik ravishda yetkazildi.</i>\n` +
+        `🤖 <b>Xarid qilish uchun:</b> @senseyboybot`;
     } else if (order.type === 'smm') {
       text = `🚀 <b>Yangi SMM Nakrutka buyurtmasi!</b>\n\n` +
         `📦 <b>Xizmat:</b> ${order.serviceName}\n` +

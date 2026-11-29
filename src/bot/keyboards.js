@@ -225,6 +225,7 @@ const keyboards = {
   adminMenu() {
     return Markup.inlineKeyboard([
       [Markup.button.callback('📊 Umumiy statistika', 'admin_stats')],
+      [Markup.button.callback('⭐️ Fragment.com & TON Hamyon', 'admin_fragment_status')],
       [
         Markup.button.callback('🌐 AIVault Hub (AI)', 'admin_reseller_balance'),
         Markup.button.callback('🚀 SeenSMS (SMM)', 'admin_seensms_balance')

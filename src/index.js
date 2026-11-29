@@ -24,7 +24,7 @@ async function bootstrap() {
   });
 
   // 2. Botni ishga tushirish
-  if (bot) {
+  if (bot && !config.disableBotPolling) {
     try {
       const me = await bot.telegram.getMe();
       console.log(`🤖 Telegram Bot faol: @${me.username} (${me.first_name})`);
@@ -36,6 +36,9 @@ async function bootstrap() {
     } catch (err) {
       console.error('❌ Botni ishga tushirishda xatolik:', err.message);
     }
+  } else if (config.disableBotPolling) {
+    console.log('ℹ️ DISABLE_BOT_POLLING=true: Lokal WebApp test rejimi (Telegram bot polling o\'chirilgan, serverdagi botga xalaqit bermaydi).');
+    console.log('---------------------------------------------------------');
   } else {
     console.log('💡 Eslatma: Telegram botni to\'liq ishga tushirish uchun .env faylida BOT_TOKEN ni belgilang.');
     console.log('---------------------------------------------------------');
