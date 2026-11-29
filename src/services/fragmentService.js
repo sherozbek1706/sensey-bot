@@ -821,11 +821,6 @@ class FragmentService {
 
     // Fragment.com ga BOC tasdig'ini yuborish (ixtiyoriy tezlashtirish)
     if (txResult.boc) {
-      this.apiRequest('confirmReq', { id: reqId, boc: txResult.boc }, '/premium/gift').catch(() => {});
-    }
-
-    // Fragment.com ga BOC tasdig'ini yuborish (ixtiyoriy tezlashtirish)
-    if (txResult.boc) {
       this.apiRequest('confirmReq', { id: reqId, boc: txResult.boc }, '/stars/buy').catch(() => {});
     }
 
@@ -931,11 +926,6 @@ class FragmentService {
     // Fragment.com ga BOC tasdig'ini yuborish (ixtiyoriy tezlashtirish)
     if (txResult.boc) {
       this.apiRequest('confirmReq', { id: reqId, boc: txResult.boc }, '/premium/gift').catch(() => {});
-    }
-
-    // Fragment.com ga BOC tasdig'ini yuborish (ixtiyoriy tezlashtirish)
-    if (txResult.boc) {
-      this.apiRequest('confirmReq', { id: reqId, boc: txResult.boc }, '/stars/buy').catch(() => {});
     }
 
     return {
