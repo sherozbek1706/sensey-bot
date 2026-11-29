@@ -1,7 +1,7 @@
 const axios = require('axios');
 const https = require('https');
 const dns = require('dns');
-const { WalletContractV5R1, WalletContractV4, internal, external, beginCell, storeMessage } = require('@ton/ton');
+const { WalletContractV5R1, WalletContractV4, internal, external, beginCell, storeMessage, SendMode } = require('@ton/ton');
 const { Cell } = require('@ton/core');
 const { mnemonicToPrivateKey } = require('@ton/crypto');
 const config = require('../config');
@@ -700,9 +700,13 @@ class FragmentService {
     const refCode = extractRefFromPayload(bodyCell);
 
     // Tranzaksiyani xotirada (offline) imzolab BOC yaratish — RPC chaqiruvsiz!
+    // MUHIM: sendMode = PAY_GAS_SEPARATELY + IGNORE_ERRORS (3) bo'lishi SHART,
+    // aks holda TON blokcheyni komissiyani (fwd_fee ~66667 nanoton) yuborilayotgan summadan chegirib qoladi
+    // va Fragment'ga summa 0.00006 TON kam borib, Stars berilmay qoladi!
     const transferCell = wallet.createTransfer({
       seqno,
       secretKey: keyPair.secretKey,
+      sendMode: SendMode.PAY_GAS_SEPARATELY + SendMode.IGNORE_ERRORS,
       messages: [
         internal({
           to: toAddress,
