@@ -767,6 +767,9 @@ class FragmentService {
     }
 
     // To'g'ridan-to'g'ri Fragment.com + TON hamyon orqali xarid
+    // 0-qadam: Agar oldingi seans "processing" yoki "done" holatida qolgan bo'lsa, yangi holatga qaytarish
+    await this.apiRequest('repeatStars', {}, '/stars/buy').catch(() => {});
+
     // 1-qadam: Qabul qiluvchini qidirish
     const searchRes = await this.apiRequest(
       'searchStarsRecipient',
@@ -823,11 +826,6 @@ class FragmentService {
       payloadBase64: txMsg.payload
     });
 
-    // Fragment.com ga BOC tasdig'ini yuborish (ixtiyoriy tezlashtirish)
-    if (txResult.boc) {
-      this.apiRequest('confirmReq', { id: reqId, boc: txResult.boc }, '/stars/buy').catch(() => {});
-    }
-
     return {
       id: txResult.refCode || reqId,
       reqId,
@@ -871,6 +869,12 @@ class FragmentService {
     }
 
     // To'g'ridan-to'g'ri Fragment.com + TON hamyon orqali Premium sovg'a qilish
+    // 0-qadam: Agar oldingi seans "processing" yoki "done" holatida qolgan bo'lsa, yangi holatga qaytarish
+    await this.apiRequest('repeatStars', {}, '/stars/buy').catch(() => {});
+
+    // 0-qadam: Agar oldingi seans "processing" yoki "done" holatida qolgan bo'lsa, yangi holatga qaytarish
+    await this.apiRequest('repeatPremium', {}, '/premium/gift').catch(() => {});
+
     // 1-qadam: Qabul qiluvchini qidirish
     const searchRes = await this.apiRequest(
       'searchPremiumGiftRecipient',
@@ -926,11 +930,6 @@ class FragmentService {
       amountNano: txMsg.amount,
       payloadBase64: txMsg.payload
     });
-
-    // Fragment.com ga BOC tasdig'ini yuborish (ixtiyoriy tezlashtirish)
-    if (txResult.boc) {
-      this.apiRequest('confirmReq', { id: reqId, boc: txResult.boc }, '/premium/gift').catch(() => {});
-    }
 
     return {
       id: txResult.refCode || reqId,
