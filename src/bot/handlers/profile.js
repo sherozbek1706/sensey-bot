@@ -5,6 +5,7 @@ const config = require('../../config');
 
 const seenSmsApi = require('../../services/seenSmsApi');
 const smmService = require('../../services/smmService');
+const { createMirpayDeposit, checkAndSyncMirpayDeposit } = require('../../services/mirpayDeposit');
 
 // Foydalanuvchilarning kutilayotgan holati (masalan, chek kutish)
 const userStates = new Map();
@@ -98,6 +99,18 @@ function registerProfileHandlers(bot) {
   }
 
   // Hisob to'ldirish usullari tanlanganda summa so'rash
+  bot.action('dep_mirpay', async (ctx) => {
+    await ctx.answerCbQuery();
+    userStates.set(ctx.from.id, { step: 'awaiting_mirpay_amount' });
+
+    await ctx.replyWithHTML(
+      `⚡️ <b>MirPay orqali avtomatik balans to'ldirish:</b>\n\n` +
+      `Hisobingizni qancha summaga to'ldirmoqchisiz? So'mda yozing (masalan: <code>25000</code>):\n` +
+      `<i>(Minimal summa: 1 000 so'm — to'lovdan so'ng darhol hisobingizga tushadi)</i>\n\n` +
+      `<i>Bekor qilish uchun /cancel deb yozing.</i>`
+    );
+  });
+
   bot.action(['dep_card', 'dep_click', 'dep_payme'], async (ctx) => {
     await ctx.answerCbQuery();
     userStates.set(ctx.from.id, { step: 'awaiting_deposit_amount' });
@@ -110,10 +123,81 @@ function registerProfileHandlers(bot) {
     );
   });
 
+  bot.action(/^check_mirpay_(\d+)$/, async (ctx) => {
+    await ctx.answerCbQuery('Tekshirilmoqda...');
+    try {
+      const txId = Number(ctx.match[1]);
+      const tx = repo.getTransaction(txId);
+      if (!tx || tx.user_id !== ctx.from.id) {
+        return ctx.reply('To\'lov ma\'lumoti topilmadi.');
+      }
+      if (tx.status === 'completed') {
+        const user = repo.getUser(ctx.from.id);
+        return ctx.replyWithHTML(
+          `✅ <b>Ushbu to'lov allaqachon tasdiqlangan!</b>\n💳 Joriy balans: <b>${catalogService.formatUzs(user?.balance_uzs || 0)}</b>`
+        );
+      }
+      if (!tx.external_id) {
+        return ctx.reply('To\'lov identifikatori topilmadi.');
+      }
+      const synced = await checkAndSyncMirpayDeposit({ bot, payid: tx.external_id });
+      if (synced?.status === 'completed') {
+        if (!synced.credited) {
+          return ctx.replyWithHTML(
+            `✅ <b>To'lov tasdiqlandi!</b>\n💳 Joriy balans: <b>${catalogService.formatUzs(synced.balanceUzs)}</b>`
+          );
+        }
+        return;
+      }
+      if (synced?.status === 'rejected') {
+        return ctx.reply('❌ To\'lov muddati tugagan yoki bekor qilingan.');
+      }
+      return ctx.reply('⏳ To\'lov hali amalga oshirilmagan (Jarayonda). To\'laganingizdan so\'ng avtomatik tasdiqlanadi.');
+    } catch (err) {
+      return ctx.reply('Tekshirishda xatolik: ' + err.message);
+    }
+  });
+
   // Matnli xabarlar (Summa kiritilganda)
   bot.on('text', async (ctx, next) => {
     const state = userStates.get(ctx.from.id);
     if (!state) return next();
+
+    if (ctx.message.text.trim() === '/cancel') {
+      userStates.delete(ctx.from.id);
+      return ctx.reply('❌ Amal bekor qilindi.');
+    }
+
+    if (state.step === 'awaiting_mirpay_amount') {
+      const amount = parseInt(ctx.message.text.replace(/[^0-9]/g, ''), 10);
+      if (isNaN(amount) || amount < 1000) {
+        return ctx.reply('⚠️ Minimal summa 1 000 so\'m. Iltimos, qaytadan kiriting (masalan: 25000):');
+      }
+
+      userStates.delete(ctx.from.id);
+      try {
+        const dep = await createMirpayDeposit({
+          userId: ctx.from.id,
+          username: ctx.from.username,
+          firstName: ctx.from.first_name,
+          amountUzs: amount
+        });
+
+        const { Markup } = require('telegraf');
+        return ctx.replyWithHTML(
+          `⚡️ <b>To'lov havolasi tayyor! (#TX${dep.txId})</b>\n\n` +
+          `💰 <b>Summa:</b> <b>${catalogService.formatUzs(dep.amount)}</b>\n` +
+          `🏦 <b>Usul:</b> Uzcard / Humo (MirPay)\n\n` +
+          `👇 Quyidagi tugma orqali to'lovni bajaring. To'lov o'tishi bilan pul hisobingizga <b>avtomatik</b> qo'shiladi!`,
+          Markup.inlineKeyboard([
+            [Markup.button.url('💳 To\'lovni amalga oshirish', dep.checkoutUrl)],
+            [Markup.button.callback('🔄 To\'lov holatini tekshirish', `check_mirpay_${dep.txId}`)]
+          ])
+        );
+      } catch (err) {
+        return ctx.reply('❌ MirPay to\'lov yaratishda xatolik: ' + err.message);
+      }
+    }
 
     if (state.step === 'awaiting_deposit_amount') {
       const amount = parseInt(ctx.message.text.replace(/[^0-9]/g, ''), 10);

@@ -30,7 +30,7 @@ function registerAdminHandlers(bot) {
 
     try {
       const stats = repo.getBotStats();
-      const text = `📊 <b>Sensey Store umumiy statistikasi:</b>\n\n` +
+      const text = `📊 <b>SENSEY BOY umumiy statistikasi:</b>\n\n` +
         `👥 <b>Foydalanuvchilar:</b> ${stats.totalUsers} nafar\n\n` +
         `🤖 <b>AI & Raqamli obunalar:</b>\n` +
         `• Jami buyurtmalar: ${stats.totalOrders} ta\n` +

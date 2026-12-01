@@ -16,7 +16,7 @@ function registerStartHandlers(bot) {
       const isAdmin = ctx.from.id === config.adminId;
 
       const welcomeText = `👋 <b>Assalomu alaykum, ${ctx.from.first_name}!</b>\n\n` +
-        `🚀 <b>Sensey Store</b> — Telegram Stars, Premium, SMM Nakrutka va AI raqamli obunalar yagona zamonaviy <b>Mini App (Web Ilova)</b> ichida!\n\n` +
+        `🚀 <b>SENSEY BOY</b> — Telegram Stars, Premium, SMM Nakrutka va AI raqamli obunalar yagona zamonaviy <b>Mini App (Web Ilova)</b> ichida!\n\n` +
         `✨ <b>Ilova orqali:</b>\n` +
         `• ⭐️ <b>Telegram Stars & Premium:</b> <i>Eng arzon narxda va avto-yetkazish</i>\n` +
         `• 🚀 <b>1 600+ SMM xizmatlar:</b> <i>Telegram, Instagram, YouTube, TikTok</i>\n` +
@@ -35,7 +35,7 @@ function registerStartHandlers(bot) {
         const sep = appUrl.includes('?') ? '&' : '?';
         const personalUrl = `${appUrl}${sep}uid=${ctx.from.id}&uname=${encodeURIComponent(ctx.from.username || '')}&fname=${encodeURIComponent(ctx.from.first_name || '')}`;
         await ctx.replyWithHTML(
-          `📱 <b>Sensey Store Mini App:</b>`,
+          `📱 <b>SENSEY BOY Mini App:</b>`,
           Markup.inlineKeyboard([
             [Markup.button.webApp('🛍 Do\'konni ochish (WebApp)', personalUrl)]
           ])

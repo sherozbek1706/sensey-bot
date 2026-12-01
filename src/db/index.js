@@ -86,6 +86,7 @@ db.exec(`
     type TEXT,
     payment_method TEXT,
     status TEXT DEFAULT 'completed',
+    external_id TEXT,
     details TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(user_id) REFERENCES users(telegram_id)
@@ -110,6 +111,17 @@ db.exec(`
     FOREIGN KEY(user_id) REFERENCES users(telegram_id)
   );
 `);
+
+// Mavjud bazalarga external_id ustunini xavfsiz qo'shish (MirPay payid uchun)
+try {
+  const txCols = db.prepare('PRAGMA table_info(transactions)').all();
+  if (!txCols.some(c => c.name === 'external_id')) {
+    db.exec('ALTER TABLE transactions ADD COLUMN external_id TEXT');
+  }
+  db.exec('CREATE INDEX IF NOT EXISTS idx_transactions_external_id ON transactions(external_id)');
+} catch (e) {
+  console.warn('[DB Migration] external_id:', e.message);
+}
 
 /**
  * Snapshot obyektidan bazaga ma'lumotlarni yozish (yangi balans va buyurtmalarni ustiga yangilab yozadi)
@@ -155,11 +167,11 @@ function applySnapshotToDb(snap) {
 
     if (Array.isArray(snap.transactions)) {
       const stmt = db.prepare(`
-        INSERT OR REPLACE INTO transactions (id, user_id, amount_uzs, type, payment_method, status, details, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT OR REPLACE INTO transactions (id, user_id, amount_uzs, type, payment_method, status, external_id, details, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
       for (const t of snap.transactions) {
-        stmt.run(t.id, t.user_id, t.amount_uzs, t.type, t.payment_method, t.status, t.details, t.created_at);
+        stmt.run(t.id, t.user_id, t.amount_uzs, t.type, t.payment_method, t.status, t.external_id || null, t.details, t.created_at);
       }
     }
   });

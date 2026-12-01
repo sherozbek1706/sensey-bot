@@ -189,8 +189,8 @@ const keyboards = {
    */
   depositMethods() {
     return Markup.inlineKeyboard([
+      [Markup.button.callback('⚡️ Avtomatik to\'lov (MirPay / Uzcard / Humo)', 'dep_mirpay')],
       [Markup.button.callback('💳 Karta orqali o\'tkazma (P2P)', 'dep_card')],
-      [Markup.button.callback('⚡️ Click', 'dep_click'), Markup.button.callback('🔹 Payme', 'dep_payme')],
       [Markup.button.callback('⬅️ Orqaga', 'back_to_main')]
     ]);
   },

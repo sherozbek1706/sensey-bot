@@ -6,6 +6,8 @@ const smmService = require('../../services/smmService');
 const resellerApi = require('../../services/resellerApi');
 const seenSmsApi = require('../../services/seenSmsApi');
 const fragmentService = require('../../services/fragmentService');
+const mirpayService = require('../../services/mirpayService');
+const { createMirpayDeposit, checkAndSyncMirpayDeposit } = require('../../services/mirpayDeposit');
 const { notifySalesChannel } = require('../../services/channelNotifier');
 const keyboards = require('../../bot/keyboards');
 const config = require('../../config');
@@ -55,6 +57,8 @@ router.get('/init', (req, res) => {
         number: config.paymentCard.number,
         holder: config.paymentCard.holder
       },
+      mirpayEnabled: mirpayService.isConfigured(),
+      mirpayMissingReason: mirpayService.getMissingReason(),
       salesChannel: config.salesChannelId
     });
   } catch (err) {
@@ -439,6 +443,92 @@ router.post('/deposit', async (req, res) => {
   } catch (err) {
     console.error('[WebApp Deposit Error]:', err);
     res.status(500).json({ error: 'Chekni yuborishda xatolik: ' + err.message });
+  }
+});
+
+/**
+ * 7b. MirPay orqali avtomatik to'lov yaratish
+ */
+router.post('/deposit/mirpay', async (req, res) => {
+  try {
+    const { userId, username, firstName, amount } = req.body;
+    const result = await createMirpayDeposit({
+      userId,
+      username,
+      firstName,
+      amountUzs: amount
+    });
+
+    res.json({
+      success: true,
+      ...result
+    });
+  } catch (err) {
+    console.error('[WebApp MirPay Create Error]:', err);
+    res.status(400).json({ error: err.message });
+  }
+});
+
+/**
+ * 7c. MirPay to'lov holatini tekshirish va balansni sinxronlash (payid orqali)
+ */
+router.get('/deposit/mirpay/:payid/status', async (req, res) => {
+  try {
+    const payid = String(req.params.payid || '').trim();
+    const result = await checkAndSyncMirpayDeposit({ bot: req.bot, payid });
+    if (!result) {
+      return res.status(404).json({ error: 'To\'lov topilmadi' });
+    }
+    res.json({
+      success: true,
+      payid,
+      status: result.status,
+      credited: result.credited,
+      balanceUzs: result.balanceUzs,
+      amountUzs: result.tx?.amount_uzs || 0
+    });
+  } catch (err) {
+    console.error('[WebApp MirPay Status Error]:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * 7d. Tranzaksiya ID bo'yicha to'lov holatini tekshirish (?payment=mirpay&tx=123 qaytganda)
+ */
+router.get('/deposit/tx/:txId/status', async (req, res) => {
+  try {
+    const txId = Number(req.params.txId);
+    const tx = repo.getTransaction(txId);
+    if (!tx) {
+      return res.status(404).json({ error: 'Tranzaksiya topilmadi' });
+    }
+    if (tx.payment_method === 'mirpay' && tx.external_id && tx.status === 'pending') {
+      const synced = await checkAndSyncMirpayDeposit({ bot: req.bot, payid: tx.external_id });
+      if (synced) {
+        return res.json({
+          success: true,
+          txId: tx.id,
+          payid: tx.external_id,
+          status: synced.status,
+          credited: synced.credited,
+          balanceUzs: synced.balanceUzs,
+          amountUzs: synced.tx?.amount_uzs || tx.amount_uzs
+        });
+      }
+    }
+    const u = repo.getUser(tx.user_id);
+    return res.json({
+      success: true,
+      txId: tx.id,
+      payid: tx.external_id || null,
+      status: tx.status,
+      credited: false,
+      balanceUzs: u?.balance_uzs || 0,
+      amountUzs: tx.amount_uzs
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 });
 

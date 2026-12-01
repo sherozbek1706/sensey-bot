@@ -48,10 +48,20 @@ services:
       - key: PREMIUM_PROFIT_MULTIPLIER
         value: "1.15"
       - key: STARS_PACKAGES
-        value: "50,75,100,150,200,250,350,500,750,1000,1500,2500,5000,10000,25000,50000"
+        value: "50,75,100,150,200,500,1000"
       - key: PAYMENT_CARD_NUMBER
         value: "5614 6818 7500 9551"
       - key: PAYMENT_CARD_HOLDER
         value: "SHE'ROZBEK BAXTIYOROV"
+      - key: MIRPAY_KASSA_ID
+        sync: false
+      - key: MIRPAY_API_KEY
+        sync: false
+      - key: MIRPAY_CALLBACK_SECRET
+        sync: false
+      - key: MIRPAY_SECRET_KEY
+        sync: false
+      - key: MIRPAY_WEBHOOK_SECRET
+        sync: false
       - key: SALES_CHANNEL_ID
         value: "@senseyboydukon"

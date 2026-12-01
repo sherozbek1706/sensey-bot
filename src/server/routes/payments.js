@@ -3,6 +3,123 @@ const router = express.Router();
 const repo = require('../../db/repository');
 const catalogService = require('../../services/catalogService');
 const config = require('../../config');
+const mirpayService = require('../../services/mirpayService');
+const { applyMirpayStatus } = require('../../services/mirpayDeposit');
+
+/**
+ * MirPay.uz avtomatik webhook / callback (v2 va v3 formatlarini qo'llab-quvvatlaydi)
+ * URL: https://sensey.suxrobavtotest.uz/api/payments/mirpay
+ */
+router.get('/mirpay', (req, res) => {
+  res.json({ ok: true, service: 'mirpay-webhook', configured: mirpayService.isConfigured() });
+});
+
+router.post('/mirpay', async (req, res) => {
+  try {
+    const rawBody = typeof req.rawBody === 'string'
+      ? req.rawBody
+      : (typeof req.body === 'string' ? req.body : JSON.stringify(req.body || {}));
+
+    // 1. MirPay v3 JSON Webhook (MirPay-Signature header)
+    const v3Sig = req.get('MirPay-Signature');
+    if (v3Sig) {
+      const check = mirpayService.verifyV3Webhook({ rawBody, signatureHeader: v3Sig });
+      if (!check.ok) {
+        console.warn('[MirPay v3 Webhook] Imzo rad etildi:', check.reason);
+        return res.status(400).send(check.reason || 'bad signature');
+      }
+
+      const event = typeof req.body === 'object' && req.body !== null ? req.body : JSON.parse(rawBody);
+      if (event.type === 'webhook.test') {
+        return res.status(200).send('ok');
+      }
+
+      const payment = event?.data?.object;
+      if (!payment || !payment.id) {
+        return res.status(200).send('ok');
+      }
+
+      const tx = repo.getTransactionByExternalId(payment.id)
+        || (payment.order_id ? repo.getTransaction(Number(payment.order_id)) : null);
+
+      if (!tx) {
+        console.warn('[MirPay v3 Webhook] Tranzaksiya topilmadi:', payment.id);
+        return res.status(200).send('ok');
+      }
+
+      let status = 'pending';
+      if (event.type === 'payment.succeeded' || payment.status === 'succeeded') status = 'succeeded';
+      else if (['payment.failed', 'payment.canceled', 'payment.expired'].includes(event.type)) status = 'canceled';
+
+      await applyMirpayStatus({
+        bot: req.bot,
+        tx,
+        payid: String(payment.id),
+        status,
+        confirmedAmount: Number(payment.amount) || 0,
+        receiptUrl: payment.receipt_url || null,
+        source: 'mirpay_v3_webhook'
+      });
+
+      return res.status(200).send('ok');
+    }
+
+    // 2. MirPay v2 Callback (application/x-www-form-urlencoded + X-MirPay-Signature)
+    const v2Sig = req.get('X-MirPay-Signature') || '';
+    const v2Ts = req.get('X-MirPay-Timestamp') || '';
+    const v2KassaId = req.get('X-MirPay-Kassa-Id') || '';
+
+    const check = mirpayService.verifyV2Callback({
+      rawBody,
+      timestamp: v2Ts,
+      signature: v2Sig
+    });
+
+    if (!check.ok) {
+      console.warn('[MirPay v2 Callback] Imzo rad etildi:', check.reason);
+      if (check.reason === 'stale_timestamp') {
+        return res.status(408).send('stale');
+      }
+      return res.status(403).send('bad signature');
+    }
+
+    if (v2KassaId && config.mirpay.kassaId && Number(v2KassaId) !== Number(config.mirpay.kassaId)) {
+      console.warn('[MirPay v2 Callback] Kassa ID mos emas:', v2KassaId);
+      return res.status(403).send('wrong kassa');
+    }
+
+    const data = req.body && typeof req.body === 'object' && Object.keys(req.body).length > 0
+      ? req.body
+      : Object.fromEntries(new URLSearchParams(rawBody));
+
+    const payid = String(data.payid || '').trim();
+    if (!payid) {
+      return res.status(400).send('missing payid');
+    }
+
+    const tx = repo.getTransactionByExternalId(payid);
+    if (!tx) {
+      console.warn('[MirPay v2 Callback] Tranzaksiya bazada topilmadi:', payid);
+      return res.status(200).send('ok');
+    }
+
+    const normalized = mirpayService.normalizeStatus(data.status);
+    await applyMirpayStatus({
+      bot: req.bot,
+      tx,
+      payid,
+      status: normalized,
+      confirmedAmount: Number(data.summa) || 0,
+      receiptUrl: data.chek || null,
+      source: 'mirpay_v2_callback'
+    });
+
+    return res.status(200).send('ok');
+  } catch (err) {
+    console.error('[MirPay Webhook Error]:', err);
+    return res.status(500).send('error');
+  }
+});
 
 /**
  * Click to'lov tizimi integratsiyasi

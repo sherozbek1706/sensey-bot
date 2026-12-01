@@ -102,33 +102,106 @@ class Repository {
   }
 
   /**
-   * Kutilayotgan depozit tranzaksiyasi yaratish (kartaga to'lov yoki click/payme)
+   * Kutilayotgan depozit tranzaksiyasi yaratish (kartaga to'lov, MirPay, click/payme)
    */
-  createPendingDeposit(userId, amountUzs, paymentMethod, details = '') {
+  createPendingDeposit(userId, amountUzs, paymentMethod, details = '', externalId = null) {
     const stmt = db.prepare(`
-      INSERT INTO transactions (user_id, amount_uzs, type, payment_method, status, details)
-      VALUES (?, ?, 'deposit', ?, 'pending', ?)
+      INSERT INTO transactions (user_id, amount_uzs, type, payment_method, status, external_id, details)
+      VALUES (?, ?, 'deposit', ?, 'pending', ?, ?)
     `);
-    const info = stmt.run(userId, amountUzs, paymentMethod, details);
+    const info = stmt.run(userId, amountUzs, paymentMethod, externalId, details);
     if (typeof db.saveSnapshot === 'function') db.saveSnapshot();
     return db.prepare('SELECT * FROM transactions WHERE id = ?').get(info.lastInsertRowid);
+  }
+
+  /**
+   * Tranzaksiyaga tashqi to'lov ID (masalan MirPay payid) biriktirish
+   */
+  setTransactionExternalId(txId, externalId, details = null) {
+    if (details !== null) {
+      db.prepare('UPDATE transactions SET external_id = ?, details = ? WHERE id = ?')
+        .run(externalId, details, txId);
+    } else {
+      db.prepare('UPDATE transactions SET external_id = ? WHERE id = ?')
+        .run(externalId, txId);
+    }
+    if (typeof db.saveSnapshot === 'function') db.saveSnapshot();
+    return this.getTransaction(txId);
+  }
+
+  /**
+   * Tashqi to'lov ID (MirPay payid) bo'yicha tranzaksiyani topish
+   */
+  getTransactionByExternalId(externalId) {
+    return db.prepare('SELECT * FROM transactions WHERE external_id = ? ORDER BY id DESC LIMIT 1').get(String(externalId));
+  }
+
+  /**
+   * Idempotent depozit tasdiqlash (ikkita parallel webhook/tekshiruvda ham faqat 1 marta qo'shadi)
+   */
+  confirmDepositIdempotent(txId, confirmedAmountUzs = null, extraDetails = null) {
+    let outcome = { tx: null, alreadyCompleted: false, credited: false };
+
+    const runInTransaction = db.transaction(() => {
+      const existing = db.prepare('SELECT * FROM transactions WHERE id = ?').get(txId);
+      if (!existing) throw new Error('Tranzaksiya topilmadi');
+
+      if (existing.status === 'completed') {
+        outcome = { tx: existing, alreadyCompleted: true, credited: false };
+        return;
+      }
+
+      if (existing.status !== 'pending') {
+        throw new Error(`Tranzaksiya holati tasdiqlash uchun yaroqsiz: ${existing.status}`);
+      }
+
+      const creditAmount = confirmedAmountUzs && Number(confirmedAmountUzs) > 0
+        ? Math.round(Number(confirmedAmountUzs))
+        : Number(existing.amount_uzs);
+
+      const newDetails = extraDetails ? `${existing.details ? existing.details + ' | ' : ''}${extraDetails}` : existing.details;
+      const upd = db.prepare("UPDATE transactions SET status = 'completed', amount_uzs = ?, details = ? WHERE id = ? AND status = 'pending'")
+        .run(creditAmount, newDetails, txId);
+
+      if (upd.changes !== 1) {
+        const latest = db.prepare('SELECT * FROM transactions WHERE id = ?').get(txId);
+        outcome = { tx: latest, alreadyCompleted: latest?.status === 'completed', credited: false };
+        return;
+      }
+
+      db.prepare('UPDATE users SET balance_uzs = balance_uzs + ? WHERE telegram_id = ?').run(creditAmount, existing.user_id);
+      const updated = db.prepare('SELECT * FROM transactions WHERE id = ?').get(txId);
+      outcome = { tx: updated, alreadyCompleted: false, credited: true };
+    });
+
+    runInTransaction();
+    if (outcome.credited && typeof db.saveSnapshot === 'function') db.saveSnapshot();
+    return outcome;
+  }
+
+  /**
+   * Idempotent depozit rad etish / bekor qilish
+   */
+  rejectDepositIdempotent(txId, reason = '') {
+    const tx = db.prepare('SELECT * FROM transactions WHERE id = ?').get(txId);
+    if (!tx) throw new Error('Tranzaksiya topilmadi');
+    if (tx.status === 'completed') return { tx, ignored: true };
+    if (tx.status !== 'pending') return { tx, alreadyRejected: true };
+
+    const upd = db.prepare("UPDATE transactions SET status = 'rejected', details = ? WHERE id = ? AND status = 'pending'")
+      .run(reason || tx.details, txId);
+
+    if (upd.changes === 1 && typeof db.saveSnapshot === 'function') db.saveSnapshot();
+    return { tx: db.prepare('SELECT * FROM transactions WHERE id = ?').get(txId), rejected: upd.changes === 1 };
   }
 
   /**
    * Kutilayotgan depozitni tasdiqlash
    */
   confirmDeposit(txId) {
-    const tx = db.prepare('SELECT * FROM transactions WHERE id = ?').get(txId);
-    if (!tx || tx.status !== 'pending') throw new Error('Kutilayotgan tranzaksiya topilmadi');
-
-    const runInTransaction = db.transaction(() => {
-      db.prepare("UPDATE transactions SET status = 'completed' WHERE id = ?").run(txId);
-      db.prepare('UPDATE users SET balance_uzs = balance_uzs + ? WHERE telegram_id = ?').run(tx.amount_uzs, tx.user_id);
-    });
-
-    runInTransaction();
-    if (typeof db.saveSnapshot === 'function') db.saveSnapshot();
-    return db.prepare('SELECT * FROM transactions WHERE id = ?').get(txId);
+    const res = this.confirmDepositIdempotent(txId);
+    if (res.alreadyCompleted) throw new Error('Kutilayotgan tranzaksiya topilmadi');
+    return res.tx;
   }
 
   /**

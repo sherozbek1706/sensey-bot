@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sensey Store — AI & SMM Mini App</title>
+  <title>SENSEY BOY — Stars, AI & SMM Mini App</title>
+  <link rel="icon" type="image/webp" href="/favicon.webp" />
   <!-- Telegram WebApp SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <!-- Google Fonts: Inter -->
+  <!-- Google Fonts: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root[data-theme="light"] {
       --bg-canvas: #f8fafc;
@@ -71,7 +72,7 @@
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-canvas);
       color: var(--text-primary);
       line-height: 1.5;
@@ -96,7 +97,7 @@
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border-hairline);
-      padding: 12px 16px;
+      padding: 14px 16px;
       margin: 0 -16px 18px -16px;
       display: flex;
       align-items: center;
@@ -106,55 +107,117 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
+      min-width: 0;
     }
 
-    .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--accent);
-      color: var(--accent-fg);
+    .user-avatar-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      color: #ffffff;
+      border: 1.5px solid var(--border-hairline);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      font-size: 16px;
-      letter-spacing: -0.03em;
+      font-size: 17px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    }
+
+    .user-avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .brand-title {
       font-weight: 700;
       font-size: 16px;
       letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 165px;
+      display: block;
+      line-height: 1.25;
     }
 
     .brand-sub {
-      font-size: 11px;
+      font-size: 12.5px;
       color: var(--text-muted);
       display: block;
-      margin-top: -2px;
+      margin-top: 0;
     }
 
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .lang-btn:active {
+      transform: scale(0.92);
+    }
+
+    .lang-option-card {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .lang-option-card:active {
+      transform: scale(0.985);
+    }
+
+    .lang-option-card.active {
+      border-color: var(--accent);
+      background: var(--bg-card);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
     }
 
     .balance-chip {
-      display: flex;
+      height: 38px;
+      display: inline-flex;
       align-items: center;
-      gap: 6px;
-      background: var(--bg-subtle);
+      gap: 8px;
+      background: var(--bg-card);
       border: 1px solid var(--border-hairline);
-      padding: 6px 11px;
+      box-shadow: var(--card-shadow);
+      padding: 0 5px 0 12px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 13.5px;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
       cursor: pointer;
-      transition: transform 0.15s ease;
+      transition: transform 0.15s ease, border-color 0.15s ease;
     }
 
     .balance-chip:active {
@@ -162,21 +225,27 @@
     }
 
     .balance-plus {
-      width: 18px;
-      height: 18px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
-      background: var(--accent);
-      color: var(--accent-fg);
+      background: var(--brand-blue);
+      color: #ffffff;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
-      font-weight: 700;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+    }
+
+    .balance-plus svg {
+      width: 13px;
+      height: 13px;
+      stroke-width: 2.6;
     }
 
     .theme-btn {
-      width: 34px;
-      height: 34px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       border: 1px solid var(--border-hairline);
       background: var(--bg-card);
@@ -429,29 +498,540 @@
       gap: 3px;
     }
 
-    .stars-grid {
+    /* Stars Hero Banner */
+    .stars-hero-banner {
+      position: relative;
+      overflow: hidden;
+      min-height: 132px;
+      border-radius: 20px;
+      padding: 22px 20px;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, #111827 0%, #1e1b4b 55%, #312e81 100%);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      box-shadow: 0 12px 30px -8px rgba(30, 27, 75, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      color: #ffffff;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .stars-hero-banner:active {
+      transform: scale(0.985);
+    }
+
+    .stars-features-row {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 20px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .stars-feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 11px 8px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .stars-feature-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stars-feature-icon svg {
+      width: 15px;
+      height: 15px;
+      stroke-width: 2.2;
+    }
+
+    .stars-feature-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .stars-hero-banner::before {
+      content: '';
+      position: absolute;
+      right: -30px;
+      top: -30px;
+      width: 150px;
+      height: 150px;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.28) 0%, rgba(251, 191, 36, 0) 70%);
+      pointer-events: none;
+    }
+
+    .banner-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.18);
+      color: #fcd34d;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      margin-bottom: 8px;
+    }
+
+    .banner-title {
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .banner-price-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .banner-inline-icon {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      border-radius: 7px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 6px rgba(251, 191, 36, 0.55));
+    }
+
+    .banner-pkg-label {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .banner-big-price {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #fde047;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 12px rgba(251, 191, 36, 0.35);
+    }
+
+    .banner-star-wrap {
+      position: relative;
+      width: 90px;
+      height: 90px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .banner-star-glow {
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.65) 0%, rgba(245, 158, 11, 0) 70%);
+      filter: blur(8px);
+      animation: starGlowPulse 2.4s ease-in-out infinite;
+    }
+
+    .banner-star-svg,
+    .banner-star-img {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      object-fit: contain;
+      border-radius: 18px;
+      filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.7));
+      animation: starFloat 3.2s ease-in-out infinite;
+    }
+
+    .banner-sparkle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fef08a;
+      box-shadow: 0 0 8px #fde047;
+      animation: sparkleTwinkle 2s ease-in-out infinite;
+    }
+
+    @keyframes starGlowPulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.75; }
+      50% { transform: scale(1.16); opacity: 1; }
+    }
+
+    @keyframes starFloat {
+      0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); }
+      50% { transform: translateY(-4px) rotate(3deg) scale(1.04); }
+    }
+
+    @keyframes sparkleTwinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.7); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    .stars-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 18px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      margin-bottom: 18px;
     }
 
     .star-pkg-card {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border-hairline);
+      border-radius: 0;
+      padding: 9px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background-color 0.14s ease;
+    }
+
+    .star-pkg-card:last-child {
+      border-bottom: none;
+    }
+
+    .star-pkg-card:active {
+      background: var(--bg-subtle);
+    }
+
+    .star-pkg-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .star-icon-box {
+      min-width: 46px;
+      height: 44px;
+      padding: 0 8px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(245, 158, 11, 0.08));
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .star-icon-stack {
+      display: flex;
+      align-items: center;
+    }
+
+    .star-icon-box img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+      border-radius: 6px;
+      position: relative;
+      margin-left: -16px;
+      filter: drop-shadow(-2px 1px 4px rgba(15, 23, 42, 0.22)) drop-shadow(0 2px 5px rgba(245, 158, 11, 0.45));
+      animation: starFloat 3s ease-in-out infinite;
+    }
+
+    .star-icon-box img:first-child {
+      margin-left: 0;
+    }
+
+    .star-icon-nobox {
+      width: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 1px 0;
+    }
+
+    .star-icon-nobox img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      border-radius: 8px;
+      position: relative;
+      margin-left: -24px;
+      filter: drop-shadow(-2px 2px 6px rgba(15, 23, 42, 0.2)) drop-shadow(0 4px 12px rgba(251, 191, 36, 0.55));
+      animation: starFloat 3s ease-in-out infinite;
+    }
+
+    .star-icon-nobox img:first-child {
+      margin-left: 0;
+    }
+
+    .price-btn {
+      border: none;
+      background: var(--accent);
+      color: var(--accent-fg);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 3px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .price-btn-old {
+      font-size: 11px;
+      font-weight: 500;
+      text-decoration: line-through;
+      opacity: 0.64;
+      line-height: 1.1;
+    }
+
+    .price-btn-new {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .price-btn:active {
+      transform: scale(0.95);
+    }
+
+    .ai-logo-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .ai-logo-box img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .ai-logo-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #ffffff;
+    }
+
+    .ai-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .ai-card {
       background: var(--bg-card);
       border: 1px solid var(--border-hairline);
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 18px;
+      padding: 13px;
       box-shadow: var(--card-shadow);
       cursor: pointer;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
+      gap: 11px;
       transition: transform 0.12s ease, border-color 0.15s ease;
     }
 
-    .star-pkg-card:active {
+    .ai-card:active {
       transform: scale(0.975);
+    }
+
+    .ai-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ai-card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text-primary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 35px;
+    }
+
+    .ai-card-price-btn {
+      width: 100%;
+      border: none;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      padding: 8px 10px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 800;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    /* Profile Hero Balance Card */
+    .profile-hero-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, #111827 0%, #1e1b4b 55%, #312e81 100%);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      box-shadow: 0 12px 30px -8px rgba(30, 27, 75, 0.45);
+      color: #ffffff;
+    }
+
+    .profile-hero-card::before {
+      content: '';
+      position: absolute;
+      right: -30px;
+      top: -30px;
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.24) 0%, rgba(251, 191, 36, 0) 70%);
+      pointer-events: none;
+    }
+
+    .profile-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .profile-hero-amount {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #fde047;
+      font-variant-numeric: tabular-nums;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Custom Receipt Upload Zone */
+    .upload-zone {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 6px;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1.5px dashed var(--border-hairline);
+      background: var(--bg-subtle);
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .upload-zone.has-file {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .upload-zone-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .upload-zone-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .dep-method-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .dep-method-tabs .filter-pill {
+      text-align: center;
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-size: 13px;
+    }
+
+    .mirpay-info-box {
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mirpay-pending-box {
+      margin-top: 12px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: var(--success-soft);
+      border: 1px solid var(--success);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .star-badge-hot {
+      background: rgba(251, 191, 36, 0.16);
+      color: #d97706;
+    }
+
+    :root[data-theme="dark"] .star-badge-hot {
+      color: #fbbf24;
     }
 
     .recipient-preview {
@@ -736,24 +1316,31 @@
     /* Toast */
     .toast {
       position: fixed;
-      top: 16px;
+      top: 14px;
       left: 50%;
-      transform: translateX(-50%) translateY(-100px);
+      transform: translateX(-50%) translateY(-140px);
+      opacity: 0;
       z-index: 200;
+      width: calc(100% - 24px);
+      max-width: 488px;
       background: var(--accent);
       color: var(--accent-fg);
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 13px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 13.5px;
       font-weight: 600;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-      max-width: 90%;
+      line-height: 1.4;
+      box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.32), 0 4px 12px rgba(0, 0, 0, 0.14);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
       text-align: center;
+      pointer-events: none;
     }
 
     .toast.show {
       transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
     }
 
     .empty-state {
@@ -794,20 +1381,31 @@
     <!-- Top Sticky Minimalist Header -->
     <header class="top-bar">
       <div class="brand">
-        <div class="brand-mark">S</div>
-        <div>
-          <span class="brand-title">Sensey Store</span>
-          <span class="brand-sub" id="userGreeting">AI & SMM Xizmatlar</span>
+        <div class="user-avatar-wrap">
+          <img id="headerUserAvatar" src="" alt="" style="display:none;" onerror="this.style.display='none'; document.getElementById('headerUserInitial').style.display='block';" />
+          <span id="headerUserInitial">S</span>
+        </div>
+        <div style="min-width:0;">
+          <span class="brand-title" id="userGreeting">Salom, Mijoz</span>
+          <span class="brand-sub" id="userWelcomeSub" data-i18n="welcomeSub">Xush kelibsiz</span>
         </div>
       </div>
 
       <div class="top-actions">
-        <div class="balance-chip" onclick="switchTab('profile')" title="Balansni to'ldirish">
+        <div class="balance-chip" onclick="switchTab('profile')" title="Balans">
           <span id="headerBalance">0 so'm</span>
-          <span class="balance-plus">+</span>
+          <span class="balance-plus">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </span>
         </div>
+        <button class="lang-btn" id="langBtn" onclick="openLangModal()" aria-label="Tilni tanlash">
+          <span id="langFlag">🇺🇿</span>
+        </button>
         <button class="theme-btn" id="themeToggle" onclick="toggleTheme()" aria-label="Mavzuni o'zgartirish">
-          <svg id="themeIcon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+          <svg id="themeIcon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
         </button>
@@ -815,9 +1413,9 @@
     </header>
 
     <!-- TAB 1: AI & Raqamli Obunalar -->
-    <section id="tab-ai" class="tab-view active">
+    <section id="tab-ai" class="tab-view">
       <div class="section-head">
-        <h1 class="section-title">AI & Obunalar</h1>
+        <h1 class="section-title" data-i18n="aiTitle">AI & Obunalar</h1>
         <span class="section-meta" id="aiCountMeta">Yuklanmoqda...</span>
       </div>
 
@@ -826,50 +1424,79 @@
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input type="text" id="aiSearchInput" class="search-input" placeholder="Obuna qidirish (Gemini, Duolingo, Adobe...)" oninput="renderAiCatalog()" />
+        <input type="text" id="aiSearchInput" class="search-input" data-i18n-placeholder="aiSearchPh" placeholder="Obuna qidirish (Gemini, Duolingo, Adobe...)" oninput="renderAiCatalog()" />
       </div>
 
-      <div id="aiCatalogList" class="card-grid">
-        <div class="empty-state">Obunalar yuklanmoqda...</div>
+      <div id="aiCatalogList" class="ai-grid">
+        <div class="empty-state" style="grid-column: span 2;">Obunalar yuklanmoqda...</div>
       </div>
     </section>
 
-    <!-- TAB: TELEGRAM STARS & PREMIUM -->
-    <section id="tab-stars" class="tab-view">
-      <div class="section-head">
-        <h1 class="section-title">⭐️ Stars & Premium</h1>
-        <span class="section-meta">Avto-yuborish</span>
-      </div>
-
-      <div class="wallet-card" style="padding: 16px; margin-bottom: 16px;">
-        <label class="form-label">Qabul qiluvchi Telegram @username</label>
-        <div style="display: flex; gap: 8px;">
-          <input type="text" id="starsTargetUsername" class="form-input" placeholder="@username kiriting..." oninput="onStarsUsernameInput()" />
-          <button class="copy-btn" style="padding: 0 14px; flex-shrink:0;" onclick="checkStarsRecipient()">Tekshirish</button>
-        </div>
-        <div class="preset-chips" style="margin-top: 8px;">
-          <span class="preset-chip" onclick="fillMyUsername()">👤 O'zimga (@<span id="myUsernameChip">men</span>)</span>
-        </div>
-
-        <div id="recipientPreviewBox" class="recipient-preview">
-          <img id="recipientAvatarImg" class="recipient-avatar" src="" alt="" onerror="this.style.display='none'" />
-          <div style="flex:1; min-width:0;">
-            <div class="item-title" id="recipientFullName" style="margin-bottom:0;">—</div>
-            <div class="item-sub" id="recipientUserTag">@—</div>
+    <!-- TAB: TELEGRAM STARS & PREMIUM (Asosiy sahifa) -->
+    <section id="tab-stars" class="tab-view active">
+      <div class="stars-hero-banner" onclick="openStarsBuyModal('stars', 200)">
+        <div style="flex:1; min-width:0; position:relative; z-index:2;">
+          <span class="banner-badge" data-i18n="bannerBadge">🔥 RASMIY CHEGIRMA • -30%</span>
+          <div class="banner-title" data-i18n="bannerTitle">Telegram Stars arzon narxda!</div>
+          <div class="banner-price-row">
+            <img src="/favicon.webp" alt="Star" class="banner-inline-icon" />
+            <span class="banner-pkg-label">200 Stars —</span>
+            <span class="banner-big-price" id="banner200StarsPrice">38 700 so'm</span>
           </div>
-          <span class="badge stock-ok">✓ Topildi</span>
+        </div>
+        <div class="banner-star-wrap">
+          <div class="banner-star-glow"></div>
+          <span class="banner-sparkle" style="top:6px; left:8px; animation-delay:0s;"></span>
+          <span class="banner-sparkle" style="bottom:10px; right:4px; animation-delay:0.8s;"></span>
+          <span class="banner-sparkle" style="top:14px; right:6px; width:4px; height:4px; animation-delay:1.4s;"></span>
+          <img src="/favicon.webp" alt="Stars" class="banner-star-img" />
         </div>
       </div>
 
-      <div class="section-head" style="margin-top: 6px;">
-        <h2 class="section-title" style="font-size: 16px;">⭐️ Telegram Stars paketlari</h2>
+      <div class="stars-features-row">
+        <div class="stars-feature-card">
+          <div class="stars-feature-icon" style="background: rgba(16, 185, 129, 0.14); color: var(--success);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+              <line x1="7" y1="7" x2="7.01" y2="7"></line>
+            </svg>
+          </div>
+          <span class="stars-feature-title" data-i18n="featCheap">Arzon narx</span>
+        </div>
+
+        <div class="stars-feature-card">
+          <div class="stars-feature-icon" style="background: rgba(251, 191, 36, 0.16); color: #f59e0b;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </div>
+          <span class="stars-feature-title" data-i18n="featFast">Tezkor yetkazish</span>
+        </div>
+
+        <div class="stars-feature-card">
+          <div class="stars-feature-icon" style="background: var(--brand-blue-soft); color: var(--brand-blue);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <polyline points="9 12 11 14 15 10"></polyline>
+            </svg>
+          </div>
+          <span class="stars-feature-title" data-i18n="featTrusted">Ishonchli</span>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin-top: 2px;">
+        <h1 class="section-title" style="font-size: 18px;">Telegram Stars</h1>
         <span class="section-meta" id="starsCountMeta">Rasmiy • Avto</span>
       </div>
 
-      <div class="wallet-card" style="padding: 14px 16px; margin-bottom: 14px;">
-        <label class="form-label">🔢 Ixtiyoriy miqdorda Stars olish (50 – 1 000 000)</label>
+      <div id="starsPackagesGrid" class="stars-grid">
+        <div class="empty-state">Stars paketlari yuklanmoqda...</div>
+      </div>
+
+      <div class="wallet-card" style="padding: 14px 16px; margin-bottom: 18px;">
+        <label class="form-label" data-i18n="customStarsLabel">🔢 Ixtiyoriy miqdorda Stars olish (50 – 1 000 000)</label>
         <div style="display: flex; gap: 8px; align-items: center;">
-          <input type="number" id="customStarsInput" class="form-input" placeholder="Masalan: 200" min="50" max="1000000" value="100" oninput="onCustomStarsInput()" />
+          <input type="number" id="customStarsInput" class="form-input" placeholder="200" min="50" max="1000000" value="100" oninput="onCustomStarsInput()" />
           <button class="btn-primary" style="width: auto; padding: 12px 16px; flex-shrink: 0; white-space: nowrap;" onclick="openCustomStarsBuyModal()">
             ⚡️ <span id="customStarsPriceBtnText">Olish</span>
           </button>
@@ -883,13 +1510,9 @@
         </div>
       </div>
 
-      <div id="starsPackagesGrid" class="stars-grid">
-        <div class="empty-state" style="grid-column: span 2;">Stars paketlari yuklanmoqda...</div>
-      </div>
-
       <div class="section-head">
-        <h2 class="section-title" style="font-size: 16px;">💎 Telegram Premium (Sovg'a)</h2>
-        <span class="section-meta">Loginsiz @username ga</span>
+        <h2 class="section-title" style="font-size: 16px;" data-i18n="premiumTitle">💎 Telegram Premium (Sovg'a)</h2>
+        <span class="section-meta" data-i18n="premiumSub">Loginsiz @username ga</span>
       </div>
 
       <div id="premiumPackagesList" class="card-grid">
@@ -900,7 +1523,7 @@
     <!-- TAB 2: SMM & Nakrutka -->
     <section id="tab-smm" class="tab-view">
       <div class="section-head">
-        <h1 class="section-title">SMM & Nakrutka</h1>
+        <h1 class="section-title" data-i18n="smmTitle">SMM & Nakrutka</h1>
         <span class="section-meta" id="smmCountMeta">1 600+ xizmatlar</span>
       </div>
 
@@ -909,28 +1532,28 @@
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input type="text" id="smmSearchInput" class="search-input" placeholder="Xizmat yoki ID qidirish (masalan: reaksiya, like...)" oninput="onSmmFilterChange()" />
+        <input type="text" id="smmSearchInput" class="search-input" data-i18n-placeholder="smmSearchPh" placeholder="Xizmat yoki ID qidirish (reaksiya, like...)" oninput="onSmmFilterChange()" />
       </div>
 
       <div class="pill-row" id="platformPills">
-        <button class="filter-pill active" data-plat="all" onclick="selectPlatform('all')">Barchasi</button>
+        <button class="filter-pill active" data-plat="all" onclick="selectPlatform('all')" data-i18n="platAll">Barchasi</button>
         <button class="filter-pill" data-plat="telegram" onclick="selectPlatform('telegram')">📱 Telegram</button>
         <button class="filter-pill" data-plat="instagram" onclick="selectPlatform('instagram')">📸 Instagram</button>
         <button class="filter-pill" data-plat="youtube" onclick="selectPlatform('youtube')">▶️ YouTube</button>
         <button class="filter-pill" data-plat="tiktok" onclick="selectPlatform('tiktok')">🎵 TikTok</button>
-        <button class="filter-pill" data-plat="other" onclick="selectPlatform('other')">🌐 Boshqa</button>
+        <button class="filter-pill" data-plat="other" onclick="selectPlatform('other')" data-i18n="platOther">🌐 Boshqa</button>
       </div>
 
       <select id="smmCategorySelect" class="category-select" onchange="renderSmmList(true)">
         <option value="all">Barcha kategoriyalar</option>
       </select>
 
-      <div id="smmServiceList" class="card-grid">
+      <div id="smmServiceList" class="stars-grid">
         <div class="empty-state">Xizmatlar yuklanmoqda...</div>
       </div>
 
       <div id="smmLoadMoreWrap" style="margin-top: 14px; display: none;">
-        <button class="btn-primary" style="background: var(--bg-subtle); color: var(--text-primary); border: 1px solid var(--border-hairline);" onclick="loadMoreSmm()">
+        <button class="btn-primary" style="background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-hairline);" onclick="loadMoreSmm()" data-i18n="loadMore">
           Yana ko'rsatish
         </button>
       </div>
@@ -939,11 +1562,18 @@
     <!-- TAB 3: Buyurtmalarim -->
     <section id="tab-orders" class="tab-view">
       <div class="section-head">
-        <h1 class="section-title">Buyurtmalarim</h1>
-        <span class="section-meta" onclick="loadUserOrders()" style="cursor:pointer; color: var(--brand-blue);">🔄 Yangilash</span>
+        <h1 class="section-title" data-i18n="ordersTitle">Buyurtmalarim</h1>
+        <span class="section-meta" onclick="loadUserOrders()" style="cursor:pointer; color: var(--brand-blue); font-weight:600;" data-i18n="refreshBtn">🔄 Yangilash</span>
       </div>
 
-      <div id="ordersListContainer" class="card-grid">
+      <div class="pill-row" id="orderFilterPills">
+        <button class="filter-pill active" data-ordfilter="all" onclick="selectOrderFilter('all')" data-i18n="platAll">Barchasi</button>
+        <button class="filter-pill" data-ordfilter="stars" onclick="selectOrderFilter('stars')">⭐️ Stars</button>
+        <button class="filter-pill" data-ordfilter="ai" onclick="selectOrderFilter('ai')">🤖 Obunalar</button>
+        <button class="filter-pill" data-ordfilter="smm" onclick="selectOrderFilter('smm')">🚀 Nakrutka</button>
+      </div>
+
+      <div id="ordersListContainer" class="stars-grid">
         <div class="empty-state">Sizda hali buyurtmalar mavjud emas.</div>
       </div>
     </section>
@@ -951,17 +1581,36 @@
     <!-- TAB 4: Hisobim & Balans To'ldirish -->
     <section id="tab-profile" class="tab-view">
       <div class="section-head">
-        <h1 class="section-title">Hisob va To'lov</h1>
+        <h1 class="section-title" data-i18n="profileTitle">Hisob va To'lov</h1>
         <span class="section-meta" id="profileIdMeta">ID: —</span>
       </div>
 
-      <div class="wallet-card">
-        <div class="wallet-label">Joriy balansingiz</div>
-        <div class="wallet-amount" id="profileBalance">0 so'm</div>
+      <div class="profile-hero-card">
+        <div class="profile-hero-top">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <div class="user-avatar-wrap" style="width:40px; height:40px; border-color:rgba(255,255,255,0.2);">
+              <img id="profileCardAvatar" src="" alt="" style="display:none;" onerror="this.style.display='none'; document.getElementById('profileCardInitial').style.display='block';" />
+              <span id="profileCardInitial">S</span>
+            </div>
+            <div style="min-width:0;">
+              <div id="profileCardName" style="font-size:15px; font-weight:700; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Foydalanuvchi</div>
+              <div style="font-size:11.5px; color:#cbd5e1;" data-i18n="curBalanceLabel">Joriy balansingiz</div>
+            </div>
+          </div>
+          <span class="badge" style="background:rgba(251,191,36,0.18); color:#fcd34d; border:1px solid rgba(251,191,36,0.35);">UZS</span>
+        </div>
+        <div class="profile-hero-amount" id="profileBalance">0 so'm</div>
+      </div>
+
+      <div class="wallet-card" style="padding: 18px;">
+        <div class="dep-method-tabs">
+          <button type="button" class="filter-pill active" id="depTabMirpay" onclick="switchDepositMethod('mirpay')" data-i18n="depMethodMirpay">⚡️ MirPay (Avto)</button>
+          <button type="button" class="filter-pill" id="depTabManual" onclick="switchDepositMethod('manual')" data-i18n="depMethodCard">💳 Karta (Chek)</button>
+        </div>
 
         <div class="form-group">
-          <label class="form-label">1. To'ldirish summasini kiriting (so'mda)</label>
-          <input type="number" id="depositAmountInput" class="form-input" placeholder="Masalan: 50000" value="25000" min="5000" />
+          <label class="form-label" data-i18n="depStep1">1. To'ldirish summasini kiriting (so'mda)</label>
+          <input type="number" id="depositAmountInput" class="form-input" placeholder="25000" value="25000" min="1000" />
           <div class="preset-chips">
             <span class="preset-chip" onclick="setDepositAmount(10000)">10 000</span>
             <span class="preset-chip" onclick="setDepositAmount(25000)">25 000</span>
@@ -970,23 +1619,59 @@
           </div>
         </div>
 
-        <div class="bank-card-box">
-          <div class="form-label" style="margin-bottom: 4px;">2. Ushbu kartaga o'tkazing:</div>
-          <div class="bank-number-row">
-            <span class="bank-number" id="cardNumberText">5614 6818 7500 9551</span>
-            <button class="copy-btn" onclick="copyCardNumber()">Nusxalash</button>
+        <!-- MirPay avtomatik to'lov bo'limi -->
+        <div id="mirpayDepositPane">
+          <div class="mirpay-info-box">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <strong style="font-size:13.5px; color:var(--text-primary);" data-i18n="mirpayCardTitle">Uzcard / Humo — Avtomatik</strong>
+              <span class="badge stock-ok" data-i18n="mirpayInstantBadge">⚡ 1 soniyada</span>
+            </div>
+            <div class="item-sub" style="line-height:1.45;" data-i18n="mirpayDesc">
+              To'lov sahifasida istalgan Uzcard yoki Humo kartangiz orqali to'lang — mablag' hisobingizga darhol avtomatik qo'shiladi. (Min: 1 000 so'm)
+            </div>
           </div>
-          <div class="item-sub" id="cardHolderText">SHE'ROZBEK BAXTIYOROV</div>
+
+          <button type="button" class="btn-primary" id="submitMirpayBtn" onclick="submitMirpayDeposit()" data-i18n="submitMirpayBtn">
+            ⚡️ MirPay orqali to'lash
+          </button>
+
+          <div id="mirpayPendingBox" class="mirpay-pending-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong style="font-size:13px; color:var(--text-primary);" id="mirpayPendingTitle">⏳ To'lov kutilmoqda...</strong>
+              <span style="font-size:12px; font-weight:700; color:var(--text-primary);" id="mirpayPendingAmount"></span>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <button type="button" class="copy-btn" style="padding:9px 10px;" onclick="reopenPendingMirpay()" data-i18n="mirpayOpenBtn">💳 Sahifani ochish</button>
+              <button type="button" class="copy-btn" style="padding:9px 10px;" onclick="checkPendingMirpayStatus(true)" data-i18n="mirpayCheckBtn">🔄 Tekshirish</button>
+            </div>
+          </div>
         </div>
 
-        <div class="form-group">
-          <label class="form-label">3. To'lov cheki (skrinshot) ni tanlang</label>
-          <input type="file" id="receiptFileInput" accept="image/*" class="form-input" style="padding: 9px;" />
-        </div>
+        <!-- Qo'lda karta orqali chek yuborish bo'limi -->
+        <div id="manualDepositPane" style="display:none;">
+          <div class="bank-card-box">
+            <div class="form-label" style="margin-bottom: 4px;" data-i18n="depStep2">2. Ushbu kartaga o'tkazing:</div>
+            <div class="bank-number-row">
+              <span class="bank-number" id="cardNumberText">5614 6818 7500 9551</span>
+              <button class="copy-btn" onclick="copyCardNumber()" data-i18n="copyBtn">Nusxalash</button>
+            </div>
+            <div class="item-sub" id="cardHolderText">SHE'ROZBEK BAXTIYOROV</div>
+          </div>
 
-        <button class="btn-primary" id="submitDepositBtn" onclick="submitDeposit()">
-          ✅ Chekni yuborish va tasdiqlash
-        </button>
+          <div class="form-group">
+            <label class="form-label" data-i18n="depStep3">3. To'lov cheki (skrinshot) ni tanlang</label>
+            <input type="file" id="receiptFileInput" accept="image/*" style="display:none;" onchange="onReceiptFileSelected()" />
+            <div id="receiptUploadZone" class="upload-zone" onclick="document.getElementById('receiptFileInput').click()">
+              <span style="font-size:22px;">🧾</span>
+              <span class="upload-zone-title" id="receiptZoneTitle">Chek rasmini yuklash uchun bosing</span>
+              <span class="upload-zone-sub" id="receiptZoneSub">PNG, JPG yoki skrinshot</span>
+            </div>
+          </div>
+
+          <button class="btn-primary" id="submitDepositBtn" onclick="submitDeposit()" data-i18n="submitDepBtn">
+            ✅ Chekni yuborish va tasdiqlash
+          </button>
+        </div>
       </div>
     </section>
   </div>
@@ -994,28 +1679,28 @@
   <!-- BULUTLI PASTKI NAVIGATSIYA (Floating Cloud Bottom Bar) -->
   <div class="cloud-nav-wrap">
     <nav class="cloud-nav" aria-label="Asosiy navigatsiya">
-      <button class="nav-item active" data-tab="ai" onclick="switchTab('ai')">
+      <button class="nav-item active" data-tab="stars" onclick="switchTab('stars')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        </svg>
+        <span class="nav-label" data-i18n="navStars">Stars</span>
+      </button>
+
+      <button class="nav-item" data-tab="ai" onclick="switchTab('ai')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
           <rect x="3" y="3" width="7" height="7" rx="2"></rect>
           <rect x="14" y="3" width="7" height="7" rx="2"></rect>
           <rect x="14" y="14" width="7" height="7" rx="2"></rect>
           <rect x="3" y="14" width="7" height="7" rx="2"></rect>
         </svg>
-        <span class="nav-label">Obunalar</span>
-      </button>
-
-      <button class="nav-item" data-tab="stars" onclick="switchTab('stars')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-        </svg>
-        <span class="nav-label">Stars</span>
+        <span class="nav-label" data-i18n="navSubs">Obunalar</span>
       </button>
 
       <button class="nav-item" data-tab="smm" onclick="switchTab('smm')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
           <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
         </svg>
-        <span class="nav-label">Nakrutka</span>
+        <span class="nav-label" data-i18n="navSmm">Nakrutka</span>
       </button>
 
       <button class="nav-item" data-tab="orders" onclick="switchTab('orders')">
@@ -1024,7 +1709,7 @@
           <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
           <line x1="12" y1="22.08" x2="12" y2="12"></line>
         </svg>
-        <span class="nav-label">Xaridlar</span>
+        <span class="nav-label" data-i18n="navOrders">Xaridlar</span>
       </button>
 
       <button class="nav-item" data-tab="profile" onclick="switchTab('profile')">
@@ -1032,7 +1717,7 @@
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
           <circle cx="12" cy="7" r="4"></circle>
         </svg>
-        <span class="nav-label">Hisobim</span>
+        <span class="nav-label" data-i18n="navProfile">Hisobim</span>
       </button>
     </nav>
   </div>
@@ -1102,11 +1787,13 @@
       return new Intl.NumberFormat('uz-UZ').format(Math.round(Number(amount) || 0)) + " so'm";
     }
 
+    let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 3000);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
     }
 
     function stripHtml(html) {
@@ -1132,6 +1819,268 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    // Language & I18N (Default: uz)
+    let currentLang = localStorage.getItem('sensey_lang') || 'uz';
+    if (!['uz', 'ru', 'en'].includes(currentLang)) currentLang = 'uz';
+
+    const LANG_META = {
+      uz: { flag: '🇺🇿', name: "O'zbekcha", sub: "Asosiy til" },
+      ru: { flag: '🇷🇺', name: 'Русский', sub: 'Русский язык' },
+      en: { flag: '🇬🇧', name: 'English', sub: 'English language' }
+    };
+
+    const I18N = {
+      uz: {
+        greet: 'Salom',
+        welcomeSub: 'Xush kelibsiz',
+        bannerBadge: '🔥 RASMIY CHEGIRMA • -30%',
+        bannerTitle: 'Telegram Stars arzon narxda!',
+        featCheap: 'Arzon narx',
+        featFast: 'Tezkor yetkazish',
+        featTrusted: 'Ishonchli',
+        customStarsLabel: '🔢 Ixtiyoriy miqdorda Stars olish (50 – 1 000 000)',
+        premiumTitle: '💎 Telegram Premium (Sovg\'a)',
+        premiumSub: 'Loginsiz @username ga',
+        aiTitle: 'AI & Obunalar',
+        aiSearchPh: 'Obuna qidirish (Gemini, Duolingo, Adobe...)',
+        smmTitle: 'SMM & Nakrutka',
+        smmSearchPh: 'Xizmat yoki ID qidirish (reaksiya, like...)',
+        platAll: 'Barchasi',
+        platOther: '🌐 Boshqa',
+        loadMore: 'Yana ko\'rsatish',
+        ordersTitle: 'Buyurtmalarim',
+        refreshBtn: '🔄 Yangilash',
+        profileTitle: 'Hisob va To\'lov',
+        curBalanceLabel: 'Joriy balansingiz',
+        depStep1: '1. To\'ldirish summasini kiriting (so\'mda)',
+        depMethodMirpay: '⚡️ MirPay (Avto)',
+        depMethodCard: '💳 Karta (Chek)',
+        mirpayCardTitle: 'Uzcard / Humo — Avtomatik',
+        mirpayInstantBadge: '⚡ 1 soniyada',
+        mirpayDesc: 'To\'lov sahifasida istalgan Uzcard yoki Humo kartangiz orqali to\'lang — mablag\' hisobingizga darhol avtomatik qo\'shiladi. (Min: 1 000 so\'m)',
+        submitMirpayBtn: '⚡️ MirPay orqali to\'lash',
+        mirpayOpenBtn: '💳 Sahifani ochish',
+        mirpayCheckBtn: '🔄 Tekshirish',
+        depStep2: '2. Ushbu kartaga o\'tkazing:',
+        copyBtn: 'Nusxalash',
+        depStep3: '3. To\'lov cheki (skrinshot) ni tanlang',
+        submitDepBtn: '✅ Chekni yuborish va tasdiqlash',
+        navStars: 'Stars',
+        navSubs: 'Obunalar',
+        navSmm: 'Nakrutka',
+        navOrders: 'Xaridlar',
+        navProfile: 'Hisobim',
+        langModalBadge: '🌐 Til sozlamalari',
+        langModalTitle: 'Ilova tilini tanlang',
+        langChanged: '✅ Til O\'zbekchaga o\'zgartirildi',
+        popularBadge: '🔥 Mashhur'
+      },
+      ru: {
+        greet: 'Привет',
+        welcomeSub: 'Добро пожаловать',
+        bannerBadge: '🔥 ОФИЦИАЛЬНАЯ СКИДКА • -30%',
+        bannerTitle: 'Telegram Stars по выгодной цене!',
+        featCheap: 'Выгодная цена',
+        featFast: 'Быстрая доставка',
+        featTrusted: 'Надёжно',
+        customStarsLabel: '🔢 Купить произвольное кол-во Stars (50 – 1 000 000)',
+        premiumTitle: '💎 Telegram Premium (Подарок)',
+        premiumSub: 'По @username без входа',
+        aiTitle: 'AI и Подписки',
+        aiSearchPh: 'Поиск подписки (Gemini, Duolingo, Adobe...)',
+        smmTitle: 'SMM и Накрутка',
+        smmSearchPh: 'Поиск услуги или ID (реакции, лайки...)',
+        platAll: 'Все',
+        platOther: '🌐 Другие',
+        loadMore: 'Показать ещё',
+        ordersTitle: 'Мои заказы',
+        refreshBtn: '🔄 Обновить',
+        profileTitle: 'Счёт и Оплата',
+        curBalanceLabel: 'Ваш текущий баланс',
+        depStep1: '1. Введите сумму пополнения (в сумах)',
+        depMethodMirpay: '⚡️ MirPay (Авто)',
+        depMethodCard: '💳 На карту (Чек)',
+        mirpayCardTitle: 'Uzcard / Humo — Автоматически',
+        mirpayInstantBadge: '⚡ За 1 секунду',
+        mirpayDesc: 'Оплатите любой картой Uzcard или Humo на странице оплаты — средства зачислятся автоматически. (Мин: 1 000 сум)',
+        submitMirpayBtn: '⚡️ Оплатить через MirPay',
+        mirpayOpenBtn: '💳 Открыть оплату',
+        mirpayCheckBtn: '🔄 Проверить',
+        depStep2: '2. Переведите на эту карту:',
+        copyBtn: 'Копировать',
+        depStep3: '3. Выберите чек (скриншот) оплаты',
+        submitDepBtn: '✅ Отправить чек на проверку',
+        navStars: 'Stars',
+        navSubs: 'Подписки',
+        navSmm: 'Накрутка',
+        navOrders: 'Заказы',
+        navProfile: 'Профиль',
+        langModalBadge: '🌐 Язык приложения',
+        langModalTitle: 'Выберите язык',
+        langChanged: '✅ Язык изменён на Русский',
+        popularBadge: '🔥 Популярно'
+      },
+      en: {
+        greet: 'Hello',
+        welcomeSub: 'Welcome',
+        bannerBadge: '🔥 OFFICIAL DISCOUNT • -30%',
+        bannerTitle: 'Telegram Stars at the best price!',
+        featCheap: 'Best Price',
+        featFast: 'Fast Delivery',
+        featTrusted: 'Trusted',
+        customStarsLabel: '🔢 Buy custom Stars amount (50 – 1,000,000)',
+        premiumTitle: '💎 Telegram Premium (Gift)',
+        premiumSub: 'Via @username without login',
+        aiTitle: 'AI & Subscriptions',
+        aiSearchPh: 'Search subscription (Gemini, Duolingo, Adobe...)',
+        smmTitle: 'SMM Services',
+        smmSearchPh: 'Search service or ID (reactions, likes...)',
+        platAll: 'All',
+        platOther: '🌐 Other',
+        loadMore: 'Load more',
+        ordersTitle: 'My Orders',
+        refreshBtn: '🔄 Refresh',
+        profileTitle: 'Account & Top-Up',
+        curBalanceLabel: 'Current Balance',
+        depStep1: '1. Enter top-up amount (UZS)',
+        depMethodMirpay: '⚡️ MirPay (Auto)',
+        depMethodCard: '💳 Bank Card',
+        mirpayCardTitle: 'Uzcard / Humo — Instant',
+        mirpayInstantBadge: '⚡ Instant',
+        mirpayDesc: 'Pay with any Uzcard or Humo card on the checkout page — funds are credited automatically. (Min: 1,000 UZS)',
+        submitMirpayBtn: '⚡️ Pay via MirPay',
+        mirpayOpenBtn: '💳 Open Checkout',
+        mirpayCheckBtn: '🔄 Check Status',
+        depStep2: '2. Transfer to this card:',
+        copyBtn: 'Copy',
+        depStep3: '3. Upload payment receipt (screenshot)',
+        submitDepBtn: '✅ Submit Receipt',
+        navStars: 'Stars',
+        navSubs: 'Subs',
+        navSmm: 'SMM',
+        navOrders: 'Orders',
+        navProfile: 'Profile',
+        langModalBadge: '🌐 App Language',
+        langModalTitle: 'Choose language',
+        langChanged: '✅ Language changed to English',
+        popularBadge: '🔥 Popular'
+      }
+    };
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.uz[key] || key;
+    }
+
+    function applyLanguage() {
+      const flagEl = document.getElementById('langFlag');
+      if (flagEl) flagEl.textContent = (LANG_META[currentLang] || LANG_META.uz).flag;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (key) el.textContent = t(key);
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (key) el.placeholder = t(key);
+      });
+
+      updateGreetingUI();
+      if (starsPackages.length > 0) renderStarsPackages();
+    }
+
+    function setLanguage(lang) {
+      if (!LANG_META[lang]) return;
+      currentLang = lang;
+      localStorage.setItem('sensey_lang', lang);
+      applyLanguage();
+      closeModal();
+      showToast(t('langChanged'));
+    }
+
+    function openLangModal() {
+      const optionsHtml = Object.entries(LANG_META).map(([code, meta]) => {
+        const isActive = code === currentLang;
+        return `
+          <div class="lang-option-card ${isActive ? 'active' : ''}" onclick="setLanguage('${code}')">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span style="font-size:26px; line-height:1;">${meta.flag}</span>
+              <div>
+                <div class="item-title" style="font-size:15px; margin-bottom:1px;">${meta.name}</div>
+                <div class="item-sub">${meta.sub}</div>
+              </div>
+            </div>
+            ${isActive ? '<span class="badge stock-ok">✓</span>' : ''}
+          </div>
+        `;
+      }).join('');
+
+      const html = `
+        <div class="sheet-handle"></div>
+        <div class="stars-hero-banner" style="min-height:auto; padding:16px; margin-bottom:16px; cursor:default;">
+          <div style="flex:1; min-width:0; position:relative; z-index:2;">
+            <span class="banner-badge" style="margin-bottom:5px;">${t('langModalBadge')}</span>
+            <h3 class="sheet-title" style="color:#ffffff; font-size:17px; margin:0; line-height:1.25;">${t('langModalTitle')}</h3>
+          </div>
+          <button class="close-btn" onclick="closeModal()" style="position:relative; z-index:2; background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.18); color:#ffffff;">✕</button>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          ${optionsHtml}
+        </div>
+      `;
+      openModal(html);
+    }
+
+    function updateGreetingUI() {
+      const greetEl = document.getElementById('userGreeting');
+      const initEl = document.getElementById('headerUserInitial');
+      const pNameEl = document.getElementById('profileCardName');
+      const pInitEl = document.getElementById('profileCardInitial');
+      const fname = currentUser.firstName || 'Mijoz';
+      const initial = (fname.trim()[0] || 'S').toUpperCase();
+      if (greetEl) greetEl.textContent = `${t('greet')}, ${fname}`;
+      if (initEl) initEl.textContent = initial;
+      if (pNameEl) pNameEl.textContent = currentUser.username ? `${fname} (@${currentUser.username})` : fname;
+      if (pInitEl) pInitEl.textContent = initial;
+    }
+
+    function applyAvatarUrl(url) {
+      if (!url) return;
+      const pairs = [
+        ['headerUserAvatar', 'headerUserInitial'],
+        ['profileCardAvatar', 'profileCardInitial']
+      ];
+      pairs.forEach(([imgId, initId]) => {
+        const imgEl = document.getElementById(imgId);
+        const initEl = document.getElementById(initId);
+        if (imgEl && initEl) {
+          imgEl.src = url;
+          imgEl.style.display = 'block';
+          initEl.style.display = 'none';
+        }
+      });
+    }
+
+    let avatarFetchedFor = '';
+    async function loadUserHeaderAvatar() {
+      const tgPhoto = tg?.initDataUnsafe?.user?.photo_url || localStorage.getItem('sensey_avatar') || '';
+      if (tgPhoto) {
+        applyAvatarUrl(tgPhoto);
+      }
+
+      if (!tg?.initDataUnsafe?.user?.photo_url && currentUser.username && avatarFetchedFor !== currentUser.username) {
+        avatarFetchedFor = currentUser.username;
+        try {
+          const res = await fetch(`/api/webapp/stars/check-user?username=${encodeURIComponent(currentUser.username)}`);
+          const data = await res.json();
+          if (data.found && data.avatar) {
+            localStorage.setItem('sensey_avatar', data.avatar);
+            applyAvatarUrl(data.avatar);
+          }
+        } catch (e) {}
+      }
+    }
+
     // Foydalanuvchi balansi va profilini serverdan yangilash (keshsiz)
     async function syncUserProfile() {
       try {
@@ -1149,16 +2098,9 @@
           if (currentUser.username) localStorage.setItem('sensey_uname', currentUser.username);
           if (currentUser.firstName) localStorage.setItem('sensey_fname', currentUser.firstName);
           updateBalanceUI(currentUser.balanceUzs);
-          document.getElementById('userGreeting').textContent = `Salom, ${currentUser.firstName}`;
+          updateGreetingUI();
+          loadUserHeaderAvatar();
           document.getElementById('profileIdMeta').textContent = `ID: ${currentUser.telegramId}`;
-          if (currentUser.username) {
-            const chip = document.getElementById('myUsernameChip');
-            if (chip) chip.textContent = currentUser.username;
-            const targetInp = document.getElementById('starsTargetUsername');
-            if (targetInp && !targetInp.value) {
-              targetInp.value = '@' + currentUser.username;
-            }
-          }
           if (data.paymentCard) {
             document.getElementById('cardNumberText').textContent = data.paymentCard.number;
             document.getElementById('cardHolderText').textContent = data.paymentCard.holder;
@@ -1172,7 +2114,10 @@
     // API Initialization
     async function initApp() {
       initTheme();
+      applyLanguage();
+      renderPendingMirpayBox();
       await syncUserProfile();
+      await handleMirpayReturnUrl();
       loadAiCatalog();
       loadStarsPackages();
       loadSmmServices();
@@ -1182,6 +2127,7 @@
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
           syncUserProfile();
+          checkPendingMirpayStatus(false);
           loadUserOrders();
         }
       });
@@ -1190,6 +2136,7 @@
       setInterval(() => {
         if (document.visibilityState === 'visible') {
           syncUserProfile();
+          checkPendingMirpayStatus(false);
         }
       }, 7000);
     }
@@ -1215,34 +2162,80 @@
       }
     }
 
+    function getAiBrandMeta(name = '') {
+      const n = String(name).toLowerCase();
+      const map = [
+        { keys: ['chatgpt', 'gpt', 'openai', 'codex'], domain: 'chatgpt.com', color: '#10a37f', label: 'G' },
+        { keys: ['gemini'], domain: 'gemini.google.com', color: '#4285f4', label: 'G' },
+        { keys: ['adobe'], domain: 'adobe.com', color: '#eb1000', label: 'A' },
+        { keys: ['apple music', 'apple'], domain: 'music.apple.com', color: '#fa243c', label: '' },
+        { keys: ['notion'], domain: 'notion.so', color: '#0f172a', label: 'N' },
+        { keys: ['udemy'], domain: 'udemy.com', color: '#a435f0', label: 'U' },
+        { keys: ['ilovepdf'], domain: 'ilovepdf.com', color: '#e5322d', label: 'P' },
+        { keys: ['capcut'], domain: 'capcut.com', color: '#0f172a', label: 'C' },
+        { keys: ['duolingo'], domain: 'duolingo.com', color: '#58cc02', label: 'D' },
+        { keys: ['elevenlabs'], domain: 'elevenlabs.io', color: '#111827', label: 'E' },
+        { keys: ['proton'], domain: 'proton.me', color: '#6d4aff', label: 'P' },
+        { keys: ['expressvpn'], domain: 'expressvpn.com', color: '#da3940', label: 'E' },
+        { keys: ['claude'], domain: 'claude.ai', color: '#d97757', label: 'C' },
+        { keys: ['cursor'], domain: 'cursor.com', color: '#0f172a', label: 'C' },
+        { keys: ['midjourney'], domain: 'midjourney.com', color: '#1e293b', label: 'M' },
+        { keys: ['canva'], domain: 'canva.com', color: '#00c4cc', label: 'C' },
+        { keys: ['spotify'], domain: 'spotify.com', color: '#1db954', label: 'S' },
+        { keys: ['netflix'], domain: 'netflix.com', color: '#e50914', label: 'N' },
+        { keys: ['youtube'], domain: 'youtube.com', color: '#ff0000', label: 'Y' },
+        { keys: ['perplexity'], domain: 'perplexity.ai', color: '#20808d', label: 'P' }
+      ];
+      for (const item of map) {
+        if (item.keys.some(k => n.includes(k))) {
+          return {
+            logoUrl: `https://www.google.com/s2/favicons?domain=${item.domain}&sz=128`,
+            color: item.color,
+            label: item.label
+          };
+        }
+      }
+      return {
+        logoUrl: '',
+        color: '#2563eb',
+        label: (name.trim()[0] || 'A').toUpperCase()
+      };
+    }
+
+    function renderAiLogoHtml(productName, size = 44, imgSize = 28) {
+      const brand = getAiBrandMeta(productName);
+      if (!brand.logoUrl) {
+        return `<div class="ai-logo-box" style="width:${size}px; height:${size}px;"><div class="ai-logo-fallback" style="background:${brand.color};">${brand.label}</div></div>`;
+      }
+      return `
+        <div class="ai-logo-box" style="width:${size}px; height:${size}px;">
+          <img src="${brand.logoUrl}" alt="${productName}" style="width:${imgSize}px; height:${imgSize}px;" onerror="this.outerHTML='<div class=\\'ai-logo-fallback\\' style=\\'background:${brand.color};\\'>${brand.label}</div>'" />
+        </div>
+      `;
+    }
+
     function renderAiCatalog() {
       const q = (document.getElementById('aiSearchInput').value || '').toLowerCase().trim();
-      const filtered = aiCatalog.filter(p => p.name.toLowerCase().includes(q));
-      document.getElementById('aiCountMeta').textContent = `${filtered.length} ta xizmat`;
+      const filtered = aiCatalog.filter(p => p.inStock && Number(p.stock) > 0 && p.name.toLowerCase().includes(q));
+      document.getElementById('aiCountMeta').textContent = `${filtered.length} ta mavjud`;
 
       const container = document.getElementById('aiCatalogList');
       if (filtered.length === 0) {
-        container.innerHTML = '<div class="empty-state">Hech narsa topilmadi</div>';
+        container.innerHTML = '<div class="empty-state" style="grid-column:span 2;">Hech narsa topilmadi</div>';
         return;
       }
 
       container.innerHTML = filtered.map(p => {
-        const stockClass = p.inStock ? 'stock-ok' : 'stock-out';
-        const stockText = p.inStock ? `${p.stock} ta mavjud` : 'Tugagan';
         return `
-          <div class="item-card" onclick="openAiModal('${p.serviceId}')">
-            <div class="item-info">
-              <div class="item-badges">
-                <span class="badge ${stockClass}">${stockText}</span>
-                <span class="badge">⚡️ Avto-yetkazish</span>
+          <div class="ai-card" onclick="openAiModal('${p.serviceId}')">
+            <div>
+              <div class="ai-card-top">
+                ${renderAiLogoHtml(p.name, 42, 26)}
+                <span class="badge stock-ok" style="padding:2px 7px; font-size:10.5px;">${p.stock.toLocaleString()} ta</span>
               </div>
-              <div class="item-title">${p.name}</div>
-              <div class="item-sub">1 soniyada litsenziya / promo link</div>
+              <div class="ai-card-title" style="margin-top:10px;">${p.name}</div>
             </div>
-            <div class="item-price-col">
-              <div class="item-price">${formatUzs(p.retailPriceUzs)}</div>
-              <span class="item-unit">1 dona</span>
-            </div>
+            <button type="button" class="ai-card-price-btn">${formatUzs(p.retailPriceUzs)}</button>
           </div>
         `;
       }).join('');
@@ -1256,22 +2249,25 @@
 
       const html = `
         <div class="sheet-handle"></div>
-        <div class="sheet-header">
-          <div>
-            <span class="badge ${product.inStock ? 'stock-ok' : 'stock-out'}">${product.inStock ? product.stock + ' ta omborda bor' : 'Omborda qolmagan'}</span>
-            <h3 class="sheet-title" style="margin-top:6px;">${product.name}</h3>
+        <div class="stars-hero-banner" style="min-height:auto; padding:16px; margin-bottom:16px; cursor:default;">
+          <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:0; position:relative; z-index:2;">
+            ${renderAiLogoHtml(product.name, 48, 30)}
+            <div style="min-width:0;">
+              <span class="banner-badge" style="margin-bottom:5px; background:rgba(16,185,129,0.2); color:#6ee7b7; border-color:rgba(16,185,129,0.35);">✓ ${product.stock.toLocaleString()} ta omborda bor</span>
+              <h3 class="sheet-title" style="color:#ffffff; font-size:16px; margin:0; line-height:1.25;">${product.name}</h3>
+            </div>
           </div>
-          <button class="close-btn" onclick="closeModal()">✕</button>
+          <button class="close-btn" onclick="closeModal()" style="position:relative; z-index:2; background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.18); color:#ffffff;">✕</button>
         </div>
 
         <div class="desc-box">${cleanDesc}</div>
 
-        <div class="calc-summary">
-          <span style="font-size:13px; color:var(--text-secondary);">To'lov summasi:</span>
+        <div class="calc-summary" style="border: 1px solid var(--border-hairline);">
+          <span style="font-size:13px; font-weight:600; color:var(--text-primary);">To'lov summasi:</span>
           <span class="calc-total">${formatUzs(product.retailPriceUzs)}</span>
         </div>
 
-        <button class="btn-primary" id="buyAiBtn" ${!product.inStock ? 'disabled' : ''} onclick="confirmBuyAi('${product.serviceId}')">
+        <button class="btn-primary" id="buyAiBtn" ${!product.inStock ? 'disabled' : ''} onclick="confirmBuyAi('${product.serviceId}')" style="padding: 15px 18px; font-size: 14.5px; font-weight: 700;">
           ${product.inStock ? '⚡️ Darhol sotib olish' : '❌ Vaqtincha tugagan'}
         </button>
       `;
@@ -1400,21 +2396,51 @@
       const premList = document.getElementById('premiumPackagesList');
       document.getElementById('starsCountMeta').textContent = `${starsPackages.length} ta tayyor paket`;
 
+      const banner200El = document.getElementById('banner200StarsPrice');
+      if (banner200El) {
+        const pkg200 = starsPackages.find(s => Number(s.quantity) === 200);
+        const price200 = pkg200 ? pkg200.retailPrice : calcCustomStarsRetailUzs(200);
+        banner200El.textContent = formatUzs(price200);
+      }
+
       if (starsPackages.length === 0) {
-        starsGrid.innerHTML = '<div class="empty-state" style="grid-column:span 2;">Paketlar topilmadi</div>';
+        starsGrid.innerHTML = '<div class="empty-state">Paketlar topilmadi</div>';
       } else {
-        starsGrid.innerHTML = starsPackages.map(pkg => `
-          <div class="star-pkg-card" onclick="openStarsBuyModal('stars', ${pkg.quantity})">
-            <div>
-              <span class="badge stock-ok">⭐️ Official</span>
-              <div class="item-title" style="font-size:16px; margin-top:6px;">${pkg.quantity.toLocaleString()} Stars</div>
+        const popularSet = new Set([100, 200, 500, 1000]);
+        function getStarIconCount(qty) {
+          if (qty >= 1000) return 4;
+          if (qty >= 200) return 3;
+          if (qty >= 100) return 2;
+          return 1;
+        }
+        starsGrid.innerHTML = starsPackages.map((pkg, idx) => {
+          const isHot = popularSet.has(Number(pkg.quantity));
+          const oldPrice = Math.round((pkg.retailPrice * 1.09) / 100) * 100;
+          const iconCount = getStarIconCount(Number(pkg.quantity));
+          const starsStackHtml = Array.from({ length: iconCount }, (_, sIdx) =>
+            `<img src="/favicon.webp" alt="Star" style="z-index:${sIdx + 1}; animation-delay:${((idx + sIdx) % 4) * 0.3}s;" />`
+          ).join('');
+          return `
+            <div class="star-pkg-card" onclick="openStarsBuyModal('stars', ${pkg.quantity})">
+              <div class="star-pkg-left">
+                <div class="star-icon-nobox">
+                  <div class="star-icon-stack">${starsStackHtml}</div>
+                </div>
+                <div class="item-info">
+                  <div class="item-title" style="font-size:17px; font-weight:800; line-height:1.2; margin-bottom:2px;">${pkg.quantity.toLocaleString()}</div>
+                  <div class="item-sub" style="display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; color:var(--text-secondary);">
+                    <span>Stars</span>
+                    ${isHot ? `<span class="badge star-badge-hot" style="padding:2px 7px; font-size:10.5px;">${t('popularBadge')}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="price-btn">
+                <span class="price-btn-old">${formatUzs(oldPrice)}</span>
+                <span class="price-btn-new">${formatUzs(pkg.retailPrice)}</span>
+              </button>
             </div>
-            <div>
-              <div class="item-price" style="font-size:15px;">${formatUzs(pkg.retailPrice)}</div>
-              <span class="item-unit">1 bosishda • Avto</span>
-            </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
       if (premiumPackages.length === 0) {
@@ -1440,63 +2466,87 @@
       }
     }
 
-    function fillMyUsername() {
+    let recipientCheckTimer = null;
+
+    function fillMyUsernameInModal(type) {
       if (!currentUser.username) {
         return showToast('⚠️ Sizning Telegram profilingizda @username o\'rnatilmagan');
       }
-      const inp = document.getElementById('starsTargetUsername');
-      inp.value = '@' + currentUser.username;
-      checkStarsRecipient();
+      const inp = document.getElementById('modalStarsTargetUsername');
+      if (inp) {
+        inp.value = '@' + currentUser.username;
+        checkModalRecipient(type, false);
+      }
     }
 
-    function onStarsUsernameInput() {
+    function onModalUsernameInput(type) {
       verifiedRecipient = null;
-      document.getElementById('recipientPreviewBox').style.display = 'none';
+      const box = document.getElementById('modalRecipientPreviewBox');
+      if (box) box.style.display = 'none';
+      const errEl = document.getElementById('modalRecipientError');
+      if (errEl) errEl.style.display = 'none';
+
+      if (recipientCheckTimer) clearTimeout(recipientCheckTimer);
+      const val = (document.getElementById('modalStarsTargetUsername')?.value || '').replace(/^@/, '').trim();
+      if (val.length >= 4) {
+        recipientCheckTimer = setTimeout(() => checkModalRecipient(type, true), 550);
+      }
     }
 
-    async function checkStarsRecipient() {
-      const inp = document.getElementById('starsTargetUsername');
-      const raw = (inp.value || '').replace(/^@/, '').trim();
+    async function checkModalRecipient(type = 'stars', silent = false) {
+      const inp = document.getElementById('modalStarsTargetUsername');
+      const raw = (inp?.value || '').replace(/^@/, '').trim();
+      const box = document.getElementById('modalRecipientPreviewBox');
+      const errEl = document.getElementById('modalRecipientError');
+      const checkBtn = document.getElementById('modalCheckBtn');
+
       if (!raw || raw.length < 3) {
-        return showToast('⚠️ Iltimos, to\'g\'ri @username kiriting');
+        if (!silent) showToast('⚠️ Iltimos, kamida 3 ta belgili @username kiriting');
+        return;
+      }
+
+      if (checkBtn) {
+        checkBtn.disabled = true;
+        checkBtn.textContent = '...';
       }
 
       try {
-        const res = await fetch(`/api/webapp/stars/check-user?username=${encodeURIComponent(raw)}`);
+        const res = await fetch(`/api/webapp/stars/check-user?username=${encodeURIComponent(raw)}&type=${type}`);
         const data = await res.json();
-        const box = document.getElementById('recipientPreviewBox');
         if (data.found) {
           verifiedRecipient = data;
-          document.getElementById('recipientFullName').textContent = data.name || data.recipient || raw;
-          document.getElementById('recipientUserTag').textContent = '@' + (data.username || raw);
-          const img = document.getElementById('recipientAvatarImg');
+          document.getElementById('modalRecipientFullName').textContent = data.name || data.recipient || raw;
+          document.getElementById('modalRecipientUserTag').textContent = '@' + (data.username || raw);
+          const img = document.getElementById('modalRecipientAvatarImg');
           if (data.avatar) {
             img.src = data.avatar;
             img.style.display = 'block';
           } else {
             img.style.display = 'none';
           }
-          box.style.display = 'flex';
-          showToast('✅ Qabul qiluvchi tasdiqlandi!');
+          if (box) box.style.display = 'flex';
+          if (errEl) errEl.style.display = 'none';
+          if (!silent) showToast('✅ Qabul qiluvchi tasdiqlandi!');
         } else {
           verifiedRecipient = null;
-          box.style.display = 'none';
-          showToast('❌ Bunday @username topilmadi');
+          if (box) box.style.display = 'none';
+          if (errEl) {
+            errEl.textContent = '❌ Bunday @username topilmadi';
+            errEl.style.display = 'block';
+          }
+          if (!silent) showToast('❌ Bunday @username topilmadi');
         }
       } catch (e) {
-        showToast('Tekshirishda xatolik');
+        if (!silent) showToast('Tekshirishda xatolik');
+      } finally {
+        if (checkBtn) {
+          checkBtn.disabled = false;
+          checkBtn.textContent = 'Tekshirish';
+        }
       }
     }
 
     function openStarsBuyModal(type, val) {
-      const inp = document.getElementById('starsTargetUsername');
-      const targetUser = (inp.value || '').replace(/^@/, '').trim();
-
-      if (!targetUser || targetUser.length < 3) {
-        inp.focus();
-        return showToast('⚠️ Avval tepaga qabul qiluvchi @username ni kiriting!');
-      }
-
       const isPrem = type === 'premium';
       let pkg = isPrem
         ? premiumPackages.find(p => p.months === Number(val))
@@ -1514,42 +2564,108 @@
 
       if (!pkg) return;
 
+      verifiedRecipient = null;
+      const defaultTarget = currentUser.username ? '@' + currentUser.username : '';
       const title = isPrem
-        ? `💎 Telegram Premium (${pkg.months} Oylik)`
-        : `⭐️ ${pkg.quantity.toLocaleString()} Telegram Stars`;
+        ? `Telegram Premium (${pkg.months} Oylik)`
+        : `${pkg.quantity.toLocaleString()} Telegram Stars`;
+      const oldPrice = Math.round((pkg.retailPrice * 1.09) / 100) * 100;
+      const savedUzs = oldPrice - pkg.retailPrice;
 
-      const recipientDisplay = verifiedRecipient
-        ? `${verifiedRecipient.name} (@${targetUser})`
-        : `@${targetUser}`;
+      const modalStarCount = isPrem
+        ? 1
+        : (pkg.quantity >= 1000 ? 4 : pkg.quantity >= 200 ? 3 : pkg.quantity >= 100 ? 2 : 1);
+      const modalStarsHtml = isPrem
+        ? `<div style="width:48px; height:48px; border-radius:14px; background:rgba(59,130,246,0.2); border:1px solid rgba(59,130,246,0.4); display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0;">💎</div>`
+        : `<div class="star-icon-nobox" style="width:auto; min-width:48px;">
+             <div class="star-icon-stack">
+               ${Array.from({ length: modalStarCount }, (_, sIdx) =>
+                 `<img src="/favicon.webp" alt="Star" style="width:36px; height:36px; margin-left:${sIdx === 0 ? '0' : '-24px'}; z-index:${sIdx + 1}; animation-delay:${sIdx * 0.25}s;" />`
+               ).join('')}
+             </div>
+           </div>`;
 
       const html = `
         <div class="sheet-handle"></div>
-        <div class="sheet-header">
-          <div>
-            <span class="badge stock-ok">${isPrem ? '💎 Official Premium' : '⭐️ Official Stars'}</span>
-            <h3 class="sheet-title" style="margin-top:6px;">${title}</h3>
+
+        <div class="stars-hero-banner" style="min-height:auto; padding:16px; margin-bottom:16px; cursor:default;">
+          <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:0; position:relative; z-index:2;">
+            ${modalStarsHtml}
+            <div style="min-width:0;">
+              <span class="banner-badge" style="margin-bottom:5px;">🔥 Chegirma amal qilmoqda</span>
+              <h3 class="sheet-title" style="color:#ffffff; font-size:17px; margin:0; line-height:1.25;">${title}</h3>
+            </div>
           </div>
-          <button class="close-btn" onclick="closeModal()">✕</button>
+          <button class="close-btn" onclick="closeModal()" style="position:relative; z-index:2; background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.18); color:#ffffff;">✕</button>
         </div>
 
-        <div class="desc-box" style="margin-bottom:12px;">
-          🎯 <b>Qabul qiluvchi:</b> ${recipientDisplay}\n⚡️ To'lov tasdiqlanishi bilan Stars/Premium 1–2 daqiqa ichida ushbu profilga avtomatik tushadi.
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label class="form-label">Qabul qiluvchi Telegram @username</label>
+          <div style="display: flex; gap: 8px;">
+            <input
+              type="text"
+              id="modalStarsTargetUsername"
+              class="form-input"
+              value="${defaultTarget}"
+              placeholder="@username kiriting..."
+              oninput="onModalUsernameInput('${type}')"
+            />
+            <button id="modalCheckBtn" class="copy-btn" style="padding: 0 14px; flex-shrink: 0; border-radius: 12px;" onclick="checkModalRecipient('${type}', false)">
+              Tekshirish
+            </button>
+          </div>
+
+          ${currentUser.username ? `
+            <div class="preset-chips" style="margin-top: 8px;">
+              <span class="preset-chip" onclick="fillMyUsernameInModal('${type}')">👤 O'zimga (@${currentUser.username})</span>
+            </div>
+          ` : ''}
+
+          <div id="modalRecipientPreviewBox" class="recipient-preview" style="margin-top: 10px; border-color: rgba(16, 185, 129, 0.3); background: var(--success-soft);">
+            <img id="modalRecipientAvatarImg" class="recipient-avatar" src="" alt="" onerror="this.style.display='none'" />
+            <div style="flex:1; min-width:0;">
+              <div class="item-title" id="modalRecipientFullName" style="margin-bottom:0;">—</div>
+              <div class="item-sub" id="modalRecipientUserTag">@—</div>
+            </div>
+            <span class="badge stock-ok">✓ Topildi</span>
+          </div>
+
+          <div id="modalRecipientError" style="display:none; margin-top:8px; font-size:12px; color:var(--danger); font-weight:600;"></div>
         </div>
 
-        <div class="calc-summary">
-          <span style="font-size:13px; color:var(--text-secondary);">Jami to'lov summasi:</span>
-          <span class="calc-total">${formatUzs(pkg.retailPrice)}</span>
+        <div class="calc-summary" style="border: 1px solid var(--border-hairline);">
+          <div>
+            <div style="font-size:13px; font-weight:600; color:var(--text-primary);">Chegirmali to'lov summasi:</div>
+            <div style="font-size:11.5px; color:var(--success); font-weight:600; margin-top:2px;">🔥 ${formatUzs(savedUzs)} tejaysiz</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px; color:var(--text-muted); text-decoration:line-through; font-weight:600;">${formatUzs(oldPrice)}</div>
+            <span class="calc-total">${formatUzs(pkg.retailPrice)}</span>
+          </div>
         </div>
 
-        <button class="btn-primary" id="confirmStarsBtn" onclick="confirmBuyStarsPackage('${type}', ${val}, '${targetUser}')">
+        <button class="btn-primary" id="confirmStarsBtn" onclick="confirmBuyStarsPackage('${type}', ${val})" style="padding: 15px 18px; font-size: 14.5px; font-weight: 700;">
           ⚡️ Tasdiqlash va yuborish
         </button>
       `;
 
       openModal(html);
+
+      if (defaultTarget) {
+        checkModalRecipient(type, true);
+      } else {
+        setTimeout(() => document.getElementById('modalStarsTargetUsername')?.focus(), 120);
+      }
     }
 
-    async function confirmBuyStarsPackage(type, val, targetUsername) {
+    async function confirmBuyStarsPackage(type, val) {
+      const inp = document.getElementById('modalStarsTargetUsername');
+      const targetUsername = (inp?.value || '').replace(/^@/, '').trim();
+      if (!targetUsername || targetUsername.length < 3) {
+        inp?.focus();
+        return showToast('⚠️ Iltimos, qabul qiluvchi @username ni kiriting!');
+      }
+
       const btn = document.getElementById('confirmStarsBtn');
       if (!btn) return;
       btn.disabled = true;
@@ -1638,6 +2754,25 @@
       renderSmmList(true);
     }
 
+    function getSmmPlatformLogoHtml(platform, size = 42, imgSize = 24) {
+      const platMap = {
+        telegram: { domain: 'telegram.org', color: '#229ED9', label: 'TG' },
+        instagram: { domain: 'instagram.com', color: '#E1306C', label: 'IG' },
+        youtube: { domain: 'youtube.com', color: '#FF0000', label: 'YT' },
+        tiktok: { domain: 'tiktok.com', color: '#111827', label: 'TT' },
+        other: { domain: '', color: '#6366f1', label: 'SM' }
+      };
+      const meta = platMap[platform] || platMap.other;
+      if (!meta.domain) {
+        return `<div class="ai-logo-box" style="width:${size}px; height:${size}px;"><div class="ai-logo-fallback" style="background:${meta.color}; font-size:13px;">${meta.label}</div></div>`;
+      }
+      return `
+        <div class="ai-logo-box" style="width:${size}px; height:${size}px;">
+          <img src="https://www.google.com/s2/favicons?domain=${meta.domain}&sz=128" alt="${platform}" style="width:${imgSize}px; height:${imgSize}px;" onerror="this.outerHTML='<div class=\\'ai-logo-fallback\\' style=\\'background:${meta.color}; font-size:13px;\\'>${meta.label}</div>'" />
+        </div>
+      `;
+    }
+
     function renderSmmList(resetLimit = false) {
       if (resetLimit) smmRenderLimit = 30;
 
@@ -1667,20 +2802,22 @@
 
       const slice = filteredSmm.slice(0, smmRenderLimit);
       container.innerHTML = slice.map(s => `
-        <div class="item-card" onclick="openSmmModal(${s.serviceId})">
-          <div class="item-info">
-            <div class="item-badges">
-              <span class="badge platform">#${s.serviceId}</span>
-              <span class="badge">${s.category}</span>
-              ${s.refill ? '<span class="badge stock-ok">🛡 Kafolatli</span>' : ''}
+        <div class="star-pkg-card" onclick="openSmmModal(${s.serviceId})">
+          <div class="star-pkg-left">
+            ${getSmmPlatformLogoHtml(s.platform, 42, 24)}
+            <div class="item-info">
+              <div class="item-badges" style="margin-bottom:3px;">
+                <span class="badge platform" style="padding:1px 6px; font-size:10px;">#${s.serviceId}</span>
+                ${s.refill ? '<span class="badge stock-ok" style="padding:1px 6px; font-size:10px;">🛡 Kafolat</span>' : ''}
+              </div>
+              <div class="item-title" style="font-size:14px; font-weight:700; line-height:1.25; margin-bottom:2px;">${s.name}</div>
+              <div class="item-sub" style="font-size:11.5px;">Min: ${s.min.toLocaleString()} • Max: ${s.max.toLocaleString()}</div>
             </div>
-            <div class="item-title">${s.name}</div>
-            <div class="item-sub">Min: ${s.min} • Max: ${s.max.toLocaleString()}</div>
           </div>
-          <div class="item-price-col">
-            <div class="item-price">${formatUzs(s.retailRate)}</div>
-            <span class="item-unit">1 000 ta uchun</span>
-          </div>
+          <button type="button" class="price-btn" style="padding:7px 11px; gap:1px;">
+            <span class="price-btn-new" style="font-size:13px;">${formatUzs(s.retailRate)}</span>
+            <span style="font-size:10px; opacity:0.65; font-weight:500;">1 000 ta</span>
+          </button>
         </div>
       `).join('');
 
@@ -1702,12 +2839,15 @@
 
       const html = `
         <div class="sheet-handle"></div>
-        <div class="sheet-header">
-          <div>
-            <span class="badge platform">ID #${s.serviceId} • ${s.category}</span>
-            <h3 class="sheet-title" style="margin-top:6px;">${s.name}</h3>
+        <div class="stars-hero-banner" style="min-height:auto; padding:16px; margin-bottom:16px; cursor:default;">
+          <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:0; position:relative; z-index:2;">
+            ${getSmmPlatformLogoHtml(s.platform, 46, 26)}
+            <div style="min-width:0;">
+              <span class="banner-badge" style="margin-bottom:5px;">ID #${s.serviceId} • ${s.category}</span>
+              <h3 class="sheet-title" style="color:#ffffff; font-size:15.5px; margin:0; line-height:1.25;">${s.name}</h3>
+            </div>
           </div>
-          <button class="close-btn" onclick="closeModal()">✕</button>
+          <button class="close-btn" onclick="closeModal()" style="position:relative; z-index:2; background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.18); color:#ffffff;">✕</button>
         </div>
 
         ${s.type ? `<div class="desc-box">${s.type}</div>` : ''}
@@ -1718,7 +2858,7 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Miqdori (Min: ${s.min} — Max: ${s.max.toLocaleString()})</label>
+          <label class="form-label">Miqdori (Min: ${s.min.toLocaleString()} — Max: ${s.max.toLocaleString()})</label>
           <input type="number" id="smmQtyInput" class="form-input" value="${defaultQty}" min="${s.min}" max="${s.max}" oninput="updateSmmCalc()" />
           <div class="preset-chips">
             <span class="preset-chip" onclick="setSmmQty(${s.min})">Min (${s.min})</span>
@@ -1729,15 +2869,15 @@
           </div>
         </div>
 
-        <div class="calc-summary">
+        <div class="calc-summary" style="border: 1px solid var(--border-hairline);">
           <div>
-            <div style="font-size:12px; color:var(--text-secondary);">Jami hisoblangan narx:</div>
-            <div style="font-size:11px; color:var(--text-muted);">1 000 dona = ${formatUzs(s.retailRate)}</div>
+            <div style="font-size:13px; font-weight:600; color:var(--text-primary);">Jami hisoblangan narx:</div>
+            <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">1 000 dona = ${formatUzs(s.retailRate)}</div>
           </div>
           <span class="calc-total" id="smmCalcTotal">${formatUzs(initialTotal)}</span>
         </div>
 
-        <button class="btn-primary" id="submitSmmBtn" onclick="confirmBuySmm()">
+        <button class="btn-primary" id="submitSmmBtn" onclick="confirmBuySmm()" style="padding: 15px 18px; font-size: 14.5px; font-weight: 700;">
           🚀 Buyurtmani yuborish
         </button>
       `;
@@ -1817,6 +2957,137 @@
     }
 
     // 3. Load User Orders
+    let cachedOrdersData = { aiOrders: [], smmOrders: [] };
+    let selectedOrderFilter = 'all';
+
+    function selectOrderFilter(filter) {
+      selectedOrderFilter = filter;
+      document.querySelectorAll('#orderFilterPills .filter-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.ordfilter === filter);
+      });
+      renderUserOrders();
+    }
+
+    function copyOrderCode(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('✅ Kod / havola nusxalandi!');
+      }).catch(() => {
+        showToast('Nusxalandi');
+      });
+    }
+
+    function renderUserOrders() {
+      const container = document.getElementById('ordersListContainer');
+      const aiOrders = cachedOrdersData.aiOrders || [];
+      const smmOrders = cachedOrdersData.smmOrders || [];
+
+      const items = [];
+      smmOrders.forEach(ord => {
+        const isStarsOrPrem = Number(ord.service_id) === 88888 || Number(ord.service_id) === 99999;
+        items.push({
+          kind: isStarsOrPrem ? 'stars' : 'smm',
+          createdAt: ord.created_at || '',
+          raw: ord
+        });
+      });
+      aiOrders.forEach(ord => {
+        items.push({
+          kind: 'ai',
+          createdAt: ord.created_at || '',
+          raw: ord
+        });
+      });
+
+      items.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+
+      const filtered = items.filter(it => selectedOrderFilter === 'all' || it.kind === selectedOrderFilter);
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="empty-state">Hozircha buyurtmalar mavjud emas.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(it => {
+        const ord = it.raw;
+        const dateStr = (ord.created_at || '').slice(0, 10);
+
+        if (it.kind === 'stars') {
+          const isPrem = Number(ord.service_id) === 99999;
+          const iconHtml = isPrem
+            ? `<div class="ai-logo-box" style="width:42px; height:42px; background:var(--brand-blue-soft); border-color:rgba(37,99,235,0.28); font-size:20px;">💎</div>`
+            : `<div class="ai-logo-box" style="width:42px; height:42px; background:rgba(251,191,36,0.14); border-color:rgba(251,191,36,0.3);"><img src="/favicon.webp" alt="Star" style="width:26px; height:26px;" /></div>`;
+          return `
+            <div class="star-pkg-card" style="cursor:default;">
+              <div class="star-pkg-left">
+                ${iconHtml}
+                <div class="item-info">
+                  <div class="item-badges" style="margin-bottom:3px;">
+                    <span class="badge stock-ok" style="padding:1px 7px; font-size:10.5px;">${ord.status || 'Completed'}</span>
+                    <span class="item-unit" style="display:inline;">${dateStr}</span>
+                  </div>
+                  <div class="item-title" style="font-size:14px; font-weight:700; margin-bottom:2px;">${ord.service_name}</div>
+                  <div class="item-sub" style="font-size:12px;">🎯 ${ord.target_link}</div>
+                </div>
+              </div>
+              <div class="item-price-col">
+                <div class="item-price" style="font-size:14px;">${formatUzs(ord.total_uzs)}</div>
+              </div>
+            </div>
+          `;
+        }
+
+        if (it.kind === 'smm') {
+          return `
+            <div class="star-pkg-card" style="cursor:default;">
+              <div class="star-pkg-left">
+                ${getSmmPlatformLogoHtml('telegram', 42, 24)}
+                <div class="item-info">
+                  <div class="item-badges" style="margin-bottom:3px;">
+                    <span class="badge platform" style="padding:1px 7px; font-size:10.5px;">#${ord.seensms_order_id}</span>
+                    <span class="badge stock-ok" style="padding:1px 7px; font-size:10.5px;">${ord.status}</span>
+                    <span class="item-unit" style="display:inline;">${dateStr}</span>
+                  </div>
+                  <div class="item-title" style="font-size:14px; font-weight:700; margin-bottom:2px;">${ord.service_name}</div>
+                  <div class="item-sub" style="font-size:11.5px; word-break:break-all;">${Number(ord.quantity).toLocaleString()} ta • ${ord.target_link}</div>
+                </div>
+              </div>
+              <div class="item-price-col">
+                <div class="item-price" style="font-size:14px;">${formatUzs(ord.total_uzs)}</div>
+              </div>
+            </div>
+          `;
+        }
+
+        // AI Order
+        let codes = [];
+        try { codes = JSON.parse(ord.delivered_products || '[]'); } catch(e) { codes = [ord.delivered_products]; }
+        const codeText = codes.join('\n');
+        const safeCopy = codeText.replace(/'/g, "\\'").replace(/\n/g, '\\n');
+
+        return `
+          <div class="star-pkg-card" style="cursor:default; flex-direction:column; align-items:stretch; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+              <div class="star-pkg-left">
+                ${renderAiLogoHtml(ord.service_name, 42, 24)}
+                <div class="item-info">
+                  <div class="item-badges" style="margin-bottom:3px;">
+                    <span class="badge stock-ok" style="padding:1px 7px; font-size:10.5px;">✓ Yetkazildi</span>
+                    <span class="item-unit" style="display:inline;">${dateStr}</span>
+                  </div>
+                  <div class="item-title" style="font-size:14px; font-weight:700;">${ord.service_name}</div>
+                </div>
+              </div>
+              <div class="item-price" style="font-size:14px;">${formatUzs(ord.total_uzs)}</div>
+            </div>
+            <div class="code-box" style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:2px;">
+              <span style="flex:1; word-break:break-all;">${codeText}</span>
+              <button type="button" class="copy-btn" style="flex-shrink:0; font-size:11px; padding:4px 9px;" onclick="copyOrderCode('${safeCopy}')">Nusxalash</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     async function loadUserOrders() {
       const container = document.getElementById('ordersListContainer');
       try {
@@ -1824,63 +3095,224 @@
         const data = await res.json();
         if (!data.success) return;
 
-        const aiOrders = data.aiOrders || [];
-        const smmOrders = data.smmOrders || [];
-
-        if (aiOrders.length === 0 && smmOrders.length === 0) {
-          container.innerHTML = '<div class="empty-state">Sizda hali xarid qilingan buyurtmalar yo\'q.</div>';
-          return;
-        }
-
-        let html = '';
-
-        smmOrders.forEach(ord => {
-          const isStarsOrPrem = Number(ord.service_id) === 88888 || Number(ord.service_id) === 99999;
-          const badgeLabel = isStarsOrPrem
-            ? `⭐️ Stars & Premium #${ord.id}`
-            : `🚀 SMM #${ord.seensms_order_id}`;
-          html += `
-            <div class="item-card" style="cursor:default;">
-              <div class="item-info">
-                <div class="item-badges">
-                  <span class="badge platform">${badgeLabel}</span>
-                  <span class="badge stock-ok">${ord.status}</span>
-                </div>
-                <div class="item-title">${ord.service_name}</div>
-                <div class="item-sub">${isStarsOrPrem ? 'Qabul qiluvchi: ' + ord.target_link : 'Miqdor: ' + ord.quantity + ' ta • ' + ord.target_link}</div>
-              </div>
-              <div class="item-price-col">
-                <div class="item-price">${formatUzs(ord.total_uzs)}</div>
-                <span class="item-unit">${ord.created_at?.slice(0, 10) || ''}</span>
-              </div>
-            </div>
-          `;
-        });
-
-        aiOrders.forEach(ord => {
-          let codes = [];
-          try { codes = JSON.parse(ord.delivered_products || '[]'); } catch(e) { codes = [ord.delivered_products]; }
-          html += `
-            <div class="item-card" style="cursor:default; flex-direction:column; align-items:stretch;">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <div>
-                  <span class="badge stock-ok">🤖 AI Obuna • Yetkazildi</span>
-                  <div class="item-title" style="margin-top:4px;">${ord.service_name}</div>
-                </div>
-                <div class="item-price">${formatUzs(ord.total_uzs)}</div>
-              </div>
-              <div class="code-box">${codes.join('\n')}</div>
-            </div>
-          `;
-        });
-
-        container.innerHTML = html;
+        cachedOrdersData = {
+          aiOrders: data.aiOrders || [],
+          smmOrders: data.smmOrders || []
+        };
+        renderUserOrders();
       } catch (e) {
         container.innerHTML = '<div class="empty-state">Buyurtmalarni yuklashda xatolik.</div>';
       }
     }
 
     // 4. Deposit & Wallet
+    function onReceiptFileSelected() {
+      const fileInput = document.getElementById('receiptFileInput');
+      const zone = document.getElementById('receiptUploadZone');
+      const titleEl = document.getElementById('receiptZoneTitle');
+      const subEl = document.getElementById('receiptZoneSub');
+      const file = fileInput?.files?.[0];
+      if (file) {
+        zone?.classList.add('has-file');
+        if (titleEl) titleEl.textContent = `✅ ${file.name}`;
+        if (subEl) subEl.textContent = `${Math.round(file.size / 1024)} KB • Yuborishga tayyor`;
+      } else {
+        zone?.classList.remove('has-file');
+        if (titleEl) titleEl.textContent = 'Chek rasmini yuklash uchun bosing';
+        if (subEl) subEl.textContent = 'PNG, JPG yoki skrinshot';
+      }
+    }
+
+    // 4. Deposit & Wallet
+    let activeDepositMethod = 'mirpay';
+
+    function switchDepositMethod(method) {
+      activeDepositMethod = method === 'manual' ? 'manual' : 'mirpay';
+      const mirBtn = document.getElementById('depTabMirpay');
+      const manBtn = document.getElementById('depTabManual');
+      const mirPane = document.getElementById('mirpayDepositPane');
+      const manPane = document.getElementById('manualDepositPane');
+
+      if (mirBtn) mirBtn.classList.toggle('active', activeDepositMethod === 'mirpay');
+      if (manBtn) manBtn.classList.toggle('active', activeDepositMethod === 'manual');
+      if (mirPane) mirPane.style.display = activeDepositMethod === 'mirpay' ? 'block' : 'none';
+      if (manPane) manPane.style.display = activeDepositMethod === 'manual' ? 'block' : 'none';
+    }
+
+    function getPendingMirpay() {
+      try {
+        const raw = localStorage.getItem('sensey_pending_mirpay');
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function setPendingMirpay(data) {
+      if (!data) {
+        localStorage.removeItem('sensey_pending_mirpay');
+      } else {
+        localStorage.setItem('sensey_pending_mirpay', JSON.stringify(data));
+      }
+      renderPendingMirpayBox();
+    }
+
+    function renderPendingMirpayBox() {
+      const box = document.getElementById('mirpayPendingBox');
+      const amtEl = document.getElementById('mirpayPendingAmount');
+      if (!box) return;
+      const pending = getPendingMirpay();
+      if (pending && pending.payid) {
+        box.style.display = 'flex';
+        if (amtEl) amtEl.textContent = formatUzs(pending.amount || 0);
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
+    function openExternalCheckout(url) {
+      if (!url) return;
+      if (tg && typeof tg.openLink === 'function') {
+        tg.openLink(url);
+      } else {
+        const win = window.open(url, '_blank');
+        if (!win) window.location.href = url;
+      }
+    }
+
+    function reopenPendingMirpay() {
+      const pending = getPendingMirpay();
+      if (pending?.checkoutUrl) {
+        openExternalCheckout(pending.checkoutUrl);
+      }
+    }
+
+    async function submitMirpayDeposit() {
+      const amount = Math.round(Number(document.getElementById('depositAmountInput').value));
+      if (!amount || amount < 1000) {
+        return showToast('⚠️ Minimal to\'ldirish summasi 1 000 so\'m');
+      }
+
+      const btn = document.getElementById('submitMirpayBtn');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'To\'lov havolasi yaratilmoqda...';
+
+      try {
+        const res = await fetch('/api/webapp/deposit/mirpay', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: currentUser.telegramId,
+            username: currentUser.username,
+            firstName: currentUser.firstName,
+            amount
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          return showToast('⚠️ ' + (data.error || 'Xatolik yuz berdi'));
+        }
+
+        setPendingMirpay({
+          txId: data.txId,
+          payid: data.payid,
+          checkoutUrl: data.checkoutUrl,
+          amount: data.amount,
+          createdAt: Date.now()
+        });
+
+        openExternalCheckout(data.checkoutUrl);
+        showToast('💳 To\'lov sahifasi ochildi!');
+      } catch (err) {
+        showToast('Tarmoq xatoligi');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    let checkingMirpayNow = false;
+    async function checkPendingMirpayStatus(manualClick = false) {
+      const pending = getPendingMirpay();
+      if (!pending || !pending.payid || checkingMirpayNow) {
+        if (manualClick && !pending) showToast('Faol to\'lov topilmadi');
+        return;
+      }
+
+      checkingMirpayNow = true;
+      try {
+        const res = await fetch(`/api/webapp/deposit/mirpay/${encodeURIComponent(pending.payid)}/status?_t=${Date.now()}`, {
+          cache: 'no-store'
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          if (manualClick) showToast(data.error || 'Tekshirib bo\'lmadi');
+          return;
+        }
+
+        if (data.status === 'completed') {
+          setPendingMirpay(null);
+          if (typeof data.balanceUzs === 'number') {
+            updateBalanceUI(data.balanceUzs);
+          } else {
+            await syncUserProfile();
+          }
+          showToast(`✅ Hisobingizga +${formatUzs(data.amountUzs || pending.amount)} qo'shildi!`);
+        } else if (data.status === 'rejected') {
+          setPendingMirpay(null);
+          showToast('❌ To\'lov bekor qilindi yoki muddati tugadi');
+        } else if (manualClick) {
+          showToast('⏳ To\'lov hali kutilmoqda...');
+        }
+      } catch (e) {
+        if (manualClick) showToast('Tarmoq xatoligi');
+      } finally {
+        checkingMirpayNow = false;
+      }
+    }
+
+    async function handleMirpayReturnUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const payParam = params.get('payment');
+        const txParam = params.get('tx');
+        const paymentIdParam = params.get('payment_id');
+
+        if (payParam === 'cancel') {
+          if (txParam || paymentIdParam) setPendingMirpay(null);
+          showToast('❌ To\'lov bekor qilindi');
+          return;
+        }
+
+        if (paymentIdParam) {
+          const res = await fetch(`/api/webapp/deposit/mirpay/${encodeURIComponent(paymentIdParam)}/status?_t=${Date.now()}`, { cache: 'no-store' });
+          const data = await res.json();
+          if (data.success && data.status === 'completed') {
+            setPendingMirpay(null);
+            updateBalanceUI(data.balanceUzs);
+            showToast(`✅ Hisobingizga +${formatUzs(data.amountUzs)} qo'shildi!`);
+          }
+          return;
+        }
+
+        if (payParam === 'mirpay' && txParam) {
+          const res = await fetch(`/api/webapp/deposit/tx/${encodeURIComponent(txParam)}/status?_t=${Date.now()}`, { cache: 'no-store' });
+          const data = await res.json();
+          if (data.success && data.status === 'completed') {
+            setPendingMirpay(null);
+            updateBalanceUI(data.balanceUzs);
+            showToast(`✅ Hisobingizga +${formatUzs(data.amountUzs)} qo'shildi!`);
+          } else {
+            await checkPendingMirpayStatus(false);
+          }
+          return;
+        }
+
+        await checkPendingMirpayStatus(false);
+      } catch (e) {}
+    }
+
     function setDepositAmount(val) {
       document.getElementById('depositAmountInput').value = val;
     }
@@ -1930,6 +3362,7 @@
           } else {
             showToast('✅ ' + data.message);
             fileInput.value = '';
+            onReceiptFileSelected();
           }
         } catch (err) {
           showToast('Tarmoq xatoligi');

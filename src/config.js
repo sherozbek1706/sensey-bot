@@ -52,7 +52,7 @@ module.exports = {
     tonToUzsRate: Number(process.env.TON_TO_UZS_RATE) || 0,
     starsPackages: parsePackagesList(
       process.env.STARS_PACKAGES,
-      [50, 75, 100, 150, 200, 250, 350, 500, 750, 1000, 1500, 2500, 5000, 10000, 25000, 50000]
+      [50, 75, 100, 150, 200, 500, 1000]
     ),
     minCustomStars: Number(process.env.STARS_MIN_CUSTOM) || 50,
     maxCustomStars: Number(process.env.STARS_MAX_CUSTOM) || 1000000
@@ -64,6 +64,14 @@ module.exports = {
   paymentCard: {
     number: process.env.PAYMENT_CARD_NUMBER || '8600 0000 0000 0000',
     holder: process.env.PAYMENT_CARD_HOLDER || 'ISMI FAMILIYASI'
+  },
+  mirpay: {
+    baseUrl: (process.env.MIRPAY_BASE_URL || 'https://mirpay.uz').trim().replace(/\/+$/, ''),
+    kassaId: Number(process.env.MIRPAY_KASSA_ID) || 0,
+    apiKey: (process.env.MIRPAY_API_KEY || '').trim(),
+    callbackSecret: (process.env.MIRPAY_CALLBACK_SECRET || '').trim(),
+    secretKeyV3: (process.env.MIRPAY_SECRET_KEY || '').trim(),
+    webhookSecretV3: (process.env.MIRPAY_WEBHOOK_SECRET || '').trim()
   },
   salesChannelId: process.env.SALES_CHANNEL_ID || '',
   webappUrl: process.env.WEBAPP_URL || process.env.RENDER_EXTERNAL_URL || ''

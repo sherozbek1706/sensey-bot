@@ -110,7 +110,7 @@ function registerSubscriptionHandler(bot) {
     const isAdmin = ctx.from.id === config.adminId;
 
     const welcomeText = `👋 <b>Assalomu alaykum, ${ctx.from.first_name}!</b>\n\n` +
-      `🚀 <b>Sensey Store</b> — Barcha SMM Nakrutka va AI raqamli obunalar endi yagona zamonaviy <b>Mini App (Web Ilova)</b> ichida!\n\n` +
+      `🚀 <b>SENSEY BOY</b> — Telegram Stars, Premium, SMM Nakrutka va AI raqamli obunalar endi yagona zamonaviy <b>Mini App (Web Ilova)</b> ichida!\n\n` +
       `👇 Do'konni ochish uchun pastdagi tugmani bosing:`;
 
     await ctx.replyWithHTML(welcomeText, keyboards.mainMenu(isAdmin));
@@ -119,7 +119,7 @@ function registerSubscriptionHandler(bot) {
       const sep = config.webappUrl.includes('?') ? '&' : '?';
       const personalUrl = `${config.webappUrl}${sep}uid=${ctx.from.id}&uname=${encodeURIComponent(ctx.from.username || '')}&fname=${encodeURIComponent(ctx.from.first_name || '')}`;
       await ctx.replyWithHTML(
-        `📱 <b>Sensey Store Mini App:</b>`,
+        `📱 <b>SENSEY BOY Mini App:</b>`,
         Markup.inlineKeyboard([
           [Markup.button.webApp('🛍 Do\'konni ochish (WebApp)', personalUrl)]
         ])
