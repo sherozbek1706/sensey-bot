@@ -9,8 +9,29 @@ const fragmentService = require('../../services/fragmentService');
 const mirpayService = require('../../services/mirpayService');
 const { createMirpayDeposit, checkAndSyncMirpayDeposit } = require('../../services/mirpayDeposit');
 const { notifySalesChannel, notifyAdminNewUser } = require('../../services/channelNotifier');
+const referralService = require('../../services/referralService');
+const { resolveWebAppUser } = require('../middlewares/telegramAuth');
 const keyboards = require('../../bot/keyboards');
 const config = require('../../config');
+
+let cachedBotUsername = process.env.BOT_USERNAME || '';
+async function getBotUsername(bot) {
+  if (cachedBotUsername) return cachedBotUsername;
+  if (bot?.botInfo?.username) {
+    cachedBotUsername = bot.botInfo.username;
+    return cachedBotUsername;
+  }
+  if (bot?.telegram?.getMe) {
+    try {
+      const me = await bot.telegram.getMe();
+      if (me?.username) {
+        cachedBotUsername = me.username;
+        return cachedBotUsername;
+      }
+    } catch (e) {}
+  }
+  return 'senseyboybot';
+}
 
 // Telegram WebView keshlab qolmasligi uchun har doim yangi ma'lumot qaytarish
 router.use((req, res, next) => {
@@ -37,16 +58,24 @@ function detectPlatform(category, name) {
  */
 router.get('/init', async (req, res) => {
   try {
-    const isLocal = ['localhost', '127.0.0.1'].includes(req.hostname);
-    const userId = Number(req.query.user_id) || (isLocal ? config.adminId : 0);
+    const authUser = resolveWebAppUser(req, { requireVerified: false });
+    const userId = authUser.userId || (authUser.isLocal ? config.adminId : 0);
     if (!userId) {
       return res.status(400).json({ error: 'Telegram user_id aniqlanmadi. Ilovani Telegram bot orqali oching.' });
     }
-    const username = req.query.username || '';
-    const firstName = req.query.first_name || 'Foydalanuvchi';
+    const username = authUser.username || req.query.username || '';
+    const firstName = authUser.firstName || req.query.first_name || 'Foydalanuvchi';
+    const startPayload = String(req.query.start_param || authUser.startParam || '');
 
-    const user = await repo.getOrCreateUser(userId, username, firstName);
-    if (user?.isNew && req.bot) {
+    const regResult = await referralService.registerUserWithReferral({
+      telegramId: userId,
+      username,
+      firstName,
+      startPayload,
+      bot: req.bot
+    });
+    const user = regResult.user;
+    if (regResult.isNew && req.bot) {
       notifyAdminNewUser(req.bot, user);
     }
 
@@ -59,6 +88,10 @@ router.get('/init', async (req, res) => {
         balanceUzs: user.balance_uzs,
         isAdmin: user.telegram_id === config.adminId
       },
+      referral: {
+        referralCreated: regResult.referralCreated,
+        signupBonusPaid: regResult.signupBonusPaid
+      },
       paymentCard: {
         number: config.paymentCard.number,
         holder: config.paymentCard.holder
@@ -69,7 +102,7 @@ router.get('/init', async (req, res) => {
     });
   } catch (err) {
     console.error('[WebApp Init Error]:', err);
-    res.status(500).json({ error: err.message });
+    res.status(err.status || 500).json({ error: err.message });
   }
 });
 
@@ -578,14 +611,21 @@ router.get('/stars/packages', async (req, res) => {
  */
 router.get('/stars/check-user', async (req, res) => {
   try {
-    const username = String(req.query.username || '').replace(/^@/, '').trim();
+    const rawUser = String(req.query.username || '').trim();
+    const username = rawUser
+      .replace(/^https?:\/\/(www\.)?(t\.me|telegram\.me)\//i, '')
+      .replace(/^(t\.me|telegram\.me)\//i, '')
+      .split(/[/?#\s]/)[0]
+      .replace(/^@+/, '')
+      .trim();
     const type = req.query.type === 'premium' ? 'premium' : 'stars';
+    const months = Number(req.query.months || 3);
 
     if (!username || username.length < 3) {
       return res.status(400).json({ found: false, error: 'Username kamida 3 ta belgidan iborat bo\'lishi kerak' });
     }
 
-    const info = await fragmentService.checkTelegramUser(username, type);
+    const info = await fragmentService.checkTelegramUser(username, type, months);
     res.json(info);
   } catch (err) {
     res.json({ found: false, error: err.message });
@@ -599,7 +639,13 @@ router.post('/buy/stars', async (req, res) => {
   try {
     const { userId, username, firstName, targetUsername, type, quantity, months } = req.body;
     const telegramId = Number(userId);
-    const cleanTarget = String(targetUsername || '').replace(/^@/, '').trim();
+    const cleanTarget = String(targetUsername || '')
+      .trim()
+      .replace(/^https?:\/\/(www\.)?(t\.me|telegram\.me)\//i, '')
+      .replace(/^(t\.me|telegram\.me)\//i, '')
+      .split(/[/?#\s]/)[0]
+      .replace(/^@+/, '')
+      .trim();
     const isPremium = type === 'premium';
 
     if (!telegramId || !cleanTarget) {
@@ -730,6 +776,20 @@ router.post('/buy/stars', async (req, res) => {
       await repo.markSmmOrderCompleted(orderCode);
     } catch (e) {}
 
+    // Referral: Taklif qilingan do'stning birinchi muvaffaqiyatli Stars xaridi uchun +500 so'm bonus
+    let referralBonusOutcome = { awarded: false };
+    if (!isPremium) {
+      try {
+        referralBonusOutcome = await referralService.awardFirstStarsPurchaseBonus({
+          buyerUserId: telegramId,
+          orderCode,
+          bot: req.bot
+        });
+      } catch (bonusErr) {
+        console.error('[WebApp Stars Referral Bonus Error]:', bonusErr);
+      }
+    }
+
     const updatedUser = await repo.getUser(telegramId);
 
     // 4. Xaridorga, adminga va sotuvlar kanaliga xabar
@@ -777,11 +837,64 @@ router.post('/buy/stars', async (req, res) => {
       orderCode,
       fragmentRef: apiRes.refCode || fragmentOrderId,
       savedOrder,
-      newBalance: updatedUser.balance_uzs
+      newBalance: updatedUser.balance_uzs,
+      referralBonusAwarded: Boolean(referralBonusOutcome?.awarded)
     });
   } catch (err) {
     console.error('[WebApp Buy Stars Error]:', err);
     res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * 10B. Bonus & Referral tizimi (Foydalanuvchi endpointlari)
+ */
+router.get('/bonus/me', async (req, res) => {
+  try {
+    const authUser = resolveWebAppUser(req, { requireVerified: true });
+    const userId = authUser.userId || (authUser.isLocal ? config.adminId : 0);
+    if (!userId) {
+      return res.status(401).json({ error: 'Telegram user_id aniqlanmadi' });
+    }
+
+    const botUsername = await getBotUsername(req.bot);
+    const summary = await referralService.getUserReferralSummary(userId, botUsername);
+    res.json({ success: true, ...summary });
+  } catch (err) {
+    console.error('[WebApp Bonus Me Error]:', err);
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post('/referral/register', async (req, res) => {
+  try {
+    const authUser = resolveWebAppUser(req, { requireVerified: true });
+    const userId = authUser.userId || (authUser.isLocal ? Number(req.body?.userId || 0) : 0);
+    if (!userId) {
+      return res.status(401).json({ error: 'Telegram foydalanuvchisi aniqlanmadi' });
+    }
+
+    const startPayload = String(req.body?.startParam || authUser.startParam || '');
+    const username = authUser.username || req.body?.username || '';
+    const firstName = authUser.firstName || req.body?.firstName || '';
+
+    const regResult = await referralService.registerUserWithReferral({
+      telegramId: userId,
+      username,
+      firstName,
+      startPayload,
+      bot: req.bot
+    });
+
+    res.json({
+      success: true,
+      isNew: regResult.isNew,
+      referralCreated: regResult.referralCreated,
+      signupBonusPaid: regResult.signupBonusPaid
+    });
+  } catch (err) {
+    console.error('[WebApp Referral Register Error]:', err);
+    res.status(err.status || 400).json({ error: err.message });
   }
 });
 
@@ -792,12 +905,20 @@ function isAdminUser(userId) {
   return Number(userId) > 0 && Number(userId) === Number(config.adminId);
 }
 
+function requireAdmin(req) {
+  const authUser = resolveWebAppUser(req, { requireVerified: true });
+  const userId = authUser.userId || (authUser.isLocal ? Number(req.query.user_id || req.body?.adminId || config.adminId) : 0);
+  if (!isAdminUser(userId)) {
+    const err = new Error('Ruxsat yo\'q (Faqat Admin)');
+    err.status = 403;
+    throw err;
+  }
+  return userId;
+}
+
 router.get('/admin/dashboard', async (req, res) => {
   try {
-    const userId = Number(req.query.user_id);
-    if (!isAdminUser(userId)) {
-      return res.status(403).json({ error: 'Ruxsat yo\'q (Faqat Admin)' });
-    }
+    requireAdmin(req);
 
     const [dashData, tonWallet, pkgData, mirpayBal, aiHubBal, seenBal] = await Promise.all([
       repo.getAdminDashboardData(),
@@ -899,16 +1020,49 @@ router.get('/admin/dashboard', async (req, res) => {
     });
   } catch (err) {
     console.error('[WebApp Admin Dashboard Error]:', err);
-    res.status(500).json({ error: err.message });
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.get('/admin/referrals', async (req, res) => {
+  try {
+    requireAdmin(req);
+    const { q = '', filter = 'all', page = '1', limit = '20' } = req.query;
+    const data = await referralService.getAdminReferralOverview({
+      q: String(q || ''),
+      filter: String(filter || 'all'),
+      page: Number(page) || 1,
+      limit: Number(limit) || 20
+    });
+    res.json({ success: true, ...data });
+  } catch (err) {
+    console.error('[WebApp Admin Referrals Error]:', err);
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.get('/admin/referrals/:referrerId', async (req, res) => {
+  try {
+    requireAdmin(req);
+    const referrerId = Number(req.params.referrerId);
+    if (!referrerId) {
+      return res.status(400).json({ error: 'Referrer ID noto\'g\'ri' });
+    }
+    const detail = await referralService.getAdminReferrerDetail(referrerId);
+    if (!detail) {
+      return res.status(404).json({ error: 'Foydalanuvchi topilmadi' });
+    }
+    res.json({ success: true, ...detail });
+  } catch (err) {
+    console.error('[WebApp Admin Referrer Detail Error]:', err);
+    res.status(err.status || 500).json({ error: err.message });
   }
 });
 
 router.post('/admin/deposit/confirm', async (req, res) => {
   try {
-    const { adminId, txId } = req.body;
-    if (!isAdminUser(adminId)) {
-      return res.status(403).json({ error: 'Ruxsat yo\'q' });
-    }
+    requireAdmin(req);
+    const { txId } = req.body;
     const outcome = await repo.confirmDepositIdempotent(Number(txId), null, 'WebApp Admin tasdiqladi');
     if (!outcome.tx) {
       return res.status(404).json({ error: 'Tranzaksiya topilmadi' });
@@ -929,16 +1083,14 @@ router.post('/admin/deposit/confirm', async (req, res) => {
 
     res.json({ success: true, tx: outcome.tx });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    res.status(err.status || 400).json({ error: err.message });
   }
 });
 
 router.post('/admin/deposit/reject', async (req, res) => {
   try {
-    const { adminId, txId, reason } = req.body;
-    if (!isAdminUser(adminId)) {
-      return res.status(403).json({ error: 'Ruxsat yo\'q' });
-    }
+    requireAdmin(req);
+    const { txId, reason } = req.body;
     const reasonText = String(reason || 'Admin tomonidan rad etildi').trim();
     const result = await repo.rejectDepositIdempotent(Number(txId), reasonText);
 
@@ -955,16 +1107,14 @@ router.post('/admin/deposit/reject', async (req, res) => {
 
     res.json({ success: true, tx: result.tx });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    res.status(err.status || 400).json({ error: err.message });
   }
 });
 
 router.post('/admin/user/balance', async (req, res) => {
   try {
-    const { adminId, targetUserId, amountDelta } = req.body;
-    if (!isAdminUser(adminId)) {
-      return res.status(403).json({ error: 'Ruxsat yo\'q' });
-    }
+    requireAdmin(req);
+    const { targetUserId, amountDelta } = req.body;
     const uid = Number(targetUserId);
     const delta = Math.round(Number(amountDelta));
     if (!uid || !Number.isFinite(delta) || delta === 0) {

@@ -8,7 +8,9 @@
     "dev": "node --watch src/index.js",
     "dev:webapp": "DISABLE_BOT_POLLING=true node --watch src/index.js",
     "migrate:users": "node scripts/migrate-users-to-pg.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "migrate:referral": "node scripts/migrate-referral.js",
+    "test:referral": "node scripts/test-referral.js",
+    "test": "node scripts/test-referral.js"
   },
   "keywords": [],
   "author": "",

@@ -494,12 +494,507 @@
       border-radius: 999px;
       padding: 6px;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 4px;
     }
 
     .cloud-nav.has-admin {
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    /* Bonus & Referral UI */
+    @keyframes bonusSheen {
+      0% { transform: translateX(-140%) skewX(-18deg); }
+      55%, 100% { transform: translateX(240%) skewX(-18deg); }
+    }
+
+    @keyframes bonusFloat {
+      0%, 100% { transform: translateY(0) rotate(-6deg); }
+      50% { transform: translateY(-6px) rotate(4deg); }
+    }
+
+    .bonus-hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1e40af 0%, #4f46e5 48%, #7c3aed 100%);
+      border-radius: 24px;
+      padding: 24px 20px;
+      color: #ffffff;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 16px 36px -8px rgba(79, 70, 229, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .bonus-hero-orb {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 70%);
+      right: -30px;
+      top: -40px;
+      pointer-events: none;
+    }
+
+    .bonus-hero-watermark {
+      position: absolute;
+      right: 12px;
+      bottom: -8px;
+      width: 96px;
+      height: 96px;
+      opacity: 0.12;
+      color: #ffffff;
+      animation: bonusFloat 5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .bonus-hero-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+    }
+
+    .bonus-reward-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .bonus-reward-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 20px;
+      padding: 16px 15px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .bonus-reward-card:active {
+      transform: scale(0.98);
+    }
+
+    .bonus-icon-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bonus-icon-badge.invite {
+      background: rgba(59, 130, 246, 0.14);
+      color: #3b82f6;
+      border: 1px solid rgba(59, 130, 246, 0.22);
+    }
+
+    .bonus-icon-badge.stars {
+      background: rgba(245, 158, 11, 0.14);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.24);
+    }
+
+    .bonus-reward-amount {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--success);
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+
+    .bonus-sec-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .bonus-sec-title svg {
+      width: 19px;
+      height: 19px;
+      color: var(--brand-blue);
+      flex-shrink: 0;
+    }
+
+    .ref-share-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .ref-link-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-hairline);
+      border-radius: 15px;
+      padding: 12px 12px 12px 14px;
+      margin-top: 12px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.14s ease, box-shadow 0.2s ease;
+    }
+
+    .ref-link-box:hover {
+      border-color: var(--brand-blue);
+    }
+
+    .ref-link-box:active {
+      transform: scale(0.985);
+    }
+
+    .ref-link-box.copied {
+      border-color: var(--success);
+      background: var(--success-soft);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+    }
+
+    .ref-link-text {
+      flex: 1;
+      min-width: 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .ref-copy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .ref-link-box.copied .ref-copy-pill {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-share-hero {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      min-height: 54px;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #7c3aed 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px -6px rgba(79, 70, 229, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.14s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-share-hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.26), transparent);
+      animation: bonusSheen 3.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .btn-share-hero:active {
+      transform: scale(0.975);
+      box-shadow: 0 6px 14px -4px rgba(79, 70, 229, 0.45);
+    }
+
+    .ref-copy-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #tab-bonus .admin-kpi-card {
+      padding: 15px 14px;
+      gap: 6px;
+    }
+
+    #tab-bonus .admin-kpi-label {
+      font-size: 12.5px;
+    }
+
+    #tab-bonus .admin-kpi-val {
+      font-size: 19px;
+    }
+
+    #tab-bonus .admin-kpi-sub {
+      font-size: 12px;
+    }
+
+    /* Bonus Jamg'arma Bonkasi (Coin Jar) Animatsiyasi */
+    @keyframes jarCoinDrop {
+      0% { transform: translateY(-48px) scale(0.85) rotate(0deg); opacity: 0; }
+      20% { opacity: 1; }
+      72% { transform: translateY(34px) scale(1) rotate(180deg); opacity: 1; }
+      88% { transform: translateY(28px) scale(1.06) rotate(210deg); opacity: 0.9; }
+      100% { transform: translateY(36px) scale(0.9) rotate(240deg); opacity: 0; }
+    }
+
+    @keyframes jarWaveSlide {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    @keyframes jarBubbleRise {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      30% { opacity: 0.85; }
+      100% { transform: translateY(-42px) scale(1.15); opacity: 0; }
+    }
+
+    @keyframes jarBouncePop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.06) rotate(-3deg); }
+      70% { transform: scale(0.97) rotate(2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .bonus-jar-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.1) 0%, rgba(59, 130, 246, 0.08) 55%, var(--bg-card) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: 22px;
+      padding: 18px 16px 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 28px -10px rgba(16, 185, 129, 0.22);
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.16s ease, border-color 0.2s ease;
+    }
+
+    .bonus-jar-card:active {
+      transform: scale(0.99);
+    }
+
+    .bonus-jar-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .bonus-jar-stage {
+      position: relative;
+      width: 92px;
+      height: 112px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .bonus-jar-stage.popping {
+      animation: jarBouncePop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bonus-jar-lid {
+      width: 54px;
+      height: 11px;
+      border-radius: 6px 6px 3px 3px;
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 3px 8px rgba(217, 119, 6, 0.35);
+      z-index: 4;
+      margin-bottom: -2px;
+    }
+
+    .bonus-jar-neck {
+      width: 46px;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.24);
+      border-left: 1.5px solid rgba(255, 255, 255, 0.45);
+      border-right: 1.5px solid rgba(255, 255, 255, 0.45);
+      z-index: 3;
+    }
+
+    .bonus-jar-glass {
+      position: relative;
+      width: 78px;
+      height: 82px;
+      border-radius: 18px 18px 22px 22px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 100%);
+      border: 2px solid rgba(255, 255, 255, 0.36);
+      box-shadow: inset 0 4px 12px rgba(255, 255, 255, 0.22), 0 8px 20px rgba(15, 23, 42, 0.16);
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    [data-theme="light"] .bonus-jar-glass {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(255, 255, 255, 0.68) 100%);
+      border-color: rgba(16, 185, 129, 0.42);
+    }
+
+    .bonus-jar-shine {
+      position: absolute;
+      top: 8px;
+      left: 7px;
+      width: 7px;
+      height: 52px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.05) 100%);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .bonus-jar-liquid {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 28%;
+      background: linear-gradient(180deg, #34d399 0%, #10b981 55%, #059669 100%);
+      transition: height 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
+    }
+
+    .bonus-jar-wave {
+      position: absolute;
+      top: -7px;
+      left: 0;
+      width: 200%;
+      height: 12px;
+      background: radial-gradient(circle at 12px 10px, rgba(167, 243, 208, 0.8) 10px, transparent 11px);
+      background-size: 24px 12px;
+      animation: jarWaveSlide 2.6s linear infinite;
+      opacity: 0.75;
+    }
+
+    .bonus-jar-bubble {
+      position: absolute;
+      bottom: 6px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.65);
+      animation: jarBubbleRise 2.4s ease-in infinite;
+      z-index: 2;
+    }
+
+    .bonus-jar-coins-pile {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 5px;
+      display: flex;
+      justify-content: center;
+      gap: 2px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .bonus-mini-coin {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fef08a 0%, #f59e0b 70%, #b45309 100%);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    }
+
+    .bonus-drop-coin {
+      position: absolute;
+      top: 18px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fef9c3 0%, #fbbf24 65%, #d97706 100%);
+      border: 1.5px solid #fef08a;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 900;
+      color: #78350f;
+      z-index: 6;
+      pointer-events: none;
+      animation: jarCoinDrop 2.4s ease-in infinite;
+    }
+
+    .bonus-jar-progress-track {
+      height: 9px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      overflow: hidden;
+      margin-top: 12px;
+      margin-bottom: 10px;
+    }
+
+    .bonus-jar-progress-fill {
+      height: 100%;
+      width: 12%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981 0%, #34d399 55%, #fbbf24 100%);
+      transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bonus-jar-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .admin-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
     }
 
     .admin-kpi-grid {
@@ -560,6 +1055,256 @@
 
     .stars-hero-banner:active {
       transform: scale(0.985);
+    }
+
+    /* Animated 3-Slide Main Hero Carousel */
+    @keyframes heroOrbDrift {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-10px, 8px) scale(1.1); }
+    }
+
+    @keyframes heroBannerSheen {
+      0% { transform: translateX(-140%) skewX(-20deg); }
+      45%, 100% { transform: translateX(260%) skewX(-20deg); }
+    }
+
+    @keyframes heroDotProgress {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+
+    .hero-slider-wrap {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: 0 16px 36px -10px rgba(30, 27, 75, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .hero-slider-track {
+      display: flex;
+      width: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .hero-slide {
+      position: relative;
+      flex: 0 0 100%;
+      width: 100%;
+      min-height: 186px;
+      padding: 22px 18px 40px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #ffffff;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .hero-slide::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 42%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+      animation: heroBannerSheen 5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .hero-slide--200 {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 48%, #3730a3 100%);
+    }
+
+    .hero-slide--100 {
+      background: linear-gradient(135deg, #092227 0%, #065f46 52%, #0d9488 100%);
+    }
+
+    .hero-slide--bonus {
+      background: linear-gradient(135deg, #1e3a8a 0%, #4f46e5 52%, #7c3aed 100%);
+    }
+
+    .hero-slide-orb {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      right: -35px;
+      top: -45px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 70%);
+      animation: heroOrbDrift 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .hero-slide-orb-2 {
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      left: -30px;
+      bottom: -45px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 72%);
+      pointer-events: none;
+    }
+
+    .hero-slide-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fde68a;
+      backdrop-filter: blur(8px);
+      margin-bottom: 10px;
+    }
+
+    .hero-slide--100 .hero-slide-badge {
+      color: #99f6e4;
+      background: rgba(20, 184, 166, 0.2);
+      border-color: rgba(153, 246, 228, 0.32);
+    }
+
+    .hero-slide--bonus .hero-slide-badge {
+      color: #e0e7ff;
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .hero-slide-sub {
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: rgba(255, 255, 255, 0.86);
+      margin-bottom: 7px;
+    }
+
+    .hero-slide-main {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .hero-slide-qty {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-slide-price {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: #fde047;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 14px rgba(251, 191, 36, 0.38);
+    }
+
+    .hero-slide--100 .hero-slide-price {
+      color: #5eead4;
+      text-shadow: 0 2px 14px rgba(94, 234, 212, 0.35);
+    }
+
+    .hero-slide--bonus .hero-slide-price {
+      color: #ffffff;
+      text-shadow: 0 2px 14px rgba(255, 255, 255, 0.3);
+    }
+
+    .hero-slide-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .hero-slide:active .hero-slide-cta {
+      transform: scale(0.95);
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .hero-slide-art {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .hero-gift-box {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.28);
+      animation: starFloat 3.4s ease-in-out infinite;
+    }
+
+    .hero-slider-dots {
+      position: absolute;
+      bottom: 13px;
+      left: 20px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      z-index: 5;
+    }
+
+    .hero-dot {
+      position: relative;
+      overflow: hidden;
+      width: 8px;
+      height: 7px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.34);
+      cursor: pointer;
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+    }
+
+    .hero-dot.active {
+      width: 28px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .hero-dot.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      border-radius: 999px;
+      background: #ffffff;
+      animation: heroDotProgress 4.8s linear forwards;
     }
 
     .stars-features-row {
@@ -980,23 +1725,50 @@
     .profile-hero-card {
       position: relative;
       overflow: hidden;
-      border-radius: 20px;
-      padding: 20px;
-      margin-bottom: 14px;
-      background: linear-gradient(135deg, #111827 0%, #1e1b4b 55%, #312e81 100%);
-      border: 1px solid rgba(251, 191, 36, 0.25);
-      box-shadow: 0 12px 30px -8px rgba(30, 27, 75, 0.45);
+      border-radius: 26px;
+      padding: 22px 20px 18px;
+      margin-bottom: 18px;
+      min-height: 182px;
+      background: linear-gradient(135deg, #0b1120 0%, #172554 48%, #4338ca 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 18px 40px -12px rgba(30, 27, 75, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.2);
       color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
     }
 
     .profile-hero-card::before {
       content: '';
       position: absolute;
-      right: -30px;
-      top: -30px;
+      right: -36px;
+      top: -42px;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.34) 0%, rgba(59, 130, 246, 0) 70%);
+      animation: heroOrbDrift 6.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .profile-hero-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 42%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      animation: heroBannerSheen 5.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .profile-hero-orb-bottom {
+      position: absolute;
+      left: -30px;
+      bottom: -45px;
       width: 140px;
       height: 140px;
-      background: radial-gradient(circle, rgba(251, 191, 36, 0.24) 0%, rgba(251, 191, 36, 0) 70%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.2) 0%, rgba(251, 191, 36, 0) 72%);
       pointer-events: none;
     }
 
@@ -1005,19 +1777,286 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 14px;
       position: relative;
       z-index: 2;
     }
 
-    .profile-hero-amount {
-      font-size: 30px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: #fde047;
-      font-variant-numeric: tabular-nums;
+    .profile-id-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      color: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, background 0.2s ease;
+    }
+
+    .profile-id-chip:active {
+      transform: scale(0.95);
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .profile-hero-mid {
       position: relative;
       z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .profile-hero-amount {
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 4px 18px rgba(15, 23, 42, 0.35);
+    }
+
+    .profile-hero-actions {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .profile-glass-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.13);
+      backdrop-filter: blur(10px);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.18s ease;
+    }
+
+    .profile-glass-btn:active {
+      transform: scale(0.97);
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .profile-glass-btn.primary {
+      background: rgba(251, 191, 36, 0.22);
+      border-color: rgba(251, 191, 36, 0.42);
+      color: #fef08a;
+    }
+
+    .pay-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .pay-method-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .pay-method-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 13px 13px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+
+    .pay-method-btn.active {
+      border-color: var(--brand-blue);
+      background: var(--brand-blue-soft);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+    }
+
+    .pay-method-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .pay-method-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+    }
+
+    .pay-method-btn.active .pay-method-icon {
+      background: var(--brand-blue);
+      border-color: var(--brand-blue);
+      color: #ffffff;
+    }
+
+    .pay-amount-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .pay-amount-input {
+      width: 100%;
+      padding: 14px 66px 14px 16px;
+      border-radius: 15px;
+      border: 1.5px solid var(--border-hairline);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .pay-amount-input:focus {
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+    }
+
+    .pay-amount-unit {
+      position: absolute;
+      right: 14px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      padding: 4px 8px;
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    .pay-preset-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .pay-preset-btn {
+      padding: 8px 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .pay-preset-btn.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+
+    .pay-note-strip {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 13px;
+      border-radius: 13px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .btn-pay-hero {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      min-height: 52px;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px -6px rgba(37, 99, 235, 0.45);
+      transition: transform 0.14s ease, opacity 0.16s ease;
+    }
+
+    .btn-pay-hero:active {
+      transform: scale(0.98);
+    }
+
+    .btn-pay-hero:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .bank-card-visual {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease;
+    }
+
+    .bank-card-visual:active {
+      transform: scale(0.985);
+    }
+
+    .bank-card-visual.copied {
+      border-color: var(--success);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
     }
 
     /* Custom Receipt Upload Zone */
@@ -1144,11 +2183,108 @@
     }
 
     .recipient-avatar {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       object-fit: cover;
       background: var(--border-hairline);
+      flex-shrink: 0;
+    }
+
+    .recipient-avatar-fallback {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb 0%, #6366f1 100%);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Premium Packages Modern Cards */
+    .prem-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .prem-pkg-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 18px;
+      padding: 14px 15px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .prem-pkg-card:active {
+      transform: scale(0.985);
+    }
+
+    .prem-pkg-card.is-best {
+      border-color: rgba(139, 92, 246, 0.45);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(168, 85, 247, 0.06) 50%, var(--bg-card) 100%);
+    }
+
+    .prem-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #ffffff;
+      box-shadow: 0 8px 18px -6px rgba(99, 102, 241, 0.55);
+    }
+
+    .prem-icon-box.m3 {
+      background: linear-gradient(135deg, #2563eb 0%, #6366f1 100%);
+    }
+
+    .prem-icon-box.m6 {
+      background: linear-gradient(135deg, #6366f1 0%, #9333ea 100%);
+    }
+
+    .prem-icon-box.m12 {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      box-shadow: 0 8px 18px -6px rgba(245, 158, 11, 0.55);
+    }
+
+    .prem-price-btn {
+      border: none;
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 13px;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 6px 14px -4px rgba(99, 102, 241, 0.45);
+      transition: transform 0.12s ease;
+    }
+
+    .prem-pkg-card.is-best .prem-price-btn {
+      background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+      box-shadow: 0 6px 14px -4px rgba(245, 158, 11, 0.45);
     }
 
     .nav-item {
@@ -1569,22 +2705,102 @@
 
     <!-- TAB: TELEGRAM STARS & PREMIUM (Asosiy sahifa) -->
     <section id="tab-stars" class="tab-view active">
-      <div class="stars-hero-banner" onclick="openStarsBuyModal('stars', 200)">
-        <div style="flex:1; min-width:0; position:relative; z-index:2;">
-          <span class="banner-badge" data-i18n="bannerBadge">🔥 RASMIY CHEGIRMA • -30%</span>
-          <div class="banner-title" data-i18n="bannerTitle">Telegram Stars arzon narxda!</div>
-          <div class="banner-price-row">
-            <img src="/favicon.webp" alt="Star" class="banner-inline-icon" />
-            <span class="banner-pkg-label">200 Stars —</span>
-            <span class="banner-big-price" id="banner200StarsPrice">38 700 so'm</span>
+      <div class="hero-slider-wrap" id="heroSliderWrap">
+        <div class="hero-slider-track" id="heroSliderTrack">
+          <!-- Slayd 1: 200 Stars -->
+          <div class="hero-slide hero-slide--200" onclick="onHeroSlideTap(0)">
+            <div class="hero-slide-orb"></div>
+            <div class="hero-slide-orb-2"></div>
+            <div style="flex:1; min-width:0; position:relative; z-index:2;">
+              <span class="hero-slide-badge">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                <span data-i18n="bannerBadge">RASMIY CHEGIRMA • -30%</span>
+              </span>
+              <div class="hero-slide-sub" data-i18n="bannerTitle">Telegram Stars arzon narxda va avto-yetkazish!</div>
+              <div class="hero-slide-main">
+                <span class="hero-slide-qty">200 Stars —</span>
+                <span class="hero-slide-price" id="banner200StarsPrice">38 700 so'm</span>
+              </div>
+              <span class="hero-slide-cta">
+                <span data-i18n="bannerCtaBuy">Hoziroq olish</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </span>
+            </div>
+            <div class="hero-slide-art">
+              <div class="banner-star-glow"></div>
+              <span class="banner-sparkle" style="top:4px; left:6px; animation-delay:0s;"></span>
+              <span class="banner-sparkle" style="bottom:8px; right:4px; animation-delay:0.8s;"></span>
+              <span class="banner-sparkle" style="top:14px; right:6px; width:5px; height:5px; animation-delay:1.4s;"></span>
+              <img src="/favicon.webp" alt="200 Stars" class="banner-star-img" style="width:88px; height:88px;" />
+            </div>
+          </div>
+
+          <!-- Slayd 2: 100 Stars -->
+          <div class="hero-slide hero-slide--100" onclick="onHeroSlideTap(1)">
+            <div class="hero-slide-orb"></div>
+            <div class="hero-slide-orb-2"></div>
+            <div style="flex:1; min-width:0; position:relative; z-index:2;">
+              <span class="hero-slide-badge">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                <span data-i18n="banner100Badge">OMMABOP PAKET • TEZKOR</span>
+              </span>
+              <div class="hero-slide-sub" data-i18n="banner100Sub">Boshlash uchun eng qulay 100 Stars paketi</div>
+              <div class="hero-slide-main">
+                <span class="hero-slide-qty">100 Stars —</span>
+                <span class="hero-slide-price" id="banner100StarsPrice">19 400 so'm</span>
+              </div>
+              <span class="hero-slide-cta">
+                <span data-i18n="banner100Cta">100 Stars olish</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </span>
+            </div>
+            <div class="hero-slide-art">
+              <div class="banner-star-glow" style="background: radial-gradient(circle, rgba(45, 212, 191, 0.55) 0%, rgba(45, 212, 191, 0) 70%);"></div>
+              <span class="banner-sparkle" style="top:8px; left:10px; background:#99f6e4; box-shadow:0 0 8px #5eead4; animation-delay:0.3s;"></span>
+              <span class="banner-sparkle" style="bottom:10px; right:8px; background:#99f6e4; box-shadow:0 0 8px #5eead4; animation-delay:1.1s;"></span>
+              <img src="/favicon.webp" alt="100 Stars" class="banner-star-img" style="width:84px; height:84px; animation-delay:0.4s;" />
+            </div>
+          </div>
+
+          <!-- Slayd 3: Do'st taklif qilish va bonus olish -->
+          <div class="hero-slide hero-slide--bonus" onclick="onHeroSlideTap(2)">
+            <div class="hero-slide-orb"></div>
+            <div class="hero-slide-orb-2"></div>
+            <div style="flex:1; min-width:0; position:relative; z-index:2;">
+              <span class="hero-slide-badge">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>
+                <span data-i18n="bannerRefBadge">BONUS DASTURI</span>
+              </span>
+              <div class="hero-slide-sub" data-i18n="bannerRefSub">Do'stingizni taklif qiling (+600) va Stars olsa (+400) oling!</div>
+              <div class="hero-slide-main">
+                <span class="hero-slide-price" data-i18n="bannerRefMain">+1 000 so'm bonus</span>
+              </div>
+              <span class="hero-slide-cta">
+                <span data-i18n="bannerRefCta">Do'stlarni taklif qilish</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </span>
+            </div>
+            <div class="hero-slide-art">
+              <div class="banner-star-glow" style="background: radial-gradient(circle, rgba(196, 181, 253, 0.55) 0%, rgba(167, 139, 250, 0) 70%);"></div>
+              <span class="banner-sparkle" style="top:4px; left:6px; background:#e0e7ff; box-shadow:0 0 8px #ffffff; animation-delay:0.2s;"></span>
+              <span class="banner-sparkle" style="bottom:8px; right:4px; background:#e0e7ff; box-shadow:0 0 8px #ffffff; animation-delay:0.9s;"></span>
+              <div class="hero-gift-box">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 12 20 22 4 22 4 12"></polyline>
+                  <rect x="2" y="7" width="20" height="5" rx="1"></rect>
+                  <line x1="12" y1="22" x2="12" y2="7"></line>
+                  <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+                  <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+                </svg>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="banner-star-wrap">
-          <div class="banner-star-glow"></div>
-          <span class="banner-sparkle" style="top:6px; left:8px; animation-delay:0s;"></span>
-          <span class="banner-sparkle" style="bottom:10px; right:4px; animation-delay:0.8s;"></span>
-          <span class="banner-sparkle" style="top:14px; right:6px; width:4px; height:4px; animation-delay:1.4s;"></span>
-          <img src="/favicon.webp" alt="Stars" class="banner-star-img" />
+
+        <div class="hero-slider-dots" id="heroSliderDots">
+          <button type="button" class="hero-dot active" aria-label="Slide 1" onclick="goToHeroSlide(0, true)"></button>
+          <button type="button" class="hero-dot" aria-label="Slide 2" onclick="goToHeroSlide(1, true)"></button>
+          <button type="button" class="hero-dot" aria-label="Slide 3" onclick="goToHeroSlide(2, true)"></button>
         </div>
       </div>
 
@@ -1646,11 +2862,16 @@
       </div>
 
       <div class="section-head">
-        <h2 class="section-title" style="font-size: 16px;" data-i18n="premiumTitle">💎 Telegram Premium (Sovg'a)</h2>
+        <h2 class="bonus-sec-title" style="font-size: 16.5px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:#6366f1;">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <span data-i18n="premiumTitle">Telegram Premium</span>
+        </h2>
         <span class="section-meta" data-i18n="premiumSub">Loginsiz @username ga</span>
       </div>
 
-      <div id="premiumPackagesList" class="card-grid">
+      <div id="premiumPackagesList" class="prem-grid">
         <div class="empty-state">Premium narxlari yuklanmoqda...</div>
       </div>
     </section>
@@ -1659,99 +2880,419 @@
     <section id="tab-profile" class="tab-view">
       <div class="section-head">
         <h1 class="section-title" data-i18n="profileTitle">Hisob va To'lov</h1>
-        <span class="section-meta" id="profileIdMeta">ID: —</span>
+        <span class="badge stock-ok" style="font-size:11.5px; padding:4px 10px;">Sensey Wallet</span>
       </div>
 
       <div class="profile-hero-card">
+        <div class="profile-hero-orb-bottom"></div>
+
         <div class="profile-hero-top">
-          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-            <div class="user-avatar-wrap" style="width:40px; height:40px; border-color:rgba(255,255,255,0.2);">
+          <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+            <div class="user-avatar-wrap" style="width:46px; height:46px; border-color:rgba(255,255,255,0.28); box-shadow:0 6px 16px rgba(15,23,42,0.3);">
               <img id="profileCardAvatar" src="" alt="" style="display:none;" onerror="this.style.display='none'; document.getElementById('profileCardInitial').style.display='block';" />
               <span id="profileCardInitial">S</span>
             </div>
             <div style="min-width:0;">
-              <div id="profileCardName" style="font-size:15px; font-weight:700; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Foydalanuvchi</div>
-              <div style="font-size:11.5px; color:#cbd5e1;" data-i18n="curBalanceLabel">Joriy balansingiz</div>
+              <div id="profileCardName" style="font-size:16.5px; font-weight:800; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Foydalanuvchi</div>
+              <div style="font-size:12px; color:rgba(226,232,240,0.8); margin-top:2px;" data-i18n="curBalanceLabel">Joriy balansingiz</div>
             </div>
           </div>
-          <span class="badge" style="background:rgba(251,191,36,0.18); color:#fcd34d; border:1px solid rgba(251,191,36,0.35);">UZS</span>
+
+          <button type="button" class="profile-id-chip" onclick="copyProfileUserId()" title="ID nusxalash">
+            <span id="profileIdMeta">ID: —</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          </button>
         </div>
-        <div class="profile-hero-amount" id="profileBalance">0 so'm</div>
+
+        <div class="profile-hero-mid">
+          <div>
+            <div class="profile-hero-amount" id="profileBalance">0 so'm</div>
+          </div>
+          <div style="width:42px; height:42px; border-radius:14px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+              <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+              <path d="M18 12a2 2 0 0 0 0 4h4v-4z"></path>
+            </svg>
+          </div>
+        </div>
+
+        <div class="profile-hero-actions">
+          <button type="button" class="profile-glass-btn primary" onclick="focusDepositInput()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <span data-i18n="depQuickTopup">Balans to'ldirish</span>
+          </button>
+          <button type="button" class="profile-glass-btn" onclick="switchTab('bonus')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>
+            <span data-i18n="navBonus">Bonus</span>
+          </button>
+        </div>
       </div>
 
       <div id="profilePaneDeposit">
-      <div class="wallet-card" style="padding: 18px;">
-        <div class="dep-method-tabs">
-          <button type="button" class="filter-pill active" id="depTabMirpay" onclick="switchDepositMethod('mirpay')" data-i18n="depMethodMirpay">⚡️ MirPay (Avto)</button>
-          <button type="button" class="filter-pill" id="depTabManual" onclick="switchDepositMethod('manual')" data-i18n="depMethodCard">💳 Karta (Chek)</button>
-        </div>
-
-        <div class="form-group">
-          <input type="number" id="depositAmountInput" class="form-input" placeholder="25000" value="25000" min="1000" style="font-size:21px; font-weight:800; letter-spacing:-0.02em; font-variant-numeric:tabular-nums;" />
-        </div>
-
-        <!-- MirPay avtomatik to'lov bo'limi -->
-        <div id="mirpayDepositPane">
-          <button type="button" class="btn-primary" id="submitMirpayBtn" onclick="submitMirpayDeposit()" data-i18n="submitMirpayBtn">
-            ⚡️ To'lash
-          </button>
-
-          <div id="mirpayPendingBox" class="mirpay-pending-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <strong style="font-size:13px; color:var(--text-primary);" id="mirpayPendingTitle">⏳ To'lov kutilmoqda...</strong>
-              <span style="font-size:12px; font-weight:700; color:var(--text-primary);" id="mirpayPendingAmount"></span>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-              <button type="button" class="copy-btn" style="padding:9px 10px;" onclick="reopenPendingMirpay()" data-i18n="mirpayOpenBtn">💳 Sahifani ochish</button>
-              <button type="button" class="copy-btn" style="padding:9px 10px;" onclick="checkPendingMirpayStatus(true)" data-i18n="mirpayCheckBtn">🔄 Tekshirish</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Qo'lda karta orqali chek yuborish bo'limi -->
-        <div id="manualDepositPane" style="display:none;">
-          <div class="bank-card-box">
-            <div class="form-label" style="margin-bottom: 4px;" data-i18n="depStep2">2. Ushbu kartaga o'tkazing:</div>
-            <div class="bank-number-row">
-              <span class="bank-number" id="cardNumberText">5614 6818 7500 9551</span>
-              <button class="copy-btn" onclick="copyCardNumber()" data-i18n="copyBtn">Nusxalash</button>
-            </div>
-            <div class="item-sub" id="cardHolderText">SHE'ROZBEK BAXTIYOROV</div>
+        <div class="pay-card">
+          <div class="section-head" style="margin-bottom:14px;">
+            <h2 class="bonus-sec-title" style="font-size:16.5px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                <line x1="2" y1="10" x2="22" y2="10"></line>
+              </svg>
+              <span data-i18n="depCardTitle">Hisobni to'ldirish</span>
+            </h2>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" data-i18n="depStep3">3. To'lov cheki (skrinshot) ni tanlang</label>
-            <input type="file" id="receiptFileInput" accept="image/*" style="display:none;" onchange="onReceiptFileSelected()" />
-            <div id="receiptUploadZone" class="upload-zone" onclick="document.getElementById('receiptFileInput').click()">
-              <span style="font-size:22px;">🧾</span>
-              <span class="upload-zone-title" id="receiptZoneTitle">Chek rasmini yuklash uchun bosing</span>
-              <span class="upload-zone-sub" id="receiptZoneSub">PNG, JPG yoki skrinshot</span>
+          <!-- To'lov usulini tanlash -->
+          <div class="pay-method-grid">
+            <button type="button" class="pay-method-btn active" id="depTabMirpay" onclick="switchDepositMethod('mirpay')">
+              <div class="pay-method-head">
+                <span class="pay-method-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                </span>
+                <span class="badge stock-ok" style="padding:2px 7px; font-size:10px;" data-i18n="depBadgeFast">Avto</span>
+              </div>
+              <div style="font-size:14px; font-weight:800;" data-i18n="depMethodMirpay">MirPay</div>
+              <div style="font-size:11.5px; color:var(--text-muted);" data-i18n="depMirpaySub">1 soniyada tushadi</div>
+            </button>
+
+            <button type="button" class="pay-method-btn" id="depTabManual" onclick="switchDepositMethod('manual')">
+              <div class="pay-method-head">
+                <span class="pay-method-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                </span>
+                <span class="badge platform" style="padding:2px 7px; font-size:10px;" data-i18n="depBadgeCheck">Chek</span>
+              </div>
+              <div style="font-size:14px; font-weight:800;" data-i18n="depMethodCard">Karta orqali</div>
+              <div style="font-size:11.5px; color:var(--text-muted);" data-i18n="depCardSub">Chek yuklash</div>
+            </button>
+          </div>
+
+          <!-- Summa kiritish va tezkor tugmalar -->
+          <label class="form-label" style="font-size:12.5px; margin-bottom:7px;" data-i18n="depStep1">Summani kiriting</label>
+          <div class="pay-amount-wrap">
+            <input type="number" id="depositAmountInput" class="pay-amount-input" placeholder="25000" value="25000" min="1000" oninput="onDepositAmountInput()" />
+            <span class="pay-amount-unit">so'm</span>
+          </div>
+
+          <div class="pay-preset-row" id="depPresetRow">
+            <button type="button" class="pay-preset-btn" data-amt="10000" onclick="setDepositAmount(10000)">10 000</button>
+            <button type="button" class="pay-preset-btn active" data-amt="25000" onclick="setDepositAmount(25000)">25 000</button>
+            <button type="button" class="pay-preset-btn" data-amt="50000" onclick="setDepositAmount(50000)">50 000</button>
+            <button type="button" class="pay-preset-btn" data-amt="100000" onclick="setDepositAmount(100000)">100 000</button>
+          </div>
+
+          <!-- MirPay avtomatik to'lov bo'limi -->
+          <div id="mirpayDepositPane">
+            <div class="pay-note-strip">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--success); flex-shrink:0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+              <span data-i18n="mirpayShortDesc">Uzcard / Humo kartalari orqali darhol hisobingizga tushadi (Min: 1 000 so'm).</span>
+            </div>
+
+            <button type="button" class="btn-pay-hero" id="submitMirpayBtn" onclick="submitMirpayDeposit()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              <span id="submitMirpayBtnText" data-i18n="submitMirpayBtn">To'lash</span>
+            </button>
+
+            <div id="mirpayPendingBox" class="mirpay-pending-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <strong style="font-size:13px; color:var(--text-primary); display:inline-flex; align-items:center; gap:6px;" id="mirpayPendingTitle">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  <span>To'lov kutilmoqda...</span>
+                </strong>
+                <span style="font-size:13px; font-weight:800; color:var(--text-primary);" id="mirpayPendingAmount"></span>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <button type="button" class="copy-btn" style="padding:9px 10px; display:inline-flex; align-items:center; justify-content:center; gap:5px;" onclick="reopenPendingMirpay()">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                  <span data-i18n="mirpayOpenBtn">Sahifani ochish</span>
+                </button>
+                <button type="button" class="copy-btn" style="padding:9px 10px; display:inline-flex; align-items:center; justify-content:center; gap:5px;" onclick="checkPendingMirpayStatus(true)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                  <span data-i18n="mirpayCheckBtn">Tekshirish</span>
+                </button>
+              </div>
             </div>
           </div>
 
-          <button class="btn-primary" id="submitDepositBtn" onclick="submitDeposit()" data-i18n="submitDepBtn">
-            ✅ Chekni yuborish va tasdiqlash
-          </button>
+          <!-- Qo'lda karta orqali chek yuborish bo'limi -->
+          <div id="manualDepositPane" style="display:none;">
+            <div class="bank-card-visual" id="bankCardVisual" onclick="copyCardNumber()" title="Karta raqamini nusxalash">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                <span style="font-size:11.5px; color:rgba(255,255,255,0.7); font-weight:600;" data-i18n="depStep2">Karta raqamini bosib nusxa oling</span>
+                <span class="ref-copy-pill" id="cardCopyPill" style="padding:5px 9px; font-size:11.5px;">
+                  <svg id="cardCopyIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  <span id="cardCopyText" data-i18n="copyBtn">Nusxalash</span>
+                </span>
+              </div>
+              <div class="bank-number" id="cardNumberText" style="font-size:18px; letter-spacing:0.06em; color:#ffffff; margin-bottom:6px;">5614 6818 7500 9551</div>
+              <div style="font-size:12px; color:rgba(255,255,255,0.75); font-weight:600;" id="cardHolderText">SHE'ROZBEK BAXTIYOROV</div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:14px;">
+              <label class="form-label" style="font-size:12.5px;" data-i18n="depStep3">To'lov cheki (skrinshot)</label>
+              <input type="file" id="receiptFileInput" accept="image/*" style="display:none;" onchange="onReceiptFileSelected()" />
+              <div id="receiptUploadZone" class="upload-zone" onclick="document.getElementById('receiptFileInput').click()">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--brand-blue);"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                <span class="upload-zone-title" id="receiptZoneTitle">Chek rasmini yuklash uchun bosing</span>
+                <span class="upload-zone-sub" id="receiptZoneSub">PNG, JPG yoki skrinshot (Min: 5 000 so'm)</span>
+              </div>
+            </div>
+
+            <button class="btn-pay-hero" id="submitDepositBtn" onclick="submitDeposit()" style="background:linear-gradient(135deg, #059669 0%, #10b981 100%); box-shadow:0 10px 24px -6px rgba(16, 185, 129, 0.45);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span id="submitDepositBtnText" data-i18n="submitDepBtn">Chekni yuborish</span>
+            </button>
+          </div>
         </div>
       </div>
-      </div>
 
-      <div id="profilePaneOrders" style="margin-top: 24px;">
+      <div id="profilePaneOrders" style="margin-top: 22px;">
         <div class="section-head">
-          <h2 class="section-title" style="font-size:17px;" data-i18n="ordersTitle">Buyurtmalarim</h2>
-          <span class="section-meta" onclick="loadUserOrders()" style="cursor:pointer; color: var(--brand-blue); font-weight:600;" data-i18n="refreshBtn">🔄 Yangilash</span>
+          <h2 class="bonus-sec-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+            <span data-i18n="ordersTitle">Buyurtmalarim</span>
+          </h2>
+          <button type="button" class="copy-btn" onclick="loadUserOrders()" style="display:inline-flex; align-items:center; gap:5px; padding:6px 10px; font-size:12.5px; border-radius:10px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            <span data-i18n="refreshPlainBtn">Yangilash</span>
+          </button>
         </div>
 
         <div class="pill-row" id="orderFilterPills">
           <button class="filter-pill active" data-ordfilter="all" onclick="selectOrderFilter('all')" data-i18n="platAll">Barchasi</button>
-          <button class="filter-pill" data-ordfilter="stars" onclick="selectOrderFilter('stars')">⭐️ Stars</button>
-          <button class="filter-pill" data-ordfilter="ai" onclick="selectOrderFilter('ai')">🤖 Obunalar</button>
-          <button class="filter-pill" data-ordfilter="smm" onclick="selectOrderFilter('smm')">🚀 Nakrutka</button>
+          <button class="filter-pill" data-ordfilter="stars" onclick="selectOrderFilter('stars')">Stars</button>
+          <button class="filter-pill" data-ordfilter="ai" onclick="selectOrderFilter('ai')">Obunalar</button>
+          <button class="filter-pill" data-ordfilter="smm" onclick="selectOrderFilter('smm')">Nakrutka</button>
         </div>
 
         <div id="ordersListContainer" class="stars-grid">
           <div class="empty-state">Sizda hali buyurtmalar mavjud emas.</div>
         </div>
+      </div>
+    </section>
+
+    <!-- TAB BONUS: REFERRAL VA BONUS TIZIMI -->
+    <section id="tab-bonus" class="tab-view">
+      <div class="bonus-hero">
+        <div class="bonus-hero-orb"></div>
+        <svg class="bonus-hero-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 12 20 22 4 22 4 12"></polyline>
+          <rect x="2" y="7" width="20" height="5" rx="1"></rect>
+          <line x1="12" y1="22" x2="12" y2="7"></line>
+          <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+          <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+        </svg>
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:12px; position:relative; z-index:2;">
+          <div class="bonus-hero-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 12 20 22 4 22 4 12"></polyline>
+              <rect x="2" y="7" width="20" height="5" rx="1"></rect>
+              <line x1="12" y1="22" x2="12" y2="7"></line>
+              <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+              <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+            </svg>
+          </div>
+          <div style="min-width:0; flex:1;">
+            <span class="banner-badge" style="margin-bottom:5px; font-size:11px;" data-i18n="bonusHeroBadge">BONUS TIZIMI</span>
+            <h1 style="font-size:20px; font-weight:800; line-height:1.25; margin:0; color:#fff; letter-spacing:-0.015em;" data-i18n="bonusHeroTitle">Do'stlaringizni taklif qiling va bonus oling!</h1>
+          </div>
+        </div>
+        <p style="font-size:13.5px; line-height:1.5; color:rgba(255,255,255,0.92); margin:0; position:relative; z-index:2;" data-i18n="bonusHeroDesc">
+          Shaxsiy referral havolangizni do'stlaringizga yuboring. Har bir haqiqiy taklif va birinchi Stars xaridi uchun avtomatik bonus balansingizga qo'shiladi.
+        </p>
+      </div>
+
+      <!-- Ikki asosiy mukofot kartasi -->
+      <div class="bonus-reward-grid">
+        <div class="bonus-reward-card">
+          <div class="bonus-icon-badge invite">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="8.5" cy="7" r="4"></circle>
+              <line x1="20" y1="8" x2="20" y2="14"></line>
+              <line x1="23" y1="11" x2="17" y2="11"></line>
+            </svg>
+          </div>
+          <div style="font-size:13.5px; font-weight:700; color:var(--text-primary); line-height:1.3;" data-i18n="bonusCard1Label">Do'st taklif qilganingiz uchun</div>
+          <div class="bonus-reward-amount">+600 so'm</div>
+          <div style="font-size:12px; color:var(--text-muted); line-height:1.35;" data-i18n="bonusCard1Sub">Yangi ro'yxatdan o'tgan do'st uchun</div>
+        </div>
+
+        <div class="bonus-reward-card">
+          <div class="bonus-icon-badge stars">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </div>
+          <div style="font-size:13.5px; font-weight:700; color:var(--text-primary); line-height:1.3;" data-i18n="bonusCard2Label">Do'stingiz Stars sotib olsa</div>
+          <div class="bonus-reward-amount">+400 so'm</div>
+          <div style="font-size:12px; color:var(--text-muted); line-height:1.35;" data-i18n="bonusCard2Sub">Birinchi Stars xaridi tasdiqlanganda</div>
+        </div>
+      </div>
+
+      <!-- Animatsiyali Bonus Jamg'arma Bonkasi -->
+      <div class="bonus-jar-card" id="bonusJarCard" onclick="triggerJarCoinDrop()">
+        <div class="bonus-jar-top">
+          <div class="bonus-jar-stage" id="bonusJarStage">
+            <div class="bonus-drop-coin" style="left: 34px; animation-delay: 0s;">$</div>
+            <div class="bonus-drop-coin" style="left: 42px; animation-delay: 1.2s; width: 15px; height: 15px; font-size: 8px;">★</div>
+            <div class="bonus-jar-lid"></div>
+            <div class="bonus-jar-neck"></div>
+            <div class="bonus-jar-glass">
+              <div class="bonus-jar-shine"></div>
+              <div class="bonus-jar-liquid" id="bonusJarLiquid">
+                <div class="bonus-jar-wave"></div>
+                <span class="bonus-jar-bubble" style="left: 16px; animation-delay: 0s;"></span>
+                <span class="bonus-jar-bubble" style="left: 42px; animation-delay: 0.9s; width: 5px; height: 5px;"></span>
+                <span class="bonus-jar-bubble" style="left: 58px; animation-delay: 1.6s;"></span>
+              </div>
+              <div class="bonus-jar-coins-pile" id="bonusJarCoinsPile">
+                <span class="bonus-mini-coin"></span>
+                <span class="bonus-mini-coin"></span>
+                <span class="bonus-mini-coin"></span>
+              </div>
+            </div>
+          </div>
+
+          <div style="flex:1; min-width:0;">
+            <div style="display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:800; color:var(--success); text-transform:uppercase; letter-spacing:0.03em; margin-bottom:4px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v10"></path><path d="M15 9.5c0-1.1-1.3-2-3-2s-3 .9-3 2 1.3 2 3 2 3 .9 3 2-1.3 2-3 2-3-.9-3-2"></path></svg>
+              <span>Bonus jamg'armangiz</span>
+            </div>
+            <div id="bonusJarTotalAnim" style="font-size:26px; font-weight:900; color:var(--text-primary); letter-spacing:-0.03em; line-height:1.15; font-variant-numeric:tabular-nums;">0 so'm</div>
+            <div id="bonusJarCaption" style="font-size:12.5px; line-height:1.4; color:var(--text-secondary); margin-top:5px;">
+              Bonkangiz tayyor! Do'stlarni taklif qilib jamg'armani to'ldiring.
+            </div>
+          </div>
+        </div>
+
+        <div class="bonus-jar-progress-track">
+          <div class="bonus-jar-progress-fill" id="bonusJarProgressFill"></div>
+        </div>
+
+        <div class="bonus-jar-footer">
+          <span id="bonusJarMilestoneText" style="font-weight:700; color:var(--text-primary);">Keyingi maqsad: 2 000 so'm</span>
+          <span id="bonusJarBreakdownText" style="font-size:11.5px; color:var(--text-muted);">Taklif: 0 • Stars: 0</span>
+        </div>
+      </div>
+
+      <!-- Shaxsiy referral havola va katta Ulashish tugmasi -->
+      <div class="ref-share-card">
+        <div class="section-head" style="margin-bottom:4px;">
+          <h2 class="bonus-sec-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            <span data-i18n="refLinkTitle">Shaxsiy referral havolangiz</span>
+          </h2>
+        </div>
+
+        <div class="ref-link-box" id="refLinkBox" role="button" tabindex="0" onclick="copyReferralLink()" title="Havolani nusxalash">
+          <span class="ref-link-text" id="referralLinkDisplay">Yuklanmoqda...</span>
+          <span class="ref-copy-pill" id="refCopyPill">
+            <svg id="refCopyIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="refCopyPillText" data-i18n="refCopyBtn">Nusxalash</span>
+          </span>
+        </div>
+
+        <div class="ref-copy-hint">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span data-i18n="refCopyHint">Havolaning istalgan joyiga bosib darhol nusxa olishingiz mumkin</span>
+        </div>
+
+        <button type="button" class="btn-share-hero" id="btnShareReferral" onclick="shareReferralLink()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          <span data-i18n="refShareBtn">Do'stlarga ulashish</span>
+        </button>
+      </div>
+
+      <!-- Referral statistikasi -->
+      <div class="section-head">
+        <h2 class="bonus-sec-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span data-i18n="bonusStatsTitle">Referral statistikasi</span>
+        </h2>
+        <button type="button" class="copy-btn" onclick="loadBonusData(true)" style="display:inline-flex; align-items:center; gap:5px; padding:6px 10px; font-size:12.5px; border-radius:10px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          <span data-i18n="refreshPlainBtn">Yangilash</span>
+        </button>
+      </div>
+      <div class="admin-kpi-grid" id="bonusStatsGrid">
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label" data-i18n="bonusStatInvited">Taklif qilingan do'stlar</span>
+          <span class="admin-kpi-val" id="bonusInvitedCount">0 ta</span>
+          <span class="admin-kpi-sub" id="bonusStarsBuyersSub">0 ta Stars olgan</span>
+        </div>
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label" data-i18n="bonusStatSignupSum">Taklif bo'yicha bonus</span>
+          <span class="admin-kpi-val" id="bonusSignupTotal">0 so'm</span>
+          <span class="admin-kpi-sub">+600 so'm / do'st</span>
+        </div>
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label" data-i18n="bonusStatStarsSum">Stars xaridi bonusi</span>
+          <span class="admin-kpi-val" id="bonusStarsTotal">0 so'm</span>
+          <span class="admin-kpi-sub">+400 so'm / xarid</span>
+        </div>
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label" data-i18n="bonusStatTotalBalance">Umumiy bonus balansi</span>
+          <span class="admin-kpi-val" style="color:var(--success);" id="bonusTotalEarned">0 so'm</span>
+          <span class="admin-kpi-sub" id="bonusUserBalSub">Asosiy balans: 0 so'm</span>
+        </div>
+      </div>
+
+      <!-- Taklif qilingan do'stlar ro'yxati -->
+      <div class="section-head" style="margin-top:6px;">
+        <h2 class="bonus-sec-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span data-i18n="refFriendsTitle">Taklif qilingan do'stlar</span>
+        </h2>
+        <span class="badge platform" id="bonusFriendsCountBadge" style="font-size:12px; padding:3px 9px;">0 ta</span>
+      </div>
+      <div id="bonusFriendsList" class="stars-grid" style="margin-bottom:18px;">
+        <div class="empty-state">Yuklanmoqda...</div>
+      </div>
+
+      <!-- Bonus tranzaksiyalari -->
+      <div class="section-head">
+        <h2 class="bonus-sec-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+            <line x1="2" y1="10" x2="22" y2="10"></line>
+          </svg>
+          <span data-i18n="bonusTxTitle">Bonus tranzaksiyalari</span>
+        </h2>
+      </div>
+      <div id="bonusTransactionsList" class="stars-grid">
+        <div class="empty-state">Yuklanmoqda...</div>
       </div>
     </section>
 
@@ -1805,6 +3346,17 @@
             </div>
             <div class="ai-card-title" style="margin-top:12px; font-size:15px;">Savdolar</div>
             <div class="item-sub" style="margin-top:3px; font-size:12px;">Barcha buyurtmalar tarixi</div>
+          </div>
+        </div>
+
+        <div class="ai-card" onclick="switchAdminModule('referrals')" style="grid-column: span 2;">
+          <div>
+            <div class="ai-card-top">
+              <div class="ai-logo-box" style="width:44px; height:44px; font-size:22px;">🎁</div>
+              <span class="badge stock-ok" id="adminMenuRefBadge" style="padding:3px 8px; font-size:10.5px;">0 ta</span>
+            </div>
+            <div class="ai-card-title" style="margin-top:12px; font-size:15px;">Referral / Bonus</div>
+            <div class="item-sub" style="margin-top:3px; font-size:12px;" id="adminMenuRefSub">Takliflar, 600 va 400 so'm bonuslar</div>
           </div>
         </div>
       </div>
@@ -1889,6 +3441,39 @@
           <div id="adminOrdersList" class="stars-grid"></div>
         </div>
       </div>
+
+      <!-- MODUL 5: Referral va Bonus Tizimi -->
+      <div id="adminModReferrals" style="display:none;">
+        <div class="section-head">
+          <h2 class="section-title" style="font-size:15.5px;">📊 Umumiy referral statistikasi</h2>
+          <span class="section-meta" onclick="loadAdminReferrals(1)" style="cursor:pointer; color:var(--brand-blue); font-weight:600;">🔄 Yangilash</span>
+        </div>
+        <div id="adminRefSummaryGrid" class="admin-kpi-grid">
+          <div class="empty-state" style="grid-column:span 2;">Yuklanmoqda...</div>
+        </div>
+
+        <div class="section-head" style="margin-top:6px;">
+          <h2 class="section-title" style="font-size:15.5px;">👥 Taklif qilgan foydalanuvchilar</h2>
+        </div>
+
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="adminRefSearchInput" class="search-input" placeholder="Ism, @username yoki ID qidirish..." oninput="onAdminRefSearch()" />
+        </div>
+
+        <div class="pill-row" id="adminRefFilterPills">
+          <button type="button" class="filter-pill active" data-areff="all" onclick="selectAdminRefFilter('all')">📋 Barchasi</button>
+          <button type="button" class="filter-pill" data-areff="stars_buyers" onclick="selectAdminRefFilter('stars_buyers')">⭐️ Stars olganlar</button>
+          <button type="button" class="filter-pill" data-areff="has_bonus" onclick="selectAdminRefFilter('has_bonus')">🎁 Bonus olganlar</button>
+          <button type="button" class="filter-pill" data-areff="top" onclick="selectAdminRefFilter('top')">🏆 Eng faollar</button>
+        </div>
+
+        <div id="adminRefUsersList" class="stars-grid"></div>
+        <div id="adminRefPagination" class="admin-pagination" style="display:none;"></div>
+      </div>
     </section>
   </div>
 
@@ -1900,6 +3485,17 @@
           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
         </svg>
         <span class="nav-label" data-i18n="navStars">Stars</span>
+      </button>
+
+      <button class="nav-item" data-tab="bonus" onclick="switchTab('bonus')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <polyline points="20 12 20 22 4 22 4 12"></polyline>
+          <rect x="2" y="7" width="20" height="5"></rect>
+          <line x1="12" y1="22" x2="12" y2="7"></line>
+          <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+          <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+        </svg>
+        <span class="nav-label" data-i18n="navBonus">Bonus</span>
       </button>
 
       <button class="nav-item" data-tab="services" onclick="switchTab('services')">
@@ -2044,6 +3640,8 @@
 
       if (resolvedTab === 'profile') {
         loadUserOrders();
+      } else if (resolvedTab === 'bonus') {
+        loadBonusData();
       } else if (resolvedTab === 'admin') {
         loadAdminDashboard();
       }
@@ -2071,13 +3669,21 @@
       uz: {
         greet: 'Salom',
         welcomeSub: 'Xush kelibsiz',
-        bannerBadge: '🔥 RASMIY CHEGIRMA • -30%',
-        bannerTitle: 'Telegram Stars arzon narxda!',
+        bannerBadge: 'RASMIY CHEGIRMA • -30%',
+        bannerTitle: 'Telegram Stars arzon narxda va avto-yetkazish!',
+        bannerCtaBuy: 'Hoziroq olish',
+        banner100Badge: 'OMMABOP PAKET • TEZKOR',
+        banner100Sub: "Boshlash uchun eng qulay 100 Stars paketi",
+        banner100Cta: '100 Stars olish',
+        bannerRefBadge: 'BONUS DASTURI',
+        bannerRefSub: "Do'stingizni taklif qiling (+600) va Stars olsa (+400) oling!",
+        bannerRefMain: "+1 000 so'm bonus",
+        bannerRefCta: "Do'stlarni taklif qilish",
         featCheap: 'Arzon narx',
         featFast: 'Tezkor yetkazish',
         featTrusted: 'Ishonchli',
         customStarsLabel: '🔢 Ixtiyoriy miqdorda Stars olish (50 – 1 000 000)',
-        premiumTitle: '💎 Telegram Premium (Sovg\'a)',
+        premiumTitle: 'Telegram Premium (Sovg\'a)',
         premiumSub: 'Loginsiz @username ga',
         aiTitle: 'AI & Obunalar',
         aiSearchPh: 'Obuna qidirish (Gemini, Duolingo, Adobe...)',
@@ -2090,25 +3696,53 @@
         refreshBtn: '🔄 Yangilash',
         profileTitle: 'Hisob va To\'lov',
         curBalanceLabel: 'Joriy balansingiz',
-        depStep1: '1. To\'ldirish summasini kiriting (so\'mda)',
-        depMethodMirpay: '⚡️ MirPay (Avto)',
-        depMethodCard: '💳 Karta (Chek)',
+        depQuickTopup: "Balans to'ldirish",
+        depCardTitle: "Hisobni to'ldirish",
+        depBadgeFast: 'Avto',
+        depBadgeCheck: 'Chek',
+        depMirpaySub: '1 soniyada tushadi',
+        depCardSub: 'Chek yuklash',
+        depStep1: 'Summani kiriting',
+        depMethodMirpay: 'MirPay',
+        depMethodCard: 'Karta orqali',
         mirpayCardTitle: 'Uzcard / Humo — Avtomatik',
-        mirpayInstantBadge: '⚡ 1 soniyada',
+        mirpayInstantBadge: '1 soniyada',
+        mirpayShortDesc: 'Uzcard / Humo kartalari orqali darhol hisobingizga tushadi (Min: 1 000 so\'m).',
         mirpayDesc: 'To\'lov sahifasida istalgan Uzcard yoki Humo kartangiz orqali to\'lang — mablag\' hisobingizga darhol avtomatik qo\'shiladi. (Min: 1 000 so\'m)',
-        submitMirpayBtn: '⚡️ To\'lash',
-        mirpayOpenBtn: '💳 Sahifani ochish',
-        mirpayCheckBtn: '🔄 Tekshirish',
-        depStep2: '2. Ushbu kartaga o\'tkazing:',
+        submitMirpayBtn: 'To\'lash',
+        mirpayOpenBtn: 'Sahifani ochish',
+        mirpayCheckBtn: 'Tekshirish',
+        depStep2: 'Karta raqamini bosib nusxa oling',
         copyBtn: 'Nusxalash',
-        depStep3: '3. To\'lov cheki (skrinshot) ni tanlang',
-        submitDepBtn: '✅ Chekni yuborish va tasdiqlash',
+        depStep3: 'To\'lov cheki (skrinshot)',
+        submitDepBtn: 'Chekni yuborish',
         navStars: 'Stars',
+        navBonus: 'Bonus',
         navServices: 'Xizmatlar',
         navSubs: 'Obunalar',
         navSmm: 'Nakrutka',
         navOrders: 'Xaridlar',
         navProfile: 'Hisobim',
+        bonusHeroBadge: 'BONUS TIZIMI',
+        bonusHeroTitle: "Do'stlaringizni taklif qiling va bonus oling!",
+        bonusHeroDesc: "Shaxsiy referral havolangizni do'stlaringizga yuboring. Har bir haqiqiy taklif va birinchi Stars xaridi uchun avtomatik bonus balansingizga qo'shiladi.",
+        bonusCard1Label: "Do'st taklif qilganingiz uchun",
+        bonusCard1Sub: "Yangi ro'yxatdan o'tgan do'st uchun",
+        bonusCard2Label: "Do'stingiz Stars sotib olsa",
+        bonusCard2Sub: "Birinchi Stars xaridi tasdiqlanganda",
+        bonusStatsTitle: "Referral statistikasi",
+        bonusStatInvited: "Taklif qilingan do'stlar",
+        bonusStatSignupSum: "Taklif bo'yicha bonus",
+        bonusStatStarsSum: "Stars xaridi bonusi",
+        bonusStatTotalBalance: "Umumiy bonus balansi",
+        refLinkTitle: "Shaxsiy referral havolangiz",
+        refCopyBtn: "Nusxalash",
+        refCopiedBtn: "Nusxalandi",
+        refCopyHint: "Havolaning istalgan joyiga bosib darhol nusxa olishingiz mumkin",
+        refShareBtn: "Do'stlarga ulashish",
+        refFriendsTitle: "Taklif qilingan do'stlar",
+        bonusTxTitle: "Bonus tranzaksiyalari",
+        refreshPlainBtn: "Yangilash",
         segSubs: '🤖 Obunalar',
         segSmm: '🚀 Nakrutka',
         segDeposit: '💳 Balans to\'ldirish',
@@ -2121,13 +3755,21 @@
       ru: {
         greet: 'Привет',
         welcomeSub: 'Добро пожаловать',
-        bannerBadge: '🔥 ОФИЦИАЛЬНАЯ СКИДКА • -30%',
-        bannerTitle: 'Telegram Stars по выгодной цене!',
+        bannerBadge: 'ОФИЦИАЛЬНАЯ СКИДКА • -30%',
+        bannerTitle: 'Telegram Stars по выгодной цене и моментально!',
+        bannerCtaBuy: 'Купить сейчас',
+        banner100Badge: 'ПОПУЛЯРНЫЙ ПАКЕТ • БЫСТРО',
+        banner100Sub: 'Удобный стартовый пакет на 100 Stars',
+        banner100Cta: 'Купить 100 Stars',
+        bannerRefBadge: 'БОНУСНАЯ ПРОГРАММА',
+        bannerRefSub: 'Пригласите друга (+600) и за покупку Stars (+400)!',
+        bannerRefMain: '+1 000 сум бонус',
+        bannerRefCta: 'Пригласить друзей',
         featCheap: 'Выгодная цена',
         featFast: 'Быстрая доставка',
         featTrusted: 'Надёжно',
         customStarsLabel: '🔢 Купить произвольное кол-во Stars (50 – 1 000 000)',
-        premiumTitle: '💎 Telegram Premium (Подарок)',
+        premiumTitle: 'Telegram Premium (Подарок)',
         premiumSub: 'По @username без входа',
         aiTitle: 'AI и Подписки',
         aiSearchPh: 'Поиск подписки (Gemini, Duolingo, Adobe...)',
@@ -2140,25 +3782,53 @@
         refreshBtn: '🔄 Обновить',
         profileTitle: 'Счёт и Оплата',
         curBalanceLabel: 'Ваш текущий баланс',
-        depStep1: '1. Введите сумму пополнения (в сумах)',
-        depMethodMirpay: '⚡️ MirPay (Авто)',
-        depMethodCard: '💳 На карту (Чек)',
+        depQuickTopup: 'Пополнить баланс',
+        depCardTitle: 'Пополнение счёта',
+        depBadgeFast: 'Авто',
+        depBadgeCheck: 'Чек',
+        depMirpaySub: 'За 1 секунду',
+        depCardSub: 'Отправить чек',
+        depStep1: 'Введите сумму',
+        depMethodMirpay: 'MirPay',
+        depMethodCard: 'На карту',
         mirpayCardTitle: 'Uzcard / Humo — Автоматически',
-        mirpayInstantBadge: '⚡ За 1 секунду',
+        mirpayInstantBadge: 'За 1 секунду',
+        mirpayShortDesc: 'Через карты Uzcard / Humo средства зачисляются мгновенно (Мин: 1 000 сум).',
         mirpayDesc: 'Оплатите любой картой Uzcard или Humo на странице оплаты — средства зачислятся автоматически. (Мин: 1 000 сум)',
-        submitMirpayBtn: '⚡️ Оплатить',
-        mirpayOpenBtn: '💳 Открыть оплату',
-        mirpayCheckBtn: '🔄 Проверить',
-        depStep2: '2. Переведите на эту карту:',
+        submitMirpayBtn: 'Оплатить',
+        mirpayOpenBtn: 'Открыть оплату',
+        mirpayCheckBtn: 'Проверить',
+        depStep2: 'Нажмите на карту, чтобы скопировать',
         copyBtn: 'Копировать',
-        depStep3: '3. Выберите чек (скриншот) оплаты',
-        submitDepBtn: '✅ Отправить чек на проверку',
+        depStep3: 'Чек оплаты (скриншот)',
+        submitDepBtn: 'Отправить чек',
         navStars: 'Stars',
+        navBonus: 'Бонус',
         navServices: 'Услуги',
         navSubs: 'Подписки',
         navSmm: 'Накрутка',
         navOrders: 'Заказы',
         navProfile: 'Профиль',
+        bonusHeroBadge: 'БОНУСНАЯ СИСТЕМА',
+        bonusHeroTitle: 'Приглашайте друзей и получайте бонусы!',
+        bonusHeroDesc: 'Отправьте персональную ссылку друзьям. За каждого нового друга и его первую покупку Stars начисляются бонусы.',
+        bonusCard1Label: 'За приглашение друга',
+        bonusCard1Sub: 'После регистрации нового друга',
+        bonusCard2Label: 'Если друг купит Stars',
+        bonusCard2Sub: 'За первую успешную покупку Stars',
+        bonusStatsTitle: 'Реферальная статистика',
+        bonusStatInvited: 'Приглашено друзей',
+        bonusStatSignupSum: 'Бонус за приглашения',
+        bonusStatStarsSum: 'Бонус за покупку Stars',
+        bonusStatTotalBalance: 'Общий бонусный доход',
+        refLinkTitle: 'Ваша реферальная ссылка',
+        refCopyBtn: 'Копировать',
+        refCopiedBtn: 'Скопировано',
+        refCopyHint: 'Нажмите на любую часть ссылки, чтобы мгновенно скопировать',
+        refShareBtn: 'Поделиться с друзьями',
+        refFriendsTitle: 'Приглашённые друзья',
+        bonusTxTitle: 'История бонусов',
+        refreshPlainBtn: 'Обновить',
         segSubs: '🤖 Подписки',
         segSmm: '🚀 Накрутка',
         segDeposit: '💳 Пополнение',
@@ -2171,13 +3841,21 @@
       en: {
         greet: 'Hello',
         welcomeSub: 'Welcome',
-        bannerBadge: '🔥 OFFICIAL DISCOUNT • -30%',
-        bannerTitle: 'Telegram Stars at the best price!',
+        bannerBadge: 'OFFICIAL DISCOUNT • -30%',
+        bannerTitle: 'Telegram Stars at best prices & instant delivery!',
+        bannerCtaBuy: 'Buy Now',
+        banner100Badge: 'POPULAR PACK • INSTANT',
+        banner100Sub: 'Best starter pack with 100 Telegram Stars',
+        banner100Cta: 'Get 100 Stars',
+        bannerRefBadge: 'BONUS PROGRAM',
+        bannerRefSub: 'Invite friends (+600) + first Stars purchase (+400)!',
+        bannerRefMain: 'Up to +1,000 UZS',
+        bannerRefCta: 'Invite Friends',
         featCheap: 'Best Price',
         featFast: 'Fast Delivery',
         featTrusted: 'Trusted',
         customStarsLabel: '🔢 Buy custom Stars amount (50 – 1,000,000)',
-        premiumTitle: '💎 Telegram Premium (Gift)',
+        premiumTitle: 'Telegram Premium (Gift)',
         premiumSub: 'Via @username without login',
         aiTitle: 'AI & Subscriptions',
         aiSearchPh: 'Search subscription (Gemini, Duolingo, Adobe...)',
@@ -2190,25 +3868,53 @@
         refreshBtn: '🔄 Refresh',
         profileTitle: 'Account & Top-Up',
         curBalanceLabel: 'Current Balance',
-        depStep1: '1. Enter top-up amount (UZS)',
-        depMethodMirpay: '⚡️ MirPay (Auto)',
-        depMethodCard: '💳 Bank Card',
+        depQuickTopup: 'Top Up Balance',
+        depCardTitle: 'Top Up Balance',
+        depBadgeFast: 'Auto',
+        depBadgeCheck: 'Receipt',
+        depMirpaySub: 'Instant credit',
+        depCardSub: 'Upload receipt',
+        depStep1: 'Enter amount',
+        depMethodMirpay: 'MirPay',
+        depMethodCard: 'Bank Card',
         mirpayCardTitle: 'Uzcard / Humo — Instant',
-        mirpayInstantBadge: '⚡ Instant',
+        mirpayInstantBadge: 'Instant',
+        mirpayShortDesc: 'Instant credit via Uzcard / Humo cards (Min: 1,000 UZS).',
         mirpayDesc: 'Pay with any Uzcard or Humo card on the checkout page — funds are credited automatically. (Min: 1,000 UZS)',
-        submitMirpayBtn: '⚡️ Pay',
-        mirpayOpenBtn: '💳 Open Checkout',
-        mirpayCheckBtn: '🔄 Check Status',
-        depStep2: '2. Transfer to this card:',
+        submitMirpayBtn: 'Pay Now',
+        mirpayOpenBtn: 'Open Checkout',
+        mirpayCheckBtn: 'Check Status',
+        depStep2: 'Tap card to copy number',
         copyBtn: 'Copy',
-        depStep3: '3. Upload payment receipt (screenshot)',
-        submitDepBtn: '✅ Submit Receipt',
+        depStep3: 'Payment receipt (screenshot)',
+        submitDepBtn: 'Submit Receipt',
         navStars: 'Stars',
+        navBonus: 'Bonus',
         navServices: 'Services',
         navSubs: 'Subs',
         navSmm: 'SMM',
         navOrders: 'Orders',
         navProfile: 'Profile',
+        bonusHeroBadge: 'REFERRAL PROGRAM',
+        bonusHeroTitle: 'Invite friends and earn bonuses!',
+        bonusHeroDesc: 'Share your personal link with friends. Earn automatic bonuses for every real signup and first Stars purchase.',
+        bonusCard1Label: 'For inviting a friend',
+        bonusCard1Sub: 'When a new friend joins via your link',
+        bonusCard2Label: 'When friend buys Stars',
+        bonusCard2Sub: 'On their first verified Stars purchase',
+        bonusStatsTitle: 'Referral Statistics',
+        bonusStatInvited: 'Invited Friends',
+        bonusStatSignupSum: 'Invite Bonuses',
+        bonusStatStarsSum: 'Stars Purchase Bonuses',
+        bonusStatTotalBalance: 'Total Bonus Earned',
+        refLinkTitle: 'Your Referral Link',
+        refCopyBtn: 'Copy',
+        refCopiedBtn: 'Copied',
+        refCopyHint: 'Tap anywhere on the link above to copy immediately',
+        refShareBtn: 'Share with Friends',
+        refFriendsTitle: 'Invited Friends',
+        bonusTxTitle: 'Bonus Transactions',
+        refreshPlainBtn: 'Refresh',
         segSubs: '🤖 Subscriptions',
         segSmm: '🚀 SMM',
         segDeposit: '💳 Top Up',
@@ -2334,16 +4040,38 @@
       }
     }
 
+    function tgHeaders(extra = {}) {
+      const headers = { ...extra };
+      if (tg?.initData) {
+        headers['X-Telegram-Init-Data'] = tg.initData;
+      }
+      return headers;
+    }
+
+    function escHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     // Foydalanuvchi balansi va profilini serverdan yangilash (keshsiz)
     async function syncUserProfile() {
       try {
+        const startParam = tg?.initDataUnsafe?.start_param || urlParams.get('start_param') || '';
         const params = new URLSearchParams({
           user_id: currentUser.telegramId,
           username: currentUser.username,
           first_name: currentUser.firstName,
+          start_param: startParam,
           _t: Date.now()
         });
-        const res = await fetch(`/api/webapp/init?${params}`, { cache: 'no-store' });
+        const res = await fetch(`/api/webapp/init?${params}`, {
+          cache: 'no-store',
+          headers: tgHeaders()
+        });
         const data = await res.json();
         if (data.success) {
           currentUser = data.user;
@@ -2371,10 +4099,83 @@
       }
     }
 
+    // Main 3-Slide Hero Carousel
+    let heroSlideIndex = 0;
+    const HERO_SLIDE_COUNT = 3;
+    let heroSlideTimer = null;
+    let heroSwipeBlockedUntil = 0;
+
+    function goToHeroSlide(idx, restartTimer = false) {
+      heroSlideIndex = ((idx % HERO_SLIDE_COUNT) + HERO_SLIDE_COUNT) % HERO_SLIDE_COUNT;
+      const track = document.getElementById('heroSliderTrack');
+      if (track) {
+        track.style.transform = `translate3d(-${heroSlideIndex * 100}%, 0, 0)`;
+      }
+      document.querySelectorAll('#heroSliderDots .hero-dot').forEach((dot, i) => {
+        dot.classList.remove('active');
+        if (i === heroSlideIndex) {
+          void dot.offsetWidth;
+          dot.classList.add('active');
+        }
+      });
+      if (restartTimer) startHeroSlider();
+    }
+
+    function startHeroSlider() {
+      if (heroSlideTimer) clearInterval(heroSlideTimer);
+      heroSlideTimer = setInterval(() => {
+        const starsActive = document.getElementById('tab-stars')?.classList.contains('active');
+        if (document.visibilityState === 'visible' && starsActive) {
+          goToHeroSlide(heroSlideIndex + 1, false);
+        }
+      }, 4800);
+    }
+
+    function initHeroSlider() {
+      const wrap = document.getElementById('heroSliderWrap');
+      if (!wrap) return;
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+
+      wrap.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+
+      wrap.addEventListener('touchend', (e) => {
+        if (!tracking || !e.changedTouches || !e.changedTouches[0]) return;
+        tracking = false;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          heroSwipeBlockedUntil = Date.now() + 300;
+          if (dx < 0) goToHeroSlide(heroSlideIndex + 1, true);
+          else goToHeroSlide(heroSlideIndex - 1, true);
+        }
+      }, { passive: true });
+
+      goToHeroSlide(0, true);
+    }
+
+    function onHeroSlideTap(idx) {
+      if (Date.now() < heroSwipeBlockedUntil) return;
+      if (idx === 0) {
+        openStarsBuyModal('stars', 200);
+      } else if (idx === 1) {
+        openStarsBuyModal('stars', 100);
+      } else if (idx === 2) {
+        switchTab('bonus');
+      }
+    }
+
     // API Initialization
     async function initApp() {
       initTheme();
       applyLanguage();
+      initHeroSlider();
       renderPendingMirpayBox();
       await syncUserProfile();
       await handleMirpayReturnUrl();
@@ -2382,6 +4183,13 @@
       loadStarsPackages();
       loadSmmServices();
       loadUserOrders();
+
+      const initialTab = urlParams.get('tab');
+      if (initialTab && ['stars', 'bonus', 'services', 'profile', 'admin'].includes(initialTab)) {
+        if (initialTab !== 'admin' || currentUser.isAdmin) {
+          switchTab(initialTab);
+        }
+      }
 
       // Foydalanuvchi Telegram chatda to'lovni tasdiqlab WebApp'ga qaytganda avtomatik yangilash
       document.addEventListener('visibilitychange', () => {
@@ -2709,6 +4517,13 @@
         banner200El.textContent = formatUzs(price200);
       }
 
+      const banner100El = document.getElementById('banner100StarsPrice');
+      if (banner100El) {
+        const pkg100 = starsPackages.find(s => Number(s.quantity) === 100);
+        const price100 = pkg100 ? pkg100.retailPrice : calcCustomStarsRetailUzs(100);
+        banner100El.textContent = formatUzs(price100);
+      }
+
       if (starsPackages.length === 0) {
         starsGrid.innerHTML = '<div class="empty-state">Paketlar topilmadi</div>';
       } else {
@@ -2752,27 +4567,55 @@
       if (premiumPackages.length === 0) {
         premList.innerHTML = '<div class="empty-state">Premium paketlar topilmadi</div>';
       } else {
-        const discountBadges = { 3: '-20% CHEGIRMA', 6: '-47% CHEGIRMA', 12: '-52% ENG ARZON' };
-        premList.innerHTML = premiumPackages.map(pkg => `
-          <div class="item-card" onclick="openStarsBuyModal('premium', ${pkg.months})">
-            <div class="item-info">
-              <div class="item-badges">
-                <span class="badge platform">💎 Official Gift</span>
-                <span class="badge stock-ok">${discountBadges[pkg.months] || '⚡️ Avto'}</span>
+        const discountBadges = { 3: '-20% CHEGIRMA', 6: '-47% CHEGIRMA', 12: '👑 -52% ENG ARZON' };
+        premList.innerHTML = premiumPackages.map(pkg => {
+          const m = Number(pkg.months);
+          const isBest = m === 12;
+          const oldPrice = Math.round((pkg.retailPrice * 1.12) / 100) * 100;
+          const perMonth = Math.round(pkg.retailPrice / m / 100) * 100;
+          const iconClass = m === 12 ? 'm12' : m === 6 ? 'm6' : 'm3';
+          const badgeClass = isBest ? 'star-badge-hot' : 'stock-ok';
+          return `
+            <div class="prem-pkg-card ${isBest ? 'is-best' : ''}" onclick="openStarsBuyModal('premium', ${m})">
+              <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
+                <div class="prem-icon-box ${iconClass}">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                    <path d="M12 2l2.92 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.08-1.01L12 2z"></path>
+                  </svg>
+                </div>
+                <div class="item-info">
+                  <div class="item-badges">
+                    <span class="badge ${badgeClass}">${discountBadges[m] || 'Avto'}</span>
+                    <span class="badge platform" style="font-size:10.5px;">~${formatUzs(perMonth)} / oy</span>
+                  </div>
+                  <div class="item-title" style="font-size:15px; font-weight:800;">
+                    Telegram Premium — ${m === 12 ? '1 Yillik (12 oy)' : m + ' Oylik'}
+                  </div>
+                  <div class="item-sub" style="font-size:12px;">Rasmiy sovg'a • @username orqali</div>
+                </div>
               </div>
-              <div class="item-title">Telegram Premium — ${pkg.months === 12 ? '1 Yillik (12 Oy)' : pkg.months + ' Oylik'}</div>
-              <div class="item-sub">Akkauntga kirmasdan @username orqali</div>
+              <button type="button" class="prem-price-btn">
+                <span class="price-btn-old">${formatUzs(oldPrice)}</span>
+                <span class="price-btn-new">${formatUzs(pkg.retailPrice)}</span>
+              </button>
             </div>
-            <div class="item-price-col">
-              <div class="item-price">${formatUzs(pkg.retailPrice)}</div>
-              <span class="item-unit">${pkg.months} oyga</span>
-            </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
     }
 
     let recipientCheckTimer = null;
+    let activeModalMonths = 3;
+
+    function cleanModalUsername(raw) {
+      return String(raw || '')
+        .trim()
+        .replace(/^https?:\/\/(www\.)?(t\.me|telegram\.me)\//i, '')
+        .replace(/^(t\.me|telegram\.me)\//i, '')
+        .split(/[/?#\s]/)[0]
+        .replace(/^@+/, '')
+        .trim();
+    }
 
     function fillMyUsernameInModal(type) {
       if (!currentUser.username) {
@@ -2793,21 +4636,21 @@
       if (errEl) errEl.style.display = 'none';
 
       if (recipientCheckTimer) clearTimeout(recipientCheckTimer);
-      const val = (document.getElementById('modalStarsTargetUsername')?.value || '').replace(/^@/, '').trim();
-      if (val.length >= 4) {
-        recipientCheckTimer = setTimeout(() => checkModalRecipient(type, true), 550);
+      const val = cleanModalUsername(document.getElementById('modalStarsTargetUsername')?.value || '');
+      if (val.length >= 3) {
+        recipientCheckTimer = setTimeout(() => checkModalRecipient(type, true), 500);
       }
     }
 
     async function checkModalRecipient(type = 'stars', silent = false) {
       const inp = document.getElementById('modalStarsTargetUsername');
-      const raw = (inp?.value || '').replace(/^@/, '').trim();
+      const raw = cleanModalUsername(inp?.value || '');
       const box = document.getElementById('modalRecipientPreviewBox');
       const errEl = document.getElementById('modalRecipientError');
       const checkBtn = document.getElementById('modalCheckBtn');
 
       if (!raw || raw.length < 3) {
-        if (!silent) showToast('⚠️ Iltimos, kamida 3 ta belgili @username kiriting');
+        if (!silent) showToast('⚠️ Kamida 3 ta belgili @username kiriting');
         return;
       }
 
@@ -2817,30 +4660,76 @@
       }
 
       try {
-        const res = await fetch(`/api/webapp/stars/check-user?username=${encodeURIComponent(raw)}&type=${type}`);
+        const qs = new URLSearchParams({
+          username: raw,
+          type,
+          months: String(activeModalMonths || 3)
+        });
+        const res = await fetch(`/api/webapp/stars/check-user?${qs.toString()}`);
         const data = await res.json();
+
         if (data.found) {
           verifiedRecipient = data;
-          document.getElementById('modalRecipientFullName').textContent = data.name || data.recipient || raw;
+          const displayName = data.name || data.recipient || raw;
+          document.getElementById('modalRecipientFullName').textContent = displayName;
           document.getElementById('modalRecipientUserTag').textContent = '@' + (data.username || raw);
+
           const img = document.getElementById('modalRecipientAvatarImg');
-          if (data.avatar) {
+          const initEl = document.getElementById('modalRecipientAvatarInitial');
+          if (initEl) {
+            initEl.textContent = (String(displayName).trim()[0] || 'U').toUpperCase();
+          }
+          if (img && data.avatar) {
             img.src = data.avatar;
             img.style.display = 'block';
+            if (initEl) initEl.style.display = 'none';
           } else {
-            img.style.display = 'none';
+            if (img) img.style.display = 'none';
+            if (initEl) initEl.style.display = 'flex';
           }
-          if (box) box.style.display = 'flex';
-          if (errEl) errEl.style.display = 'none';
-          if (!silent) showToast('✅ Qabul qiluvchi tasdiqlandi!');
+
+          const statusPill = document.getElementById('modalRecipientStatusBadge');
+          if (box) {
+            box.style.display = 'flex';
+            if (data.premiumBlocked) {
+              box.style.borderColor = 'rgba(245, 158, 11, 0.45)';
+              box.style.background = 'rgba(245, 158, 11, 0.12)';
+            } else {
+              box.style.borderColor = 'rgba(16, 185, 129, 0.35)';
+              box.style.background = 'var(--success-soft)';
+            }
+          }
+          if (statusPill) {
+            if (data.premiumBlocked) {
+              statusPill.className = 'badge star-badge-hot';
+              statusPill.textContent = '⚠️ Premium faol';
+            } else {
+              statusPill.className = 'badge stock-ok';
+              statusPill.textContent = '✓ Topildi';
+            }
+          }
+
+          if (data.premiumBlocked && data.warning && errEl) {
+            errEl.textContent = '⚠️ ' + data.warning;
+            errEl.style.color = '#d97706';
+            errEl.style.display = 'block';
+          } else if (errEl) {
+            errEl.style.display = 'none';
+          }
+
+          if (!silent) {
+            showToast(data.premiumBlocked ? ('⚠️ ' + (data.warning || 'Premium allaqachon faol')) : '✅ Qabul qiluvchi tasdiqlandi!');
+          }
         } else {
           verifiedRecipient = null;
           if (box) box.style.display = 'none';
+          const msg = data.error || 'Bunday Telegram @username topilmadi';
           if (errEl) {
-            errEl.textContent = '❌ Bunday @username topilmadi';
+            errEl.textContent = '❌ ' + msg;
+            errEl.style.color = 'var(--danger)';
             errEl.style.display = 'block';
           }
-          if (!silent) showToast('❌ Bunday @username topilmadi');
+          if (!silent) showToast('❌ ' + msg);
         }
       } catch (e) {
         if (!silent) showToast('Tekshirishda xatolik');
@@ -2871,18 +4760,23 @@
       if (!pkg) return;
 
       verifiedRecipient = null;
+      activeModalMonths = isPrem ? Number(pkg.months) : 3;
       const defaultTarget = currentUser.username ? '@' + currentUser.username : '';
       const title = isPrem
-        ? `Telegram Premium (${pkg.months} Oylik)`
+        ? `Telegram Premium (${pkg.months === 12 ? '1 Yillik' : pkg.months + ' Oylik'})`
         : `${pkg.quantity.toLocaleString()} Telegram Stars`;
-      const oldPrice = Math.round((pkg.retailPrice * 1.09) / 100) * 100;
+      const oldPrice = Math.round((pkg.retailPrice * (isPrem ? 1.12 : 1.09)) / 100) * 100;
       const savedUzs = oldPrice - pkg.retailPrice;
 
       const modalStarCount = isPrem
         ? 1
         : (pkg.quantity >= 1000 ? 4 : pkg.quantity >= 200 ? 3 : pkg.quantity >= 100 ? 2 : 1);
       const modalStarsHtml = isPrem
-        ? `<div style="width:48px; height:48px; border-radius:14px; background:rgba(59,130,246,0.2); border:1px solid rgba(59,130,246,0.4); display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0;">💎</div>`
+        ? `<div class="prem-icon-box ${pkg.months === 12 ? 'm12' : pkg.months === 6 ? 'm6' : 'm3'}">
+             <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+               <path d="M12 2l2.92 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.08-1.01L12 2z"></path>
+             </svg>
+           </div>`
         : `<div class="star-icon-nobox" style="width:auto; min-width:48px;">
              <div class="star-icon-stack">
                ${Array.from({ length: modalStarCount }, (_, sIdx) =>
@@ -2898,7 +4792,7 @@
           <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:0; position:relative; z-index:2;">
             ${modalStarsHtml}
             <div style="min-width:0;">
-              <span class="banner-badge" style="margin-bottom:5px;">🔥 Chegirma amal qilmoqda</span>
+              <span class="banner-badge" style="margin-bottom:5px;">Chegirma amal qilmoqda</span>
               <h3 class="sheet-title" style="color:#ffffff; font-size:17px; margin:0; line-height:1.25;">${title}</h3>
             </div>
           </div>
@@ -2913,30 +4807,35 @@
               id="modalStarsTargetUsername"
               class="form-input"
               value="${defaultTarget}"
-              placeholder="@username kiriting..."
+              placeholder="@username yoki t.me/username..."
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
               oninput="onModalUsernameInput('${type}')"
+              onkeydown="if(event.key==='Enter'){event.preventDefault();checkModalRecipient('${type}', false);}"
             />
-            <button id="modalCheckBtn" class="copy-btn" style="padding: 0 14px; flex-shrink: 0; border-radius: 12px;" onclick="checkModalRecipient('${type}', false)">
+            <button type="button" id="modalCheckBtn" class="copy-btn" style="padding: 0 14px; flex-shrink: 0; border-radius: 12px;" onclick="checkModalRecipient('${type}', false)">
               Tekshirish
             </button>
           </div>
 
           ${currentUser.username ? `
             <div class="preset-chips" style="margin-top: 8px;">
-              <span class="preset-chip" onclick="fillMyUsernameInModal('${type}')">👤 O'zimga (@${currentUser.username})</span>
+              <span class="preset-chip" onclick="fillMyUsernameInModal('${type}')">O'zimga (@${currentUser.username})</span>
             </div>
           ` : ''}
 
           <div id="modalRecipientPreviewBox" class="recipient-preview" style="margin-top: 10px; border-color: rgba(16, 185, 129, 0.3); background: var(--success-soft);">
-            <img id="modalRecipientAvatarImg" class="recipient-avatar" src="" alt="" onerror="this.style.display='none'" />
+            <img id="modalRecipientAvatarImg" class="recipient-avatar" src="" alt="" onerror="this.style.display='none'; document.getElementById('modalRecipientAvatarInitial').style.display='flex';" />
+            <div id="modalRecipientAvatarInitial" class="recipient-avatar-fallback" style="display:none;">U</div>
             <div style="flex:1; min-width:0;">
               <div class="item-title" id="modalRecipientFullName" style="margin-bottom:0;">—</div>
               <div class="item-sub" id="modalRecipientUserTag">@—</div>
             </div>
-            <span class="badge stock-ok">✓ Topildi</span>
+            <span id="modalRecipientStatusBadge" class="badge stock-ok">✓ Topildi</span>
           </div>
 
-          <div id="modalRecipientError" style="display:none; margin-top:8px; font-size:12px; color:var(--danger); font-weight:600;"></div>
+          <div id="modalRecipientError" style="display:none; margin-top:8px; font-size:12.5px; color:var(--danger); font-weight:600;"></div>
         </div>
 
         <div class="calc-summary" style="border: 1px solid var(--border-hairline);">
@@ -2966,10 +4865,13 @@
 
     async function confirmBuyStarsPackage(type, val) {
       const inp = document.getElementById('modalStarsTargetUsername');
-      const targetUsername = (inp?.value || '').replace(/^@/, '').trim();
+      const targetUsername = cleanModalUsername(inp?.value || '');
       if (!targetUsername || targetUsername.length < 3) {
         inp?.focus();
         return showToast('⚠️ Iltimos, qabul qiluvchi @username ni kiriting!');
+      }
+      if (type === 'premium' && verifiedRecipient?.premiumBlocked && verifiedRecipient?.username?.toLowerCase() === targetUsername.toLowerCase()) {
+        return showToast('⚠️ ' + (verifiedRecipient.warning || 'Bu foydalanuvchida Telegram Premium allaqachon faol'));
       }
 
       const btn = document.getElementById('confirmStarsBtn');
@@ -3578,9 +5480,10 @@
       }
 
       const btn = document.getElementById('submitMirpayBtn');
-      const origText = btn.textContent;
+      const btnText = document.getElementById('submitMirpayBtnText');
+      const origText = btnText ? btnText.textContent : btn.textContent;
       btn.disabled = true;
-      btn.textContent = 'To\'lov havolasi yaratilmoqda...';
+      if (btnText) btnText.textContent = 'To\'lov havolasi yaratilmoqda...';
 
       try {
         const res = await fetch('/api/webapp/deposit/mirpay', {
@@ -3612,7 +5515,7 @@
         showToast('Tarmoq xatoligi');
       } finally {
         btn.disabled = false;
-        btn.textContent = origText;
+        if (btnText) btnText.textContent = origText;
       }
     }
 
@@ -3705,16 +5608,53 @@
     }
 
     function setDepositAmount(val) {
-      document.getElementById('depositAmountInput').value = val;
+      const inp = document.getElementById('depositAmountInput');
+      if (inp) inp.value = val;
+      onDepositAmountInput();
     }
 
-    function copyCardNumber() {
-      const num = document.getElementById('cardNumberText').textContent.replace(/\s+/g, '');
-      navigator.clipboard.writeText(num).then(() => {
-        showToast('✅ Karta raqami nusxalandi!');
-      }).catch(() => {
-        showToast('Nusxalandi: ' + num);
+    function focusDepositInput() {
+      const inp = document.getElementById('depositAmountInput');
+      if (!inp) return;
+      inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => inp.focus(), 220);
+    }
+
+    async function copyProfileUserId() {
+      if (!currentUser?.telegramId) return;
+      await copyText(String(currentUser.telegramId));
+      try { tg?.HapticFeedback?.notificationOccurred('success'); } catch (e) {}
+      showToast(`✅ ID nusxalandi: ${currentUser.telegramId}`);
+    }
+
+    function onDepositAmountInput() {
+      const val = Number(document.getElementById('depositAmountInput')?.value || 0);
+      document.querySelectorAll('#depPresetRow .pay-preset-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.amt) === val);
       });
+    }
+
+    let cardCopyTimer = null;
+    async function copyCardNumber() {
+      const num = document.getElementById('cardNumberText').textContent.replace(/\s+/g, '');
+      await copyText(num);
+      try { tg?.HapticFeedback?.notificationOccurred('success'); } catch (e) {}
+
+      const visual = document.getElementById('bankCardVisual');
+      const icon = document.getElementById('cardCopyIcon');
+      const label = document.getElementById('cardCopyText');
+      if (visual) visual.classList.add('copied');
+      if (label) label.textContent = t('refCopiedBtn') || 'Nusxalandi';
+      if (icon) icon.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
+
+      if (cardCopyTimer) clearTimeout(cardCopyTimer);
+      cardCopyTimer = setTimeout(() => {
+        if (visual) visual.classList.remove('copied');
+        if (label) label.textContent = t('copyBtn') || 'Nusxalash';
+        if (icon) icon.innerHTML = '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>';
+      }, 2000);
+
+      showToast('✅ Karta raqami nusxalandi!');
     }
 
     function compressReceiptImage(file, maxDim = 1600) {
@@ -3771,12 +5711,14 @@
       }
 
       const btn = document.getElementById('submitDepositBtn');
+      const btnText = document.getElementById('submitDepositBtnText');
+      const origText = btnText ? btnText.textContent : btn.textContent;
       btn.disabled = true;
-      btn.textContent = 'Chek tayyorlanmoqda...';
+      if (btnText) btnText.textContent = 'Chek tayyorlanmoqda...';
 
       try {
         const receiptBase64 = await compressReceiptImage(file);
-        btn.textContent = 'Chek yuborilmoqda...';
+        if (btnText) btnText.textContent = 'Chek yuborilmoqda...';
 
         const res = await fetch('/api/webapp/deposit', {
           method: 'POST',
@@ -3801,7 +5743,7 @@
         showToast('Tarmoq xatoligi: rasm yuborilmadi');
       } finally {
         btn.disabled = false;
-        btn.textContent = '✅ Chekni yuborish va tasdiqlash';
+        if (btnText) btnText.textContent = origText;
       }
     }
 
@@ -3818,7 +5760,8 @@
         overview: '📊 Daromadlar va Balanslar',
         deposits: '💰 Pul so\'rovlari',
         users: '👥 Foydalanuvchilar',
-        orders: '📦 Savdolar tarixi'
+        orders: '📦 Savdolar tarixi',
+        referrals: '🎁 Referral / Bonus'
       };
 
       document.getElementById('adminModMenu').style.display = isMenu ? 'grid' : 'none';
@@ -3831,6 +5774,10 @@
       document.getElementById('adminModDeposits').style.display = activeAdminModule === 'deposits' ? 'block' : 'none';
       document.getElementById('adminModUsers').style.display = activeAdminModule === 'users' ? 'block' : 'none';
       document.getElementById('adminModOrders').style.display = activeAdminModule === 'orders' ? 'block' : 'none';
+      document.getElementById('adminModReferrals').style.display = activeAdminModule === 'referrals' ? 'block' : 'none';
+      if (activeAdminModule === 'referrals') {
+        loadAdminReferrals(1);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -3854,7 +5801,8 @@
       if (!currentUser?.isAdmin) return;
       try {
         const res = await fetch(`/api/webapp/admin/dashboard?user_id=${encodeURIComponent(currentUser.telegramId)}&_t=${Date.now()}`, {
-          cache: 'no-store'
+          cache: 'no-store',
+          headers: tgHeaders()
         });
         const data = await res.json();
         if (!res.ok || !data.success) {
@@ -3865,6 +5813,7 @@
         renderAdminDeposits();
         renderAdminUsers();
         renderAdminOrders();
+        loadAdminReferrals(adminRefPage || 1, true);
       } catch (e) {
         showToast('Dashboard xatoligi');
       }
@@ -4304,7 +6253,7 @@
       try {
         const res = await fetch('/api/webapp/admin/user/balance', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: tgHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({ adminId: currentUser.telegramId, targetUserId, amountDelta })
         });
         const data = await res.json();
@@ -4322,7 +6271,7 @@
       try {
         const res = await fetch('/api/webapp/admin/deposit/confirm', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: tgHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({ adminId: currentUser.telegramId, txId })
         });
         const data = await res.json();
@@ -4373,7 +6322,7 @@
       try {
         const res = await fetch('/api/webapp/admin/deposit/reject', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: tgHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({ adminId: currentUser.telegramId, txId, reason: cleanReason })
         });
         const data = await res.json().catch(() => ({}));
@@ -4383,6 +6332,453 @@
         loadAdminDashboard();
       } catch (e) {
         showToast('Tarmoq xatoligi');
+      }
+    }
+
+    // 6. BONUS & REFERRAL SYSTEM (Foydalanuvchi sahifasi)
+    let bonusCache = null;
+
+    async function loadBonusData(force = false) {
+      if (!currentUser?.telegramId) return;
+      if (bonusCache && !force) {
+        renderBonusData(bonusCache);
+      }
+      try {
+        const params = new URLSearchParams({
+          user_id: currentUser.telegramId,
+          _t: Date.now()
+        });
+        const res = await fetch(`/api/webapp/bonus/me?${params}`, {
+          cache: 'no-store',
+          headers: tgHeaders()
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          return showToast(data.error || 'Bonus ma\'lumotlari yuklanmadi');
+        }
+        bonusCache = data;
+        renderBonusData(data);
+      } catch (e) {
+        showToast('Bonus yuklashda xatolik');
+      }
+    }
+
+    function renderBonusData(data) {
+      if (!data) return;
+      const stats = data.stats || {};
+      const friends = data.invitedFriends || [];
+      const txs = data.bonusTransactions || [];
+      const starsBuyersCount = friends.filter(f => f.starsBought).length;
+
+      document.getElementById('bonusInvitedCount').textContent = `${stats.invitedCount || 0} ta`;
+      document.getElementById('bonusStarsBuyersSub').textContent = `${starsBuyersCount} ta Stars olgan`;
+      document.getElementById('bonusSignupTotal').textContent = formatUzs(stats.signupBonusTotalUzs || 0);
+      document.getElementById('bonusStarsTotal').textContent = formatUzs(stats.starsBonusTotalUzs || 0);
+      document.getElementById('bonusTotalEarned').textContent = formatUzs(stats.totalBonusUzs || 0);
+      document.getElementById('bonusUserBalSub').textContent = `Asosiy balans: ${formatUzs(stats.currentBalanceUzs || 0)}`;
+      document.getElementById('referralLinkDisplay').textContent = data.referralLink || '';
+      document.getElementById('bonusFriendsCountBadge').textContent = `${friends.length} ta`;
+
+      updateBonusJarUI(
+        Number(stats.totalBonusUzs || 0),
+        Number(stats.signupBonusTotalUzs || 0),
+        Number(stats.starsBonusTotalUzs || 0),
+        Number(stats.invitedCount || 0)
+      );
+
+      const friendsEl = document.getElementById('bonusFriendsList');
+      if (friends.length === 0) {
+        friendsEl.innerHTML = '<div class="empty-state">Hali birorta do\'stingizni taklif qilmagansiz. Yuqoridagi havolani ulashing!</div>';
+      } else {
+        friendsEl.innerHTML = friends.map(f => {
+          const joined = f.joinedAt ? String(f.joinedAt).slice(0, 10) : '-';
+          const starsBadge = f.starsBought
+            ? `<span class="badge stock-ok" style="padding:3px 8px; font-size:11.5px; display:inline-flex; align-items:center; gap:4px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> Stars olgan</span>`
+            : `<span class="badge platform" style="padding:3px 8px; font-size:11.5px; display:inline-flex; align-items:center; gap:4px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Stars kutilmoqda</span>`;
+          const statusLabel = f.earnedUzs > 0
+            ? `<span style="font-size:14px; font-weight:800; color:var(--success);">+${formatUzs(f.earnedUzs)}</span>`
+            : `<span style="font-size:12px; color:var(--text-muted);">Kutilmoqda</span>`;
+          return `
+            <div class="star-pkg-card" style="cursor:default;">
+              <div class="item-info">
+                <div class="item-title" style="font-size:15px; display:flex; align-items:center; gap:6px;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" style="color:var(--brand-blue); flex-shrink:0;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                  <span>${escHtml(f.displayName)}</span>
+                </div>
+                <div class="item-sub" style="margin-top:4px; font-size:12.5px;">Qo'shilgan: ${escHtml(joined)}</div>
+                <div class="item-badges" style="margin-top:7px;">${starsBadge}</div>
+              </div>
+              <div style="text-align:right; flex-shrink:0;">
+                ${statusLabel}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const txEl = document.getElementById('bonusTransactionsList');
+      if (txs.length === 0) {
+        txEl.innerHTML = '<div class="empty-state">Hali bonus tranzaksiyalari yo\'q</div>';
+      } else {
+        txEl.innerHTML = txs.map(tx => {
+          const isReversed = tx.status === 'reversed';
+          const dt = tx.created_at ? String(tx.created_at).slice(0, 16).replace('T', ' ') : '';
+          const isStars = tx.bonus_type === 'referral_first_stars';
+          const typeIcon = isStars
+            ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" style="color:#f59e0b; flex-shrink:0;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`
+            : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" style="color:var(--brand-blue); flex-shrink:0;"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>`;
+          const typeLabel = isStars ? 'Stars xaridi bonusi' : 'Taklif bonusi';
+          return `
+            <div class="star-pkg-card" style="cursor:default;">
+              <div class="item-info">
+                <div class="item-title" style="font-size:14.5px; display:flex; align-items:center; gap:6px;">${typeIcon}<span>${typeLabel}</span></div>
+                <div class="item-sub" style="font-size:12.5px; margin-top:2px;">${escHtml(tx.reason || '')}</div>
+                <div class="item-sub" style="margin-top:3px; font-size:11.5px;">${escHtml(dt)}</div>
+              </div>
+              <div style="text-align:right; flex-shrink:0;">
+                <div style="font-size:14.5px; font-weight:800; color:${isReversed ? 'var(--danger)' : 'var(--success)'};">
+                  ${isReversed ? 'Bekor' : '+' + formatUzs(tx.amount_uzs)}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    let jarAnimFrame = null;
+    function updateBonusJarUI(totalUzs, signupUzs, starsUzs, invitedCount) {
+      const milestones = [2000, 5000, 10000, 25000, 50000, 100000, 250000];
+      const nextTarget = milestones.find(m => totalUzs < m) || (Math.ceil((totalUzs + 10000) / 50000) * 50000);
+      const pct = Math.min(100, Math.round((totalUzs / nextTarget) * 100));
+      const liquidHeight = totalUzs <= 0 ? 18 : Math.min(92, Math.max(24, Math.round(22 + pct * 0.7)));
+
+      const liquidEl = document.getElementById('bonusJarLiquid');
+      if (liquidEl) liquidEl.style.height = `${liquidHeight}%`;
+
+      const fillEl = document.getElementById('bonusJarProgressFill');
+      if (fillEl) fillEl.style.width = `${Math.max(8, pct)}%`;
+
+      const pileEl = document.getElementById('bonusJarCoinsPile');
+      if (pileEl) {
+        const coinCount = Math.min(8, Math.max(2, Math.floor(totalUzs / 600) + 2));
+        pileEl.innerHTML = Array.from({ length: coinCount }, () => '<span class="bonus-mini-coin"></span>').join('');
+      }
+
+      const capEl = document.getElementById('bonusJarCaption');
+      if (capEl) {
+        capEl.textContent = totalUzs > 0
+          ? `Shu paytgacha ${invitedCount} ta taklif orqali bonkangiz to'lib bormoqda!`
+          : `Bonkangiz tayyor! 1 ta do'st = +600 so'm, Stars olsa yana +400 so'm tushadi.`;
+      }
+
+      const mileEl = document.getElementById('bonusJarMilestoneText');
+      if (mileEl) {
+        const remain = Math.max(0, nextTarget - totalUzs);
+        mileEl.textContent = `Keyingi maqsad: ${formatUzs(nextTarget)} (yana ${formatUzs(remain)})`;
+      }
+
+      const breakEl = document.getElementById('bonusJarBreakdownText');
+      if (breakEl) {
+        breakEl.textContent = `Taklif: +${formatUzs(signupUzs)} • Stars: +${formatUzs(starsUzs)}`;
+      }
+
+      const animEl = document.getElementById('bonusJarTotalAnim');
+      if (animEl) {
+        if (jarAnimFrame) cancelAnimationFrame(jarAnimFrame);
+        const start = performance.now();
+        const dur = 650;
+        const step = (now) => {
+          const prog = Math.min(1, (now - start) / dur);
+          const eased = 1 - Math.pow(1 - prog, 3);
+          const val = Math.round(totalUzs * eased);
+          animEl.textContent = (totalUzs > 0 ? '+' : '') + formatUzs(val);
+          if (prog < 1) {
+            jarAnimFrame = requestAnimationFrame(step);
+          } else {
+            animEl.textContent = (totalUzs > 0 ? '+' : '') + formatUzs(totalUzs);
+          }
+        };
+        jarAnimFrame = requestAnimationFrame(step);
+      }
+    }
+
+    function triggerJarCoinDrop() {
+      const stage = document.getElementById('bonusJarStage');
+      if (!stage) return;
+      stage.classList.remove('popping');
+      void stage.offsetWidth;
+      stage.classList.add('popping');
+      try { tg?.HapticFeedback?.impactOccurred('light'); } catch (e) {}
+    }
+
+    async function copyText(text) {
+      if (!text) return false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) {}
+
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    let refCopyTimer = null;
+    async function copyReferralLink() {
+      const link = bonusCache?.referralLink || document.getElementById('referralLinkDisplay')?.textContent || '';
+      if (!link || link === 'Yuklanmoqda...') return showToast('Havola tayyor emas');
+
+      await copyText(link);
+      try { tg?.HapticFeedback?.notificationOccurred('success'); } catch (e) {}
+
+      const box = document.getElementById('refLinkBox');
+      const icon = document.getElementById('refCopyIcon');
+      const label = document.getElementById('refCopyPillText');
+      if (box) box.classList.add('copied');
+      if (label) label.textContent = t('refCopiedBtn') || 'Nusxalandi';
+      if (icon) {
+        icon.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
+      }
+
+      if (refCopyTimer) clearTimeout(refCopyTimer);
+      refCopyTimer = setTimeout(() => {
+        if (box) box.classList.remove('copied');
+        if (label) label.textContent = t('refCopyBtn') || 'Nusxalash';
+        if (icon) {
+          icon.innerHTML = '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>';
+        }
+      }, 2000);
+
+      showToast('✅ Referral havola nusxalandi!');
+    }
+
+    function shareReferralLink() {
+      const link = bonusCache?.referralLink || document.getElementById('referralLinkDisplay')?.textContent || '';
+      if (!link || link === 'Yuklanmoqda...') return showToast('Havola tayyor emas');
+      try { tg?.HapticFeedback?.impactOccurred('medium'); } catch (e) {}
+      const shareText = `Telegram Stars, Premium va SMM xizmatlarni eng arzon narxda oling! Mening havolam orqali kiring:`;
+      const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(shareText)}`;
+
+      if (tg?.openTelegramLink) {
+        tg.openTelegramLink(tgShareUrl);
+      } else if (navigator.share) {
+        navigator.share({ title: 'SENSEY BOY Bonus', text: shareText, url: link }).catch(() => copyReferralLink());
+      } else {
+        window.open(tgShareUrl, '_blank');
+      }
+    }
+
+    // 7. ADMIN REFERRAL / BONUS MODULI
+    let adminRefFilter = 'all';
+    let adminRefPage = 1;
+    let adminRefSearchTimer = null;
+
+    function selectAdminRefFilter(f) {
+      adminRefFilter = f;
+      document.querySelectorAll('#adminRefFilterPills .filter-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.areff === f);
+      });
+      loadAdminReferrals(1);
+    }
+
+    function onAdminRefSearch() {
+      clearTimeout(adminRefSearchTimer);
+      adminRefSearchTimer = setTimeout(() => loadAdminReferrals(1), 250);
+    }
+
+    async function loadAdminReferrals(page = 1, badgeOnly = false) {
+      if (!currentUser?.isAdmin) return;
+      adminRefPage = Math.max(1, Number(page) || 1);
+      const q = document.getElementById('adminRefSearchInput')?.value?.trim() || '';
+      try {
+        const params = new URLSearchParams({
+          user_id: currentUser.telegramId,
+          q,
+          filter: adminRefFilter,
+          page: adminRefPage,
+          limit: badgeOnly ? 5 : 15,
+          _t: Date.now()
+        });
+        const res = await fetch(`/api/webapp/admin/referrals?${params}`, {
+          cache: 'no-store',
+          headers: tgHeaders()
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          if (!badgeOnly) showToast(data.error || 'Referral ma\'lumotlari yuklanmadi');
+          return;
+        }
+        const sum = data.summary || {};
+        const badgeEl = document.getElementById('adminMenuRefBadge');
+        if (badgeEl) badgeEl.textContent = `${sum.totalReferredUsers || 0} ta`;
+        const subEl = document.getElementById('adminMenuRefSub');
+        if (subEl) subEl.textContent = `Jami bonus: ${formatUzs(sum.totalBonusPaidUzs || 0)}`;
+
+        if (!badgeOnly) {
+          renderAdminReferrals(data);
+        }
+      } catch (e) {
+        if (!badgeOnly) showToast('Referral yuklashda xatolik');
+      }
+    }
+
+    function renderAdminReferrals(data) {
+      const s = data.summary || {};
+      const list = data.referrers || [];
+      const pag = data.pagination || { page: 1, totalPages: 1, total: 0 };
+
+      document.getElementById('adminRefSummaryGrid').innerHTML = `
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label">👥 Jami referrallar</span>
+          <span class="admin-kpi-val">${s.totalReferredUsers || 0} ta</span>
+          <span class="admin-kpi-sub">⭐️ ${s.totalStarsBuyers || 0} ta Stars olgan</span>
+        </div>
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label">🎁 600 so'm bonuslar</span>
+          <span class="admin-kpi-val">${s.totalSignupBonusesCount || 0} ta</span>
+          <span class="admin-kpi-sub">${formatUzs(s.totalSignupBonusesUzs || 0)}</span>
+        </div>
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label">⭐️ 400 so'm bonuslar</span>
+          <span class="admin-kpi-val">${s.totalStarsBonusesCount || 0} ta</span>
+          <span class="admin-kpi-sub">${formatUzs(s.totalStarsBonusesUzs || 0)}</span>
+        </div>
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label">💰 Jami berilgan bonus</span>
+          <span class="admin-kpi-val" style="color:var(--success);">${formatUzs(s.totalBonusPaidUzs || 0)}</span>
+          <span class="admin-kpi-sub">Tasdiqlangan to'lovlar</span>
+        </div>
+      `;
+
+      const listEl = document.getElementById('adminRefUsersList');
+      if (list.length === 0) {
+        listEl.innerHTML = '<div class="empty-state">Referral foydalanuvchilar topilmadi</div>';
+      } else {
+        listEl.innerHTML = list.map(u => {
+          const uname = u.username ? `@${u.username}` : '';
+          const title = escHtml(u.first_name || 'Mijoz');
+          return `
+            <div class="star-pkg-card" onclick="openAdminReferrerDetail(${u.telegram_id})">
+              <div class="item-info">
+                <div class="item-title" style="font-size:14px;">👤 ${title} ${uname ? '<span style="color:var(--brand-blue);">' + escHtml(uname) + '</span>' : ''}</div>
+                <div class="item-sub">ID: ${u.telegram_id} • Do'stlar: <b>${u.invited_count} ta</b> • ⭐️ Stars olgan: <b>${u.stars_buyers_count} ta</b></div>
+                <div class="item-badges" style="margin-top:6px;">
+                  <span class="badge platform" style="padding:1px 7px; font-size:10px;">600×${u.signup_bonus_count}</span>
+                  <span class="badge stock-ok" style="padding:1px 7px; font-size:10px;">400×${u.stars_bonus_count}</span>
+                </div>
+              </div>
+              <div style="text-align:right; flex-shrink:0;">
+                <div style="font-size:13.5px; font-weight:800; color:var(--success);">+${formatUzs(u.total_bonus_uzs)}</div>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Batafsil →</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const pagEl = document.getElementById('adminRefPagination');
+      if (pag.totalPages > 1) {
+        pagEl.style.display = 'flex';
+        pagEl.innerHTML = `
+          <button type="button" class="copy-btn" style="padding:8px 14px; border-radius:10px;" ${pag.page <= 1 ? 'disabled' : ''} onclick="loadAdminReferrals(${pag.page - 1})">⬅️ Oldingi</button>
+          <span style="font-size:12.5px; font-weight:700; color:var(--text-secondary);">${pag.page} / ${pag.totalPages} (${pag.total} ta)</span>
+          <button type="button" class="copy-btn" style="padding:8px 14px; border-radius:10px;" ${pag.page >= pag.totalPages ? 'disabled' : ''} onclick="loadAdminReferrals(${pag.page + 1})">Keyingi ➡️</button>
+        `;
+      } else {
+        pagEl.style.display = 'none';
+      }
+    }
+
+    async function openAdminReferrerDetail(referrerId) {
+      try {
+        const params = new URLSearchParams({ user_id: currentUser.telegramId, _t: Date.now() });
+        const res = await fetch(`/api/webapp/admin/referrals/${encodeURIComponent(referrerId)}?${params}`, {
+          cache: 'no-store',
+          headers: tgHeaders()
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          return showToast(data.error || 'Tafsilotlar yuklanmadi');
+        }
+        const r = data.referrer || {};
+        const friends = data.friends || [];
+        const txs = data.bonusTransactions || [];
+
+        const friendsHtml = friends.length === 0
+          ? '<div class="empty-state" style="padding:14px;">Taklif qilingan do\'stlar yo\'q</div>'
+          : friends.map(f => {
+              const dt = f.created_at ? String(f.created_at).slice(0, 16).replace('T', ' ') : '';
+              const label = f.username ? `@${f.username}` : (f.first_name || `ID: ${f.referred_id}`);
+              const starsTag = f.stars_bonus_status === 'paid'
+                ? `<span class="badge stock-ok" style="padding:1px 6px; font-size:10px;">⭐️ Stars: #${escHtml(f.stars_order_code || 'OK')}</span>`
+                : `<span class="badge platform" style="padding:1px 6px; font-size:10px;">⏳ Stars olmagan</span>`;
+              return `
+                <div style="background:var(--bg-subtle); border:1px solid var(--border-hairline); border-radius:12px; padding:10px 12px;">
+                  <div style="display:flex; justify-content:space-between; gap:8px; align-items:center;">
+                    <strong style="font-size:13px;">👤 ${escHtml(label)}</strong>
+                    <span style="font-size:11px; color:var(--text-muted);">ID: ${f.referred_id}</span>
+                  </div>
+                  <div style="font-size:11px; color:var(--text-secondary); margin-top:3px;">📅 ${escHtml(dt)}</div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+                    <span class="badge stock-ok" style="padding:1px 6px; font-size:10px;">600: ${escHtml(f.signup_bonus_status)}</span>
+                    ${starsTag}
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+        const txHtml = txs.length === 0
+          ? '<div class="empty-state" style="padding:14px;">Bonus tranzaksiyalari yo\'q</div>'
+          : txs.map(b => `
+              <div style="background:var(--bg-subtle); border:1px solid var(--border-hairline); border-radius:12px; padding:9px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div>
+                  <div style="font-size:12.5px; font-weight:700;">${b.bonus_type === 'referral_first_stars' ? '⭐️ +400 Stars bonusi' : '🎁 +600 Taklif bonusi'}</div>
+                  <div style="font-size:11px; color:var(--text-muted);">${escHtml(b.unique_key)} • ${escHtml(String(b.created_at || '').slice(0, 16).replace('T', ' '))}</div>
+                </div>
+                <strong style="color:${b.status === 'reversed' ? 'var(--danger)' : 'var(--success)'}; font-size:13px;">
+                  ${b.status === 'reversed' ? 'Bekor' : '+' + formatUzs(b.amount_uzs)}
+                </strong>
+              </div>
+            `).join('');
+
+        const html = `
+          <div class="sheet-handle"></div>
+          <div class="stars-hero-banner" style="min-height:auto; padding:16px; margin-bottom:14px; cursor:default;">
+            <div style="flex:1; min-width:0; position:relative; z-index:2;">
+              <span class="banner-badge" style="margin-bottom:5px;">ID: ${r.telegram_id} • ${friends.length} ta do'st</span>
+              <h3 class="sheet-title" style="color:#ffffff; font-size:16px; margin:0;">${escHtml(r.first_name || 'Mijoz')} ${r.username ? '(@' + escHtml(r.username) + ')' : ''}</h3>
+            </div>
+            <button class="close-btn" onclick="closeModal()" style="position:relative; z-index:2; background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.18); color:#ffffff;">✕</button>
+          </div>
+
+          <div style="font-size:13px; font-weight:700; margin-bottom:8px;">👥 Taklif qilingan do'stlar (${friends.length})</div>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;">
+            ${friendsHtml}
+          </div>
+
+          <div style="font-size:13px; font-weight:700; margin-bottom:8px;">💸 Bonus tranzaksiyalari (${txs.length})</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            ${txHtml}
+          </div>
+        `;
+        openModal(html);
+      } catch (e) {
+        showToast('Tafsilotlarni yuklashda xatolik');
       }
     }
 

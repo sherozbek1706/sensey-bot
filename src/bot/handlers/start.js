@@ -1,21 +1,23 @@
-const { Markup } = require('telegraf');
 const keyboards = require('../keyboards');
-const repo = require('../../db/repository');
 const config = require('../../config');
+const referralService = require('../../services/referralService');
 const { notifyAdminNewUser } = require('../../services/channelNotifier');
 
 function registerStartHandlers(bot) {
   // /start komandasi
   bot.start(async (ctx) => {
     try {
-      const user = await repo.getOrCreateUser(
-        ctx.from.id,
-        ctx.from.username || '',
-        ctx.from.first_name || ''
-      );
+      const startPayload = ctx.startPayload || ctx.message?.text || '';
+      const regResult = await referralService.registerUserWithReferral({
+        telegramId: ctx.from.id,
+        username: ctx.from.username || '',
+        firstName: ctx.from.first_name || '',
+        startPayload,
+        bot
+      });
 
-      if (user?.isNew) {
-        notifyAdminNewUser(bot, user);
+      if (regResult.isNew) {
+        notifyAdminNewUser(bot, regResult.user);
       }
 
       const isAdmin = ctx.from.id === config.adminId;
@@ -32,19 +34,9 @@ function registerStartHandlers(bot) {
       // Eski pastki tugmalarni tozalash (admin uchun Admin Boshqaruv qoladi)
       await ctx.replyWithHTML(welcomeText, keyboards.mainMenu(isAdmin));
 
-      const appUrl = (config.webappUrl && config.webappUrl.startsWith('https://'))
-        ? config.webappUrl
-        : null;
-
-      if (appUrl) {
-        const sep = appUrl.includes('?') ? '&' : '?';
-        const personalUrl = `${appUrl}${sep}uid=${ctx.from.id}&uname=${encodeURIComponent(ctx.from.username || '')}&fname=${encodeURIComponent(ctx.from.first_name || '')}`;
-        await ctx.replyWithHTML(
-          `📱 <b>SENSEY BOY Mini App:</b>`,
-          Markup.inlineKeyboard([
-            [Markup.button.webApp('🛍 Do\'konni ochish (WebApp)', personalUrl)]
-          ])
-        );
+      const webAppKb = keyboards.webAppMenu(ctx.from);
+      if (webAppKb) {
+        await ctx.replyWithHTML(`📱 <b>SENSEY BOY Mini App:</b>`, webAppKb);
       }
     } catch (error) {
       console.error('[StartHandler] xatolik:', error);

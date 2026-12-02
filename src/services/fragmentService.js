@@ -47,6 +47,32 @@ function decodeHtmlEntities(str = '') {
     .replace(/&gt;/g, '>');
 }
 
+function cleanTelegramUsername(raw = '') {
+  return String(raw || '')
+    .trim()
+    .replace(/^https?:\/\/(www\.)?(t\.me|telegram\.me)\//i, '')
+    .replace(/^(t\.me|telegram\.me)\//i, '')
+    .split(/[/?#\s]/)[0]
+    .replace(/^@+/, '')
+    .trim();
+}
+
+function translateFragmentError(errMsg = '') {
+  const msg = String(errMsg || '').trim();
+  const lower = msg.toLowerCase();
+  if (!msg) return 'Bunday Telegram @username topilmadi';
+  if (lower.includes('already has') || lower.includes('already subscribed')) {
+    return 'Bu foydalanuvchida Telegram Premium allaqachon faol';
+  }
+  if (lower.includes('assigned to a user') || lower.includes('no telegram users found') || lower.includes('not found')) {
+    return 'Bunday shaxsiy @username topilmadi (kanal yoki noto\'g\'ri username)';
+  }
+  if (lower.includes('too many') || lower.includes('flood')) {
+    return 'So\'rovlar ko\'payib ketdi, birozdan so\'ng urinib ko\'ring';
+  }
+  return msg;
+}
+
 function extractImgSrc(photoHtml = '') {
   const m = String(photoHtml).match(/src="([^"]+)"/i) || String(photoHtml).match(/src=\\?"([^"\\]+)\\?"/i);
   if (!m) return '';
@@ -402,29 +428,27 @@ class FragmentService {
   /**
    * Qabul qiluvchi Telegram @username ni Fragment.com orqali tekshirish
    */
-  async checkTelegramUser(username, type = 'stars') {
-    const cleanUsername = String(username || '').replace(/^@/, '').trim();
+  async checkTelegramUser(username, type = 'stars', months = 3) {
+    const cleanUsername = cleanTelegramUsername(username);
     if (!cleanUsername || cleanUsername.length < 3) {
-      throw new Error('Username kamida 3 ta belgidan iborat bo\'lishi kerak');
+      return {
+        found: false,
+        error: 'Username kamida 3 ta belgidan iborat bo\'lishi kerak'
+      };
     }
+
+    const validMonths = [3, 6, 12].includes(Number(months)) ? Number(months) : 3;
 
     // 1. To'g'ridan-to'g'ri Fragment.com orqali tekshirish
     if (this.hasDirectCookies()) {
       const isPrem = type === 'premium';
       const method = isPrem ? 'searchPremiumGiftRecipient' : 'searchStarsRecipient';
       const params = isPrem
-        ? { query: cleanUsername, months: 3 }
+        ? { query: cleanUsername, months: validMonths }
         : { query: cleanUsername, quantity: '' };
       const referer = isPrem ? '/premium/gift' : '/stars/buy';
 
       const data = await this.apiRequest(method, params, referer);
-
-      if (data && data.error) {
-        return {
-          found: false,
-          error: data.error
-        };
-      }
 
       if (data && data.found && data.found.recipient) {
         return {
@@ -433,34 +457,72 @@ class FragmentService {
           name: decodeHtmlEntities(data.found.name || cleanUsername),
           recipient: data.found.recipient,
           avatar: extractImgSrc(data.found.photo),
-          myself: Boolean(data.found.myself)
+          myself: Boolean(data.found.myself),
+          premiumBlocked: false
+        };
+      }
+
+      // Agar Premium tekshiruvida xato chiqsa (masalan, userda allaqachon Premium bor),
+      // Stars qidiruvi orqali profilni aniqlab aniq ogohlantirish qaytaramiz
+      if (isPrem) {
+        const starCheck = await this.apiRequest(
+          'searchStarsRecipient',
+          { query: cleanUsername, quantity: '' },
+          '/stars/buy'
+        ).catch(() => null);
+
+        if (starCheck && starCheck.found && starCheck.found.recipient) {
+          const translatedWarn = translateFragmentError(data?.error);
+          return {
+            found: true,
+            username: cleanUsername,
+            name: decodeHtmlEntities(starCheck.found.name || cleanUsername),
+            recipient: starCheck.found.recipient,
+            avatar: extractImgSrc(starCheck.found.photo),
+            myself: Boolean(starCheck.found.myself),
+            premiumBlocked: Boolean(data?.error),
+            warning: data?.error ? translatedWarn : ''
+          };
+        }
+      }
+
+      if (data && data.error) {
+        return {
+          found: false,
+          error: translateFragmentError(data.error)
         };
       }
     }
 
     // 2. Zaxira sifatida fragment-api.uz orqali tekshirish
     if (config.fragment.apiUzKey) {
-      const res = await axios.post(
-        `${config.fragment.apiUzBaseUrl}/getInfo`,
-        { username: cleanUsername },
-        { headers: { 'X-API-Key': config.fragment.apiUzKey }, timeout: 10000 }
-      );
-      if (res.data?.ok && res.data?.result) {
-        const r = res.data.result;
-        return {
-          found: true,
-          username: r.username || cleanUsername,
-          name: r.name || cleanUsername,
-          recipient: r.username || cleanUsername,
-          avatar: r.photo || '',
-          isPremium: Boolean(r.is_premium)
-        };
-      }
+      try {
+        const res = await axios.post(
+          `${config.fragment.apiUzBaseUrl}/getInfo`,
+          { username: cleanUsername },
+          { headers: { 'X-API-Key': config.fragment.apiUzKey }, timeout: 10000 }
+        );
+        if (res.data?.ok && res.data?.result) {
+          const r = res.data.result;
+          return {
+            found: true,
+            username: r.username || cleanUsername,
+            name: r.name || cleanUsername,
+            recipient: r.username || cleanUsername,
+            avatar: r.photo || '',
+            isPremium: Boolean(r.is_premium),
+            premiumBlocked: Boolean(type === 'premium' && r.is_premium),
+            warning: (type === 'premium' && r.is_premium)
+              ? 'Bu foydalanuvchida Telegram Premium allaqachon faol'
+              : ''
+          };
+        }
+      } catch (e) {}
     }
 
     return {
       found: false,
-      error: 'Bunday Telegram foydalanuvchi topilmadi'
+      error: 'Bunday Telegram @username topilmadi'
     };
   }
 
@@ -742,7 +804,7 @@ class FragmentService {
    * ⭐️ Fragment.com orqali Telegram Stars sotib olish va yuborish
    */
   async buyStars({ username, quantity }) {
-    const cleanUsername = String(username || '').replace(/^@/, '').trim();
+    const cleanUsername = cleanTelegramUsername(username);
     const qty = Number(quantity);
 
     if (!cleanUsername) throw new Error('Telegram username kiritilmadi');
@@ -842,7 +904,7 @@ class FragmentService {
    * 💎 Fragment.com orqali Telegram Premium (3, 6, 12 oy) sotib olish va sovg'a qilish
    */
   async buyPremium({ username, months }) {
-    const cleanUsername = String(username || '').replace(/^@/, '').trim();
+    const cleanUsername = cleanTelegramUsername(username);
     const duration = Number(months);
 
     if (!cleanUsername) throw new Error('Telegram username kiritilmadi');

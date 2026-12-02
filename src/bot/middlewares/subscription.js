@@ -1,7 +1,8 @@
 const { Markup } = require('telegraf');
 const config = require('../../config');
-const repo = require('../../db/repository');
 const keyboards = require('../keyboards');
+const referralService = require('../../services/referralService');
+const { notifyAdminNewUser } = require('../../services/channelNotifier');
 
 /**
  * Foydalanuvchining kanalga a'zo ekanligini tekshirish
@@ -68,7 +69,13 @@ function subscriptionMiddleware(bot) {
       return next();
     }
 
-    // Agar a'zo bo'lmagan bo'lsa
+    // Agar a'zo bo'lmagan bo'lsa — agar /start ref_... bilan kirgan bo'lsa saqlab qolamiz
+    const incomingText = ctx.message?.text || '';
+    const refId = referralService.parseReferralCode(incomingText);
+    if (refId && ctx.from?.id && refId !== ctx.from.id) {
+      await referralService.savePendingReferral(ctx.from.id, refId).catch(() => {});
+    }
+
     const { text, kb } = getSubscriptionPrompt();
 
     if (ctx.callbackQuery) {
@@ -101,12 +108,16 @@ function registerSubscriptionHandler(bot) {
       await ctx.deleteMessage();
     } catch (e) {}
 
-    // Foydalanuvchini ro'yxatdan o'tkazish va asosiy menyuni ochish
-    const user = await repo.getOrCreateUser(
-      ctx.from.id,
-      ctx.from.username || '',
-      ctx.from.first_name || ''
-    );
+    // Foydalanuvchini ro'yxatdan o'tkazish va referral (agar mavjud bo'lsa) bog'lash
+    const regResult = await referralService.registerUserWithReferral({
+      telegramId: ctx.from.id,
+      username: ctx.from.username || '',
+      firstName: ctx.from.first_name || '',
+      bot
+    });
+    if (regResult.isNew) {
+      notifyAdminNewUser(bot, regResult.user);
+    }
     const isAdmin = ctx.from.id === config.adminId;
 
     const welcomeText = `👋 <b>Assalomu alaykum, ${ctx.from.first_name}!</b>\n\n` +
@@ -115,15 +126,9 @@ function registerSubscriptionHandler(bot) {
 
     await ctx.replyWithHTML(welcomeText, keyboards.mainMenu(isAdmin));
 
-    if (config.webappUrl && config.webappUrl.startsWith('https://')) {
-      const sep = config.webappUrl.includes('?') ? '&' : '?';
-      const personalUrl = `${config.webappUrl}${sep}uid=${ctx.from.id}&uname=${encodeURIComponent(ctx.from.username || '')}&fname=${encodeURIComponent(ctx.from.first_name || '')}`;
-      await ctx.replyWithHTML(
-        `📱 <b>SENSEY BOY Mini App:</b>`,
-        Markup.inlineKeyboard([
-          [Markup.button.webApp('🛍 Do\'konni ochish (WebApp)', personalUrl)]
-        ])
-      );
+    const webAppKb = keyboards.webAppMenu(ctx.from);
+    if (webAppKb) {
+      await ctx.replyWithHTML(`📱 <b>SENSEY BOY Mini App:</b>`, webAppKb);
     }
   });
 }

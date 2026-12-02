@@ -34,6 +34,26 @@ const keyboards = {
   },
 
   /**
+   * Stars & Do'kon va Bonus WebApp inline tugmalari
+   */
+  webAppMenu(from) {
+    if (!config.webappUrl || !config.webappUrl.startsWith('https://')) {
+      return null;
+    }
+    const sep = config.webappUrl.includes('?') ? '&' : '?';
+    const baseQuery = `uid=${from.id}&uname=${encodeURIComponent(from.username || '')}&fname=${encodeURIComponent(from.first_name || '')}`;
+    const storeUrl = `${config.webappUrl}${sep}${baseQuery}`;
+    const bonusUrl = `${storeUrl}&tab=bonus`;
+
+    return Markup.inlineKeyboard([
+      [
+        Markup.button.webApp('⭐️ Stars & Do\'kon', storeUrl),
+        Markup.button.webApp('🎁 Bonus', bonusUrl)
+      ]
+    ]);
+  },
+
+  /**
    * SMM platformalari tanlovi
    */
   smmPlatforms() {
@@ -224,6 +244,7 @@ const keyboards = {
    */
   adminMenu() {
     return Markup.inlineKeyboard([
+      [Markup.button.callback('📢 Xabar yuborish (Broadcast)', 'admin_broadcast_start')],
       [Markup.button.callback('📊 Umumiy statistika', 'admin_stats')],
       [Markup.button.callback('⭐️ Fragment.com & TON Hamyon', 'admin_fragment_status')],
       [

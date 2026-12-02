@@ -106,6 +106,48 @@ async function initDatabase() {
       remains TEXT,
       created_at TIMESTAMPTZ DEFAULT NOW()
     );
+
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS referred_by BIGINT;
+
+    CREATE TABLE IF NOT EXISTS pending_referrals (
+      referred_id BIGINT PRIMARY KEY,
+      referrer_id BIGINT NOT NULL,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS referrals (
+      id SERIAL PRIMARY KEY,
+      referrer_id BIGINT NOT NULL REFERENCES users(telegram_id),
+      referred_id BIGINT NOT NULL UNIQUE REFERENCES users(telegram_id),
+      status TEXT NOT NULL DEFAULT 'registered',
+      signup_bonus_status TEXT NOT NULL DEFAULT 'pending',
+      signup_bonus_tx_id BIGINT,
+      stars_bonus_status TEXT NOT NULL DEFAULT 'pending',
+      stars_order_code TEXT,
+      stars_bonus_tx_id BIGINT,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      stars_completed_at TIMESTAMPTZ,
+      CONSTRAINT chk_no_self_referral CHECK (referrer_id <> referred_id)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_referrals_referrer_id ON referrals(referrer_id);
+    CREATE INDEX IF NOT EXISTS idx_referrals_stars_status ON referrals(stars_bonus_status);
+
+    CREATE TABLE IF NOT EXISTS bonus_transactions (
+      id SERIAL PRIMARY KEY,
+      unique_key TEXT NOT NULL UNIQUE,
+      user_id BIGINT NOT NULL REFERENCES users(telegram_id),
+      referred_id BIGINT REFERENCES users(telegram_id),
+      referral_id INTEGER REFERENCES referrals(id),
+      bonus_type TEXT NOT NULL,
+      amount_uzs BIGINT NOT NULL,
+      reason TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'completed',
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_bonus_tx_user_id ON bonus_transactions(user_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_bonus_tx_referral_id ON bonus_transactions(referral_id);
   `);
 
   initialized = true;

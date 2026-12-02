@@ -1,3 +1,4 @@
+const { Markup } = require('telegraf');
 const keyboards = require('../keyboards');
 const repo = require('../../db/repository');
 const resellerApi = require('../../services/resellerApi');
@@ -14,11 +15,13 @@ function registerAdminHandlers(bot) {
     if (ctx.from.id !== config.adminId) {
       return ctx.reply('Kechirasiz, siz admin emassiz.');
     }
+    broadcastState.delete(ctx.from.id);
 
     const text = `👑 <b>Admin boshqaruv paneli:</b>\n\n` +
       `Quyidagi bo'limlardan birini tanlang yoki komandalardan foydalaning:\n` +
+      `• <b>📢 Xabar yuborish (Broadcast)</b> — Barcha foydalanuvchilarga matn, rasm, video yuborish\n` +
       `• <code>/addbalance &lt;user_id&gt; &lt;summa&gt;</code> — Foydalanuvchiga balans qo'shish\n` +
-      `• <code>/broadcast &lt;xabar matni&gt;</code> — Barcha foydalanuvchilarga xabar yuborish`;
+      `• <code>/broadcast</code> — Ommaviy xabar yuborish rejimi`;
 
     await ctx.replyWithHTML(text, keyboards.adminMenu());
   });
@@ -388,30 +391,269 @@ function registerAdminHandlers(bot) {
     }
   });
 
-  // Ommaviy xabar yuborish (broadcast)
+  // =========================================================
+  // Ommaviy xabar yuborish (Interactive Telegram Broadcast)
+  // =========================================================
+  const broadcastState = new Map();
+  let isBroadcastRunning = false;
+
+  function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  function hasWebAppButtonUrl() {
+    return Boolean(config.webappUrl && config.webappUrl.startsWith('https://'));
+  }
+
+  function getBroadcastReplyMarkup(includeShopBtn) {
+    if (!includeShopBtn || !hasWebAppButtonUrl()) return undefined;
+    return {
+      inline_keyboard: [
+        [{ text: '⭐️ Do\'konni ochish', web_app: { url: config.webappUrl } }]
+      ]
+    };
+  }
+
+  function buildBroadcastConfirmKeyboard(draft) {
+    const canAttachBtn = hasWebAppButtonUrl();
+    const rows = [];
+    if (canAttachBtn) {
+      rows.push([
+        Markup.button.callback(
+          `🛍 Do'kon tugmasi: ${draft.includeShopBtn ? '✅ Yoqilgan' : '❌ O\'chirilgan'}`,
+          'admin_broadcast_toggle_btn'
+        )
+      ]);
+    }
+    rows.push([Markup.button.callback('✅ Tasdiqlash va yuborish', 'admin_broadcast_confirm')]);
+    rows.push([
+      Markup.button.callback('🔄 Boshqa xabar kiritish', 'admin_broadcast_start'),
+      Markup.button.callback('❌ Bekor qilish', 'admin_broadcast_cancel')
+    ]);
+    return Markup.inlineKeyboard(rows);
+  }
+
+  async function sendBroadcastPreview(ctx, draft) {
+    const userIds = await repo.getAllUserIds();
+    const replyMarkup = getBroadcastReplyMarkup(draft.includeShopBtn);
+
+    await ctx.reply('👁 <b>Xabar ko‘rinishi (Preview):</b>', { parse_mode: 'HTML' });
+
+    if (draft.mode === 'copy') {
+      await bot.telegram.copyMessage(ctx.chat.id, draft.chatId, draft.messageId, {
+        ...(replyMarkup ? { reply_markup: replyMarkup } : {})
+      });
+    } else {
+      await ctx.reply(draft.text, {
+        parse_mode: 'HTML',
+        ...(replyMarkup ? { reply_markup: replyMarkup } : {})
+      });
+    }
+
+    await ctx.replyWithHTML(
+      `📢 <b>Yuborishga tayyormisiz?</b>\n\n` +
+      `👥 Qabul qiluvchilar: <b>${userIds.length} ta</b> foydalanuvchi`,
+      buildBroadcastConfirmKeyboard(draft)
+    );
+  }
+
+  async function enterBroadcastWaitMode(ctx) {
+    if (isBroadcastRunning) {
+      return ctx.reply('⏳ Hozir oldingi broadcast yuborilmoqda. Tugashini kuting.');
+    }
+    broadcastState.set(ctx.from.id, {
+      step: 'awaiting_message',
+      includeShopBtn: hasWebAppButtonUrl()
+    });
+    await ctx.replyWithHTML(
+      `📢 <b>Barcha foydalanuvchilarga xabar yuborish</b>\n\n` +
+      `Endi menga yuboriladigan xabarni tashlang:\n` +
+      `• Matn (oddiy yoki formatlangan)\n` +
+      `• Rasm, video, GIF (izohi bilan)\n` +
+      `• Ovozli xabar, hujjat yoki stiker\n\n` +
+      `<i>Yuborishdan oldin xabar ko‘rinishini (Preview) ko‘rsataman va tasdiq so‘rayman.</i>`,
+      Markup.inlineKeyboard([
+        [Markup.button.callback('❌ Bekor qilish', 'admin_broadcast_cancel')]
+      ])
+    );
+  }
+
+  bot.action('admin_broadcast_start', async (ctx) => {
+    if (ctx.from.id !== config.adminId) return;
+    await ctx.answerCbQuery();
+    await enterBroadcastWaitMode(ctx);
+  });
+
+  bot.action('admin_broadcast_cancel', async (ctx) => {
+    if (ctx.from.id !== config.adminId) return;
+    broadcastState.delete(ctx.from.id);
+    await ctx.answerCbQuery('Bekor qilindi');
+    await ctx.editMessageText('❌ Xabar yuborish (Broadcast) bekor qilindi.').catch(async () => {
+      await ctx.reply('❌ Xabar yuborish bekor qilindi.');
+    });
+  });
+
+  bot.action('admin_broadcast_toggle_btn', async (ctx) => {
+    if (ctx.from.id !== config.adminId) return;
+    const draft = broadcastState.get(ctx.from.id);
+    if (!draft || draft.step !== 'confirm') {
+      return ctx.answerCbQuery('Avval xabarni yuboring', { show_alert: true });
+    }
+    draft.includeShopBtn = !draft.includeShopBtn;
+    broadcastState.set(ctx.from.id, draft);
+    await ctx.answerCbQuery(draft.includeShopBtn ? 'Do\'kon tugmasi yoqildi' : 'Tugma o\'chirildi');
+    await ctx.editMessageReplyMarkup(buildBroadcastConfirmKeyboard(draft).reply_markup).catch(() => {});
+  });
+
+  bot.action('admin_broadcast_confirm', async (ctx) => {
+    if (ctx.from.id !== config.adminId) return;
+    const draft = broadcastState.get(ctx.from.id);
+    if (!draft || draft.step !== 'confirm') {
+      return ctx.answerCbQuery('Yuboriladigan xabar topilmadi', { show_alert: true });
+    }
+    if (isBroadcastRunning) {
+      return ctx.answerCbQuery('⏳ Broadcast allaqachon ketmoqda', { show_alert: true });
+    }
+
+    isBroadcastRunning = true;
+    broadcastState.delete(ctx.from.id);
+    await ctx.answerCbQuery('🚀 Yuborish boshlandi!');
+
+    const startTime = Date.now();
+    try {
+      const userIds = await repo.getAllUserIds();
+      const total = userIds.length;
+      const replyMarkup = getBroadcastReplyMarkup(draft.includeShopBtn);
+
+      const statusMsg = await ctx.editMessageText(
+        `📤 <b>Xabar yuborilmoqda...</b>\n👥 Jami: <b>${total}</b> ta foydalanuvchi`,
+        { parse_mode: 'HTML' }
+      ).catch(async () => ctx.replyWithHTML(`📤 <b>Xabar yuborilmoqda...</b>\n👥 Jami: <b>${total}</b> ta`));
+
+      let sentCount = 0;
+      let blockedCount = 0;
+      let errorCount = 0;
+
+      for (let i = 0; i < total; i++) {
+        const uid = userIds[i];
+        const sendOne = async () => {
+          if (draft.mode === 'copy') {
+            return bot.telegram.copyMessage(uid, draft.chatId, draft.messageId, {
+              ...(replyMarkup ? { reply_markup: replyMarkup } : {})
+            });
+          }
+          return bot.telegram.sendMessage(uid, draft.text, {
+            parse_mode: 'HTML',
+            ...(replyMarkup ? { reply_markup: replyMarkup } : {})
+          });
+        };
+
+        try {
+          await sendOne();
+          sentCount++;
+        } catch (err) {
+          const code = err?.response?.error_code;
+          const retryAfter = err?.response?.parameters?.retry_after;
+          if (code === 429 && retryAfter) {
+            await sleep((Number(retryAfter) + 1) * 1000);
+            try {
+              await sendOne();
+              sentCount++;
+            } catch (retryErr) {
+              if (retryErr?.response?.error_code === 403) blockedCount++;
+              else errorCount++;
+            }
+          } else if (code === 403 || /blocked|deactivated|chat not found/i.test(err?.message || '')) {
+            blockedCount++;
+          } else {
+            errorCount++;
+          }
+        }
+
+        if ((i + 1) % 25 === 0 && i + 1 < total && statusMsg?.message_id) {
+          await bot.telegram.editMessageText(
+            ctx.chat.id,
+            statusMsg.message_id,
+            null,
+            `📤 <b>Yuborilmoqda:</b> ${i + 1} / ${total}\n✅ Yetkazildi: ${sentCount} • 🚫 Bloklagan: ${blockedCount}`,
+            { parse_mode: 'HTML' }
+          ).catch(() => {});
+        }
+
+        await sleep(42);
+      }
+
+      const elapsedSec = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+      const reportText =
+        `✅ <b>Ommaviy xabar yuborish yakunlandi!</b>\n\n` +
+        `👥 <b>Jami foydalanuvchi:</b> ${total} ta\n` +
+        `📨 <b>Muvaffaqiyatli yetkazildi:</b> ${sentCount} ta\n` +
+        `🚫 <b>Botni bloklagan / o'chirilgan:</b> ${blockedCount} ta\n` +
+        (errorCount > 0 ? `⚠️ <b>Boshqa xatolar:</b> ${errorCount} ta\n` : '') +
+        `⏱ <b>Sarflangan vaqt:</b> ${elapsedSec} soniya`;
+
+      if (statusMsg?.message_id) {
+        await bot.telegram.editMessageText(ctx.chat.id, statusMsg.message_id, null, reportText, { parse_mode: 'HTML' })
+          .catch(() => ctx.replyWithHTML(reportText));
+      } else {
+        await ctx.replyWithHTML(reportText);
+      }
+    } finally {
+      isBroadcastRunning = false;
+    }
+  });
+
   bot.command('broadcast', async (ctx) => {
     if (ctx.from.id !== config.adminId) return;
 
-    const messageText = ctx.message.text.replace('/broadcast', '').trim();
+    const messageText = String(ctx.message?.text || '').replace(/^\/broadcast(@\w+)?/i, '').trim();
     if (!messageText) {
-      return ctx.reply('Xabar matnini kiriting. Masalan:\n/broadcast Bugun barcha obunalarga 20% chegirma!');
+      return enterBroadcastWaitMode(ctx);
     }
 
-    const userIds = await repo.getAllUserIds();
-    let sentCount = 0;
+    const draft = {
+      step: 'confirm',
+      mode: 'text',
+      text: messageText,
+      includeShopBtn: hasWebAppButtonUrl()
+    };
+    broadcastState.set(ctx.from.id, draft);
+    await sendBroadcastPreview(ctx, draft);
+  });
 
-    await ctx.reply(`📢 Xabar yuborish boshlandi. Jami: ${userIds.length} ta foydalanuvchi...`);
+  // Admin broadcast kutilayotgan xabarni ushlab olish (matn, rasm, video, stiker...)
+  bot.command('cancel', async (ctx) => {
+    if (ctx.from?.id !== config.adminId) return;
+    if (broadcastState.has(ctx.from.id)) {
+      broadcastState.delete(ctx.from.id);
+      return ctx.reply('❌ Xabar yuborish (Broadcast) bekor qilindi.');
+    }
+  });
 
-    for (const uid of userIds) {
-      try {
-        await bot.telegram.sendMessage(uid, messageText, { parse_mode: 'HTML' });
-        sentCount++;
-        // Telegram flood limitdan saqlanish
-        await new Promise(r => setTimeout(r, 40));
-      } catch (e) {}
+  bot.on('message', async (ctx, next) => {
+    if (ctx.chat?.type !== 'private' || ctx.from?.id !== config.adminId) {
+      return next();
+    }
+    const state = broadcastState.get(ctx.from.id);
+    if (!state || state.step !== 'awaiting_message') {
+      return next();
     }
 
-    await ctx.reply(`✅ Xabar muvaffaqiyatli yetkazildi: ${sentCount} ta foydalanuvchiga.`);
+    const txt = ctx.message?.text || '';
+    if (txt === '👑 Admin Boshqaruv' || txt.startsWith('/')) {
+      broadcastState.delete(ctx.from.id);
+      return next();
+    }
+
+    const draft = {
+      step: 'confirm',
+      mode: 'copy',
+      chatId: ctx.chat.id,
+      messageId: ctx.message.message_id,
+      includeShopBtn: hasWebAppButtonUrl()
+    };
+    broadcastState.set(ctx.from.id, draft);
+    await sendBroadcastPreview(ctx, draft);
   });
 }
 
