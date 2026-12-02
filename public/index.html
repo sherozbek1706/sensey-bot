@@ -1867,12 +1867,23 @@
 
       <!-- MODUL 4: Do'kondagi barcha savdolar -->
       <div id="adminModOrders" style="display:none;">
+        <div class="pill-row" id="adminOrdPeriodPills">
+          <button type="button" class="filter-pill active" data-aordp="today" onclick="selectAdminOrderPeriod('today')">📅 Bugungi</button>
+          <button type="button" class="filter-pill" data-aordp="yesterday" onclick="selectAdminOrderPeriod('yesterday')">📆 Kechagi</button>
+          <button type="button" class="filter-pill" data-aordp="week" onclick="selectAdminOrderPeriod('week')">🗓 1 haftalik</button>
+          <button type="button" class="filter-pill" data-aordp="month" onclick="selectAdminOrderPeriod('month')">📊 1 oylik</button>
+          <button type="button" class="filter-pill" data-aordp="all" onclick="selectAdminOrderPeriod('all')">📋 Umumiy</button>
+        </div>
+
         <div class="pill-row" id="adminOrdFilterPills">
           <button type="button" class="filter-pill active" data-aordf="all" onclick="selectAdminOrderFilter('all')">Barchasi</button>
           <button type="button" class="filter-pill" data-aordf="stars">⭐️ Stars</button>
           <button type="button" class="filter-pill" data-aordf="ai">🤖 Obunalar</button>
           <button type="button" class="filter-pill" data-aordf="smm">🚀 Nakrutka</button>
         </div>
+
+        <div id="adminOrdersPeriodSummary" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:14px;"></div>
+
         <div id="adminOrdersList" class="stars-grid"></div>
       </div>
     </section>
@@ -4075,8 +4086,26 @@
       }).join('');
     }
 
+    let adminOrderPeriod = 'today';
+
+    function selectAdminOrderPeriod(p) {
+      adminOrderPeriod = p;
+      document.querySelectorAll('#adminOrdPeriodPills .filter-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.aordp === p);
+      });
+      renderAdminOrders();
+    }
+
+    function toTashkentDateStr(dateVal) {
+      const d = new Date(dateVal);
+      if (isNaN(d.getTime())) return '';
+      const uz = new Date(d.getTime() + 5 * 60 * 60 * 1000);
+      return uz.toISOString().slice(0, 10);
+    }
+
     function renderAdminOrders() {
       const container = document.getElementById('adminOrdersList');
+      const sumEl = document.getElementById('adminOrdersPeriodSummary');
       if (!adminDataCache || !container) return;
       const rec = adminDataCache.recentOrders || {};
       const items = [];
@@ -4090,28 +4119,89 @@
       });
 
       items.sort((a, b) => new Date(b.date) - new Date(a.date));
-      const list = items.filter(it => adminOrderFilter === 'all' || it.kind === adminOrderFilter);
+
+      const nowMs = Date.now();
+      const todayStr = toTashkentDateStr(nowMs);
+      const yesterdayStr = toTashkentDateStr(nowMs - 24 * 60 * 60 * 1000);
+
+      const list = items.filter(it => {
+        if (adminOrderFilter !== 'all' && it.kind !== adminOrderFilter) return false;
+        if (adminOrderPeriod === 'all') return true;
+        const tMs = new Date(it.date).getTime();
+        if (adminOrderPeriod === 'today') return toTashkentDateStr(it.date) === todayStr;
+        if (adminOrderPeriod === 'yesterday') return toTashkentDateStr(it.date) === yesterdayStr;
+        if (adminOrderPeriod === 'week') return (nowMs - tMs) <= 7 * 24 * 60 * 60 * 1000;
+        if (adminOrderPeriod === 'month') return (nowMs - tMs) <= 30 * 24 * 60 * 60 * 1000;
+        return true;
+      });
+
+      let sumRevenue = 0;
+      let sumCost = 0;
+      let sumProfit = 0;
+      list.forEach(it => {
+        const o = it.raw;
+        const rev = Number(o.total_uzs || 0);
+        const cost = Number(o.cost_uzs || 0);
+        const prof = o.profit_uzs !== undefined && o.profit_uzs !== null ? Number(o.profit_uzs) : (rev - cost);
+        sumRevenue += rev;
+        sumCost += cost;
+        sumProfit += prof;
+      });
+
+      if (sumEl) {
+        sumEl.innerHTML = `
+          <div class="admin-kpi-card" style="padding:10px 10px;">
+            <span class="admin-kpi-label" style="font-size:10.5px;">💵 Savdo (${list.length})</span>
+            <span class="admin-kpi-val" style="font-size:13.5px;">${formatUzs(sumRevenue)}</span>
+          </div>
+          <div class="admin-kpi-card" style="padding:10px 10px;">
+            <span class="admin-kpi-label" style="font-size:10.5px;">📉 Xarajat</span>
+            <span class="admin-kpi-val" style="font-size:13.5px;">${formatUzs(sumCost)}</span>
+          </div>
+          <div class="admin-kpi-card" style="padding:10px 10px;">
+            <span class="admin-kpi-label" style="font-size:10.5px;">💰 Sof foyda</span>
+            <span class="admin-kpi-val" style="font-size:13.5px; color:var(--success);">+${formatUzs(sumProfit)}</span>
+          </div>
+        `;
+      }
 
       if (list.length === 0) {
-        container.innerHTML = '<div class="empty-state">Savdolar topilmadi</div>';
+        container.innerHTML = '<div class="empty-state">Bu davr uchun savdolar topilmadi</div>';
         return;
       }
 
       container.innerHTML = list.map(it => {
         const o = it.raw;
         const kindBadge = it.kind === 'stars' ? '⭐️ Stars' : it.kind === 'smm' ? '🚀 Nakrutka' : '🤖 Obuna';
+        const rev = Number(o.total_uzs || 0);
+        const cost = Number(o.cost_uzs || 0);
+        const prof = o.profit_uzs !== undefined && o.profit_uzs !== null ? Number(o.profit_uzs) : (rev - cost);
+        const timeStr = (o.created_at || '').slice(0, 16).replace('T', ' ');
         return `
-          <div class="star-pkg-card" style="cursor:default;">
+          <div class="star-pkg-card" style="cursor:default; flex-direction:column; align-items:stretch; gap:9px;">
             <div class="item-info">
-              <div class="item-badges" style="margin-bottom:3px;">
+              <div class="item-badges" style="margin-bottom:4px;">
                 <span class="badge platform" style="padding:1px 6px; font-size:10px;">${kindBadge}</span>
                 <span class="badge stock-ok" style="padding:1px 6px; font-size:10px;">${o.status || 'Done'}</span>
-                <span class="item-unit" style="display:inline;">${(o.created_at || '').slice(0, 16)}</span>
+                <span class="item-unit" style="display:inline;">${timeStr}</span>
               </div>
-              <div class="item-title" style="font-size:13.5px;">${o.service_name}</div>
+              <div class="item-title" style="font-size:13.5px; font-weight:700;">${o.service_name}</div>
               <div class="item-sub" style="font-size:11.5px;">👤 ${o.first_name || 'Mijoz'} ${o.username ? '(@' + o.username + ')' : ''} • ID: ${o.user_id}</div>
             </div>
-            <strong style="font-size:13.5px; color:var(--text-primary); flex-shrink:0;">${formatUzs(o.total_uzs)}</strong>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; padding-top:8px; border-top:1px solid var(--border-hairline);">
+              <div style="background:var(--bg-subtle); border-radius:9px; padding:6px 8px;">
+                <div style="font-size:10px; color:var(--text-muted);">💵 Sotildi</div>
+                <div style="font-size:12px; font-weight:800; color:var(--text-primary);">${formatUzs(rev)}</div>
+              </div>
+              <div style="background:var(--bg-subtle); border-radius:9px; padding:6px 8px;">
+                <div style="font-size:10px; color:var(--text-muted);">📉 Xarajat</div>
+                <div style="font-size:12px; font-weight:800; color:var(--text-secondary);">${formatUzs(cost)}</div>
+              </div>
+              <div style="background:var(--success-soft); border-radius:9px; padding:6px 8px;">
+                <div style="font-size:10px; color:var(--success);">💰 Foyda</div>
+                <div style="font-size:12px; font-weight:800; color:var(--success);">+${formatUzs(prof)}</div>
+              </div>
+            </div>
           </div>
         `;
       }).join('');

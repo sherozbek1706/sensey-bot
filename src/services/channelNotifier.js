@@ -1,16 +1,18 @@
 const config = require('../config');
+const repo = require('../db/repository');
 const catalogService = require('./catalogService');
 const smmService = require('./smmService');
 
 /**
- * Xaridor ismini qisman yashirib chiroyli formatlash (Maxfiylik uchun)
- * Masalan: "Ali" -> "A**", "Sherozbek" -> "Sh*****"
+ * Xaridor ismini qisman yashirish ("Sherozbek" -> "She****")
  */
 function maskName(name) {
-  if (!name) return 'Foydalanuvchi';
-  const clean = name.trim();
-  if (clean.length <= 2) return clean[0] + '*';
-  return clean.substring(0, 2) + '*'.repeat(Math.min(clean.length - 2, 5));
+  if (!name) return 'Mijoz';
+  const clean = String(name).trim();
+  const chars = Array.from(clean);
+  if (chars.length <= 2) return chars[0] + '****';
+  if (chars.length === 3) return chars.slice(0, 2).join('') + '****';
+  return chars.slice(0, 3).join('') + '****';
 }
 
 function escapeHtml(str) {
@@ -20,8 +22,25 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;');
 }
 
+function formatItemLine(order) {
+  const safeName = escapeHtml(order.serviceName);
+  if (order.type === 'stars') {
+    if (String(order.serviceName || '').toLowerCase().includes('premium')) {
+      return `💎 <b>${safeName}</b>`;
+    }
+    if (Number(order.quantity) > 1) {
+      return `⭐️ <b>${Number(order.quantity).toLocaleString()} ta Telegram Stars</b>`;
+    }
+    return `⭐️ <b>${safeName}</b>`;
+  }
+  if (order.type === 'smm') {
+    return `🚀 <b>${Number(order.quantity).toLocaleString()} ta — ${safeName}</b>`;
+  }
+  return `🤖 <b>${safeName}</b>`;
+}
+
 /**
- * Sotuvlar kanaliga har bir xarid haqida chiroyli bildirishnoma yuborish
+ * Sotuvlar kanaliga har bir xarid haqida bildirishnoma yuborish
  */
 async function notifySalesChannel(bot, order) {
   if (!config.salesChannelId) {
@@ -34,44 +53,28 @@ async function notifySalesChannel(bot, order) {
   }
 
   try {
-    let text = '';
-    const dateStr = new Date().toLocaleString('uz-UZ', { timeZone: 'Asia/Tashkent' });
+    const todayCount = await repo.getTodayTotalOrdersCount().catch(() => 1);
+    const orderNum = todayCount > 0 ? todayCount : 1;
     const maskedUser = escapeHtml(maskName(order.customerName));
-    const safeService = escapeHtml(order.serviceName);
+    const itemLine = formatItemLine(order);
+    const priceStr = smmService.formatUzs(order.totalUzs || 0);
 
-    if (order.type === 'ai') {
-      text = `🎉 <b>Yangi xarid amalga oshirildi!</b>\n\n` +
-        `📦 <b>Mahsulot:</b> ${safeService}\n` +
-        `💰 <b>Narxi:</b> ${catalogService.formatUzs(order.totalUzs)}\n` +
-        `🔢 <b>Buyurtma kodi:</b> <code>${order.orderCode}</code>\n` +
-        `👤 <b>Xaridor:</b> ${maskedUser}\n` +
-        `⏱ <b>Vaqti:</b> ${dateStr}\n\n` +
-        `⚡️ <i>Litsenziya 1 soniyada avtomatik yetkazildi.</i>\n` +
-        `🤖 <b>Xarid qilish uchun:</b> @senseyboybot`;
-    } else if (order.type === 'stars') {
-      text = `⭐️ <b>Yangi Stars / Premium xaridi!</b>\n\n` +
-        `📦 <b>Paket:</b> ${safeService}\n` +
-        `💰 <b>Narxi:</b> ${smmService.formatUzs(order.totalUzs)}\n` +
-        `🔢 <b>Buyurtma kodi:</b> <code>${order.orderCode}</code>\n` +
-        `👤 <b>Xaridor:</b> ${maskedUser}\n` +
-        `⏱ <b>Vaqti:</b> ${dateStr}\n\n` +
-        `⚡️ <i>Avtomatik ravishda yetkazildi.</i>\n` +
-        `🤖 <b>Xarid qilish uchun:</b> @senseyboybot`;
-    } else if (order.type === 'smm') {
-      text = `🚀 <b>Yangi SMM Nakrutka buyurtmasi!</b>\n\n` +
-        `📦 <b>Xizmat:</b> ${safeService}\n` +
-        `🔢 <b>Miqdori:</b> ${Number(order.quantity).toLocaleString()} dona\n` +
-        `💰 <b>Narxi:</b> ${smmService.formatUzs(order.totalUzs)}\n` +
-        `🔢 <b>Buyurtma kodi:</b> <code>${order.orderCode}</code>\n` +
-        `👤 <b>Buyurtmachi:</b> ${maskedUser}\n` +
-        `⏱ <b>Vaqti:</b> ${dateStr}\n\n` +
-        `⚡️ <i>Buyurtma qabul qilindi va ijro etilmoqda.</i>\n` +
-        `🤖 <b>Buyurtma berish uchun:</b> @senseyboybot`;
-    }
+    const text =
+      `🔥 <b>Yangi buyurtma</b> — <i>bugungi ${orderNum}-buyurtma</i>\n\n` +
+      `${itemLine}\n` +
+      `💰 <b>${priceStr}</b>\n` +
+      `👤 <b>Xaridor:</b> ${maskedUser}`;
 
-    if (text) {
-      await bot.telegram.sendMessage(config.salesChannelId, text, { parse_mode: 'HTML' });
-    }
+    const directShopUrl = (process.env.MINIAPP_DIRECT_URL || 'https://t.me/senseyboybot?startapp').trim();
+
+    await bot.telegram.sendMessage(config.salesChannelId, text, {
+      parse_mode: 'HTML',
+      reply_markup: {
+        inline_keyboard: [[
+          { text: '🛍 Do\'kon', url: directShopUrl }
+        ]]
+      }
+    });
   } catch (err) {
     console.warn(`[SalesChannelNotifier] Xabar yuborishda xatolik (${config.salesChannelId}):`, err.message);
   }

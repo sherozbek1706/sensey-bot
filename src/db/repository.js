@@ -304,6 +304,18 @@ class Repository {
   }
 
   /**
+   * Bugungi jami buyurtmalar soni (Toshkent vaqti bilan — kanal xabari uchun)
+   */
+  async getTodayTotalOrdersCount() {
+    const tzNow = "(NOW() AT TIME ZONE 'Asia/Tashkent')::date";
+    const [oRes, sRes] = await Promise.all([
+      db.query(`SELECT COUNT(*)::int AS c FROM orders WHERE (created_at AT TIME ZONE 'Asia/Tashkent')::date = ${tzNow}`),
+      db.query(`SELECT COUNT(*)::int AS c FROM smm_orders WHERE (created_at AT TIME ZONE 'Asia/Tashkent')::date = ${tzNow}`)
+    ]);
+    return (oRes.rows[0]?.c || 0) + (sRes.rows[0]?.c || 0);
+  }
+
+  /**
    * Admin uchun umumiy statistika
    */
   async getBotStats() {
@@ -408,20 +420,20 @@ class Repository {
         ORDER BY u.created_at DESC
       `),
       db.query(`
-        SELECT o.id, o.order_code, o.user_id, o.service_id, o.service_name, o.quantity, o.total_uzs, o.status, o.created_at,
+        SELECT o.id, o.order_code, o.user_id, o.service_id, o.service_name, o.quantity, o.total_uzs, o.cost_usd, o.status, o.created_at,
                u.first_name, u.username
         FROM orders o
         LEFT JOIN users u ON u.telegram_id = o.user_id
         ORDER BY o.created_at DESC
-        LIMIT 30
+        LIMIT 300
       `),
       db.query(`
-        SELECT s.id, s.order_code, s.user_id, s.service_id, s.seensms_order_id, s.service_name, s.quantity, s.total_uzs, s.profit_uzs, s.status, s.created_at,
+        SELECT s.id, s.order_code, s.user_id, s.service_id, s.seensms_order_id, s.service_name, s.quantity, s.total_uzs, s.cost_uzs, s.profit_uzs, s.status, s.created_at,
                u.first_name, u.username
         FROM smm_orders s
         LEFT JOIN users u ON u.telegram_id = s.user_id
         ORDER BY s.created_at DESC
-        LIMIT 30
+        LIMIT 300
       `)
     ]);
 

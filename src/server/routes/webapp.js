@@ -885,7 +885,17 @@ router.get('/admin/dashboard', async (req, res) => {
       },
       deposits,
       users: allUsers,
-      recentOrders
+      recentOrders: {
+        ai: (recentOrders?.ai || []).map(o => {
+          const costUzs = Math.round(Number(o.cost_usd || 0) * usdRate);
+          return {
+            ...o,
+            cost_uzs: costUzs,
+            profit_uzs: Number(o.total_uzs || 0) - costUzs
+          };
+        }),
+        smm: recentOrders?.smm || []
+      }
     });
   } catch (err) {
     console.error('[WebApp Admin Dashboard Error]:', err);
