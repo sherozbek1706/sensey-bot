@@ -15,11 +15,13 @@ class Repository {
       `);
       insertStmt.run(telegramId, username, firstName);
       user = findStmt.get(telegramId);
+      if (user) user.isNew = true;
       if (typeof db.saveSnapshot === 'function') db.saveSnapshot();
-    } else if (username && user.username !== username) {
-      // Username yangilangan bo'lsa yangilab qo'yish
+    } else if ((username && user.username !== username) || (firstName && user.first_name !== firstName)) {
+      // Username yoki ism yangilangan bo'lsa yangilab qo'yish
       db.prepare('UPDATE users SET username = ?, first_name = ? WHERE telegram_id = ?')
-        .run(username, firstName, telegramId);
+        .run(username || user.username, firstName || user.first_name, telegramId);
+      user = findStmt.get(telegramId);
       if (typeof db.saveSnapshot === 'function') db.saveSnapshot();
     }
 

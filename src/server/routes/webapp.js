@@ -8,7 +8,7 @@ const seenSmsApi = require('../../services/seenSmsApi');
 const fragmentService = require('../../services/fragmentService');
 const mirpayService = require('../../services/mirpayService');
 const { createMirpayDeposit, checkAndSyncMirpayDeposit } = require('../../services/mirpayDeposit');
-const { notifySalesChannel } = require('../../services/channelNotifier');
+const { notifySalesChannel, notifyAdminNewUser } = require('../../services/channelNotifier');
 const keyboards = require('../../bot/keyboards');
 const config = require('../../config');
 const db = require('../../db');
@@ -47,6 +47,9 @@ router.get('/init', (req, res) => {
     const firstName = req.query.first_name || 'Foydalanuvchi';
 
     const user = repo.getOrCreateUser(userId, username, firstName);
+    if (user?.isNew && req.bot) {
+      notifyAdminNewUser(req.bot, user);
+    }
 
     res.json({
       success: true,
@@ -777,6 +780,282 @@ router.post('/buy/stars', async (req, res) => {
   } catch (err) {
     console.error('[WebApp Buy Stars Error]:', err);
     res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * 11. Admin Dashboard (Faqat ADMIN_ID uchun)
+ */
+function isAdminUser(userId) {
+  return Number(userId) > 0 && Number(userId) === Number(config.adminId);
+}
+
+router.get('/admin/dashboard', async (req, res) => {
+  try {
+    const userId = Number(req.query.user_id);
+    if (!isAdminUser(userId)) {
+      return res.status(403).json({ error: 'Ruxsat yo\'q (Faqat Admin)' });
+    }
+
+    const stats = repo.getBotStats();
+
+    const periodAgg = (sqlWhere) => {
+      const o = db.prepare(`SELECT COUNT(*) as c, COALESCE(SUM(total_uzs), 0) as s FROM orders WHERE ${sqlWhere}`).get();
+      const sm = db.prepare(`SELECT COUNT(*) as c, COALESCE(SUM(total_uzs), 0) as s FROM smm_orders WHERE ${sqlWhere}`).get();
+      return {
+        count: (o?.c || 0) + (sm?.c || 0),
+        turnoverUzs: (o?.s || 0) + (sm?.s || 0)
+      };
+    };
+
+    const todayAgg = periodAgg("date(created_at) = date('now')");
+    const weekAgg = periodAgg("datetime(created_at) >= datetime('now', '-7 days')");
+    const monthAgg = periodAgg("datetime(created_at) >= datetime('now', '-30 days')");
+
+    const starsAgg = db.prepare(`
+      SELECT COUNT(*) as count, COALESCE(SUM(total_uzs), 0) as turnover
+      FROM orders WHERE service_id IN ('99998', '99999')
+    `).get();
+
+    const aiOnlyAgg = db.prepare(`
+      SELECT COUNT(*) as count, COALESCE(SUM(total_uzs), 0) as turnover
+      FROM orders WHERE service_id NOT IN ('99998', '99999')
+    `).get();
+
+    const depSummary = db.prepare(`
+      SELECT
+        SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as confirmedCount,
+        COALESCE(SUM(CASE WHEN status = 'completed' THEN amount_uzs ELSE 0 END), 0) as confirmedUzs,
+        SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pendingCount,
+        SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) as rejectedCount
+      FROM transactions WHERE type = 'deposit'
+    `).get();
+
+    const deposits = db.prepare(`
+      SELECT t.id, t.user_id, t.amount_uzs, t.payment_method, t.status, t.details, t.created_at,
+             u.first_name, u.username
+      FROM transactions t
+      LEFT JOIN users u ON u.telegram_id = t.user_id
+      WHERE t.type = 'deposit'
+      ORDER BY t.id DESC
+      LIMIT 60
+    `).all();
+
+    const allUsers = db.prepare(`
+      SELECT
+        u.telegram_id,
+        u.username,
+        u.first_name,
+        u.balance_uzs,
+        u.created_at,
+        CASE WHEN datetime(u.created_at) >= datetime('now', '-24 hours') THEN 1 ELSE 0 END as is_new,
+        COALESCE(o.cnt, 0) + COALESCE(s.cnt, 0) as orders_count,
+        COALESCE(o.spent, 0) + COALESCE(s.spent, 0) as total_spent_uzs
+      FROM users u
+      LEFT JOIN (
+        SELECT user_id, COUNT(*) as cnt, COALESCE(SUM(total_uzs), 0) as spent FROM orders GROUP BY user_id
+      ) o ON o.user_id = u.telegram_id
+      LEFT JOIN (
+        SELECT user_id, COUNT(*) as cnt, COALESCE(SUM(total_uzs), 0) as spent FROM smm_orders GROUP BY user_id
+      ) s ON s.user_id = u.telegram_id
+      ORDER BY u.created_at DESC
+    `).all();
+
+    const recentAiOrders = db.prepare(`
+      SELECT o.id, o.order_code, o.user_id, o.service_id, o.service_name, o.quantity, o.total_uzs, o.status, o.created_at,
+             u.first_name, u.username
+      FROM orders o
+      LEFT JOIN users u ON u.telegram_id = o.user_id
+      ORDER BY o.created_at DESC
+      LIMIT 30
+    `).all();
+
+    const recentSmmOrders = db.prepare(`
+      SELECT s.id, s.order_code, s.user_id, s.seensms_order_id, s.service_name, s.quantity, s.total_uzs, s.profit_uzs, s.status, s.created_at,
+             u.first_name, u.username
+      FROM smm_orders s
+      LEFT JOIN users u ON u.telegram_id = s.user_id
+      ORDER BY s.created_at DESC
+      LIMIT 30
+    `).all();
+
+    const [tonWallet, pkgData, mirpayBal, aiHubBal, seenBal] = await Promise.all([
+      fragmentService.getWalletInfo().catch(err => ({ error: err.message })),
+      fragmentService.getAllPackages(false).catch(() => ({ tonRate: 0.94, usdToUzsRate: config.currency.usdToUzsRate })),
+      mirpayService.getBalance().catch(err => ({ error: err.message })),
+      resellerApi.getBalance().catch(err => ({ error: err.message })),
+      seenSmsApi.getBalance().catch(err => ({ error: err.message }))
+    ]);
+
+    const usdRate = Number(pkgData?.usdToUzsRate || config.currency.usdToUzsRate || 12300);
+    const tonRateUsd = Number(pkgData?.tonRate || 0.94);
+
+    const tonNum = Number(tonWallet?.balanceTon || 0);
+    const tonUzs = Math.round(tonNum * tonRateUsd * usdRate);
+
+    const aiUsd = Number(aiHubBal?.balance ?? aiHubBal?.user?.balance ?? 0);
+    const aiUzs = Math.round(aiUsd * usdRate);
+
+    const seenVal = Number(seenBal?.balance || 0);
+    const seenCur = String(seenBal?.currency || 'UZS').toUpperCase();
+    const seenUzs = seenCur === 'USD' ? Math.round(seenVal * usdRate) : Math.round(seenVal);
+
+    res.json({
+      success: true,
+      stats,
+      rates: { usdToUzsRate: usdRate, tonRateUsd },
+      revenue: {
+        today: todayAgg,
+        week: weekAgg,
+        month: monthAgg,
+        totalUzs: (stats.totalTurnoverUzs || 0) + (stats.smm?.turnoverUzs || 0),
+        totalOrders: (stats.totalOrders || 0) + (stats.smm?.totalOrders || 0),
+        stars: { count: starsAgg?.count || 0, turnoverUzs: starsAgg?.turnover || 0 },
+        ai: { count: aiOnlyAgg?.count || 0, turnoverUzs: aiOnlyAgg?.turnover || 0 },
+        smm: {
+          count: stats.smm?.totalOrders || 0,
+          turnoverUzs: stats.smm?.turnoverUzs || 0,
+          profitUzs: stats.smm?.profitUzs || 0
+        },
+        deposits: {
+          confirmedCount: depSummary?.confirmedCount || 0,
+          confirmedUzs: depSummary?.confirmedUzs || 0,
+          pendingCount: depSummary?.pendingCount || 0,
+          rejectedCount: depSummary?.rejectedCount || 0
+        }
+      },
+      balances: {
+        ton: tonWallet?.error ? tonWallet : {
+          balanceTon: tonNum,
+          balanceUzs: tonUzs,
+          tonRateUsd,
+          walletVersion: String(tonWallet?.walletVersion || ''),
+          address: String(tonWallet?.address || '')
+        },
+        mirpay: mirpayBal?.error ? mirpayBal : {
+          available: Number(mirpayBal?.available || 0),
+          balanceUzs: Number(mirpayBal?.available || 0),
+          currency: 'UZS'
+        },
+        aivault: aiHubBal?.error ? aiHubBal : {
+          balanceUsd: aiUsd,
+          balanceUzs: aiUzs,
+          currency: 'USD'
+        },
+        seensms: seenBal?.error ? seenBal : {
+          balance: seenVal,
+          balanceUzs: seenUzs,
+          currency: seenCur
+        }
+      },
+      deposits,
+      users: allUsers,
+      recentOrders: {
+        ai: recentAiOrders,
+        smm: recentSmmOrders
+      }
+    });
+  } catch (err) {
+    console.error('[WebApp Admin Dashboard Error]:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.post('/admin/deposit/confirm', async (req, res) => {
+  try {
+    const { adminId, txId } = req.body;
+    if (!isAdminUser(adminId)) {
+      return res.status(403).json({ error: 'Ruxsat yo\'q' });
+    }
+    const outcome = repo.confirmDepositIdempotent(Number(txId), null, 'WebApp Admin tasdiqladi');
+    if (!outcome.tx) {
+      return res.status(404).json({ error: 'Tranzaksiya topilmadi' });
+    }
+
+    if (outcome.credited && req.bot) {
+      const updatedUser = repo.getUser(outcome.tx.user_id);
+      try {
+        await req.bot.telegram.sendMessage(
+          outcome.tx.user_id,
+          `✅ <b>Hisobingiz to'ldirildi!</b>\n\n` +
+          `💰 Qo'shilgan summa: <b>+${catalogService.formatUzs(outcome.tx.amount_uzs)}</b>\n` +
+          `💳 Joriy balansingiz: <b>${catalogService.formatUzs(updatedUser?.balance_uzs || 0)}</b>`,
+          { parse_mode: 'HTML' }
+        );
+      } catch (e) {}
+    }
+
+    res.json({ success: true, tx: outcome.tx });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.post('/admin/deposit/reject', async (req, res) => {
+  try {
+    const { adminId, txId, reason } = req.body;
+    if (!isAdminUser(adminId)) {
+      return res.status(403).json({ error: 'Ruxsat yo\'q' });
+    }
+    const reasonText = String(reason || 'Admin tomonidan rad etildi').trim();
+    const result = repo.rejectDepositIdempotent(Number(txId), reasonText);
+
+    if (result.rejected && req.bot) {
+      try {
+        await req.bot.telegram.sendMessage(
+          result.tx.user_id,
+          `❌ <b>To'lov so'rovingiz rad etildi (#TX${result.tx.id})</b>\n\n` +
+          `📝 Sabab: <i>${reasonText}</i>`,
+          { parse_mode: 'HTML' }
+        );
+      } catch (e) {}
+    }
+
+    res.json({ success: true, tx: result.tx });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.post('/admin/user/balance', async (req, res) => {
+  try {
+    const { adminId, targetUserId, amountDelta } = req.body;
+    if (!isAdminUser(adminId)) {
+      return res.status(403).json({ error: 'Ruxsat yo\'q' });
+    }
+    const uid = Number(targetUserId);
+    const delta = Math.round(Number(amountDelta));
+    if (!uid || !Number.isFinite(delta) || delta === 0) {
+      return res.status(400).json({ error: 'User ID va summa noto\'g\'ri' });
+    }
+
+    const existing = repo.getUser(uid);
+    if (!existing) {
+      return res.status(404).json({ error: 'Foydalanuvchi topilmadi' });
+    }
+
+    const updated = repo.adjustUserBalance(
+      uid,
+      delta,
+      delta > 0 ? 'deposit' : 'withdraw',
+      `Admin Dashboard orqali (${delta > 0 ? '+' : ''}${delta} so'm)`
+    );
+
+    if (req.bot) {
+      try {
+        await req.bot.telegram.sendMessage(
+          uid,
+          delta > 0
+            ? `💰 <b>Hisobingizga +${catalogService.formatUzs(delta)} qo'shildi!</b>\n💳 Joriy balans: <b>${catalogService.formatUzs(updated.balance_uzs)}</b>`
+            : `💳 <b>Hisobingizdan ${catalogService.formatUzs(Math.abs(delta))} yechildi.</b>\n💳 Joriy balans: <b>${catalogService.formatUzs(updated.balance_uzs)}</b>`,
+          { parse_mode: 'HTML' }
+        );
+      } catch (e) {}
+    }
+
+    res.json({ success: true, user: updated });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 });
 

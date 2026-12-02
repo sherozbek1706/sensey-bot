@@ -2,6 +2,7 @@ const { Markup } = require('telegraf');
 const keyboards = require('../keyboards');
 const repo = require('../../db/repository');
 const config = require('../../config');
+const { notifyAdminNewUser } = require('../../services/channelNotifier');
 
 function registerStartHandlers(bot) {
   // /start komandasi
@@ -12,6 +13,10 @@ function registerStartHandlers(bot) {
         ctx.from.username || '',
         ctx.from.first_name || ''
       );
+
+      if (user?.isNew) {
+        notifyAdminNewUser(bot, user);
+      }
 
       const isAdmin = ctx.from.id === config.adminId;
 

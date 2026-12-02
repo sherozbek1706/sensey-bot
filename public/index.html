@@ -498,6 +498,46 @@
       gap: 4px;
     }
 
+    .cloud-nav.has-admin {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .admin-kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .admin-kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 13px 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .admin-kpi-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .admin-kpi-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .admin-kpi-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
     /* Stars Hero Banner */
     .stars-hero-banner {
       position: relative;
@@ -1647,30 +1687,13 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label" data-i18n="depStep1">1. To'ldirish summasini kiriting (so'mda)</label>
-          <input type="number" id="depositAmountInput" class="form-input" placeholder="25000" value="25000" min="1000" />
-          <div class="preset-chips">
-            <span class="preset-chip" onclick="setDepositAmount(10000)">10 000</span>
-            <span class="preset-chip" onclick="setDepositAmount(25000)">25 000</span>
-            <span class="preset-chip" onclick="setDepositAmount(50000)">50 000</span>
-            <span class="preset-chip" onclick="setDepositAmount(100000)">100 000</span>
-          </div>
+          <input type="number" id="depositAmountInput" class="form-input" placeholder="25000" value="25000" min="1000" style="font-size:21px; font-weight:800; letter-spacing:-0.02em; font-variant-numeric:tabular-nums;" />
         </div>
 
         <!-- MirPay avtomatik to'lov bo'limi -->
         <div id="mirpayDepositPane">
-          <div class="mirpay-info-box">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-              <strong style="font-size:13.5px; color:var(--text-primary);" data-i18n="mirpayCardTitle">Uzcard / Humo — Avtomatik</strong>
-              <span class="badge stock-ok" data-i18n="mirpayInstantBadge">⚡ 1 soniyada</span>
-            </div>
-            <div class="item-sub" style="line-height:1.45;" data-i18n="mirpayDesc">
-              To'lov sahifasida istalgan Uzcard yoki Humo kartangiz orqali to'lang — mablag' hisobingizga darhol avtomatik qo'shiladi. (Min: 1 000 so'm)
-            </div>
-          </div>
-
           <button type="button" class="btn-primary" id="submitMirpayBtn" onclick="submitMirpayDeposit()" data-i18n="submitMirpayBtn">
-            ⚡️ MirPay orqali to'lash
+            ⚡️ To'lash
           </button>
 
           <div id="mirpayPendingBox" class="mirpay-pending-box">
@@ -1731,11 +1754,133 @@
         </div>
       </div>
     </section>
+
+    <!-- TAB 5: ADMIN DASHBOARD (Faqat ADMIN_ID uchun — Modulli) -->
+    <section id="tab-admin" class="tab-view">
+      <div class="section-head">
+        <h1 class="section-title">🛡 Admin Panel</h1>
+        <span class="section-meta" onclick="loadAdminDashboard()" style="cursor:pointer; color: var(--brand-blue); font-weight:600;">🔄 Yangilash</span>
+      </div>
+
+      <!-- ADMIN ASOSIY MENYU (4 ta katta kard) -->
+      <div id="adminModMenu" class="ai-grid">
+        <div class="ai-card" onclick="switchAdminModule('overview')">
+          <div>
+            <div class="ai-card-top">
+              <div class="ai-logo-box" style="width:44px; height:44px; font-size:22px;">📊</div>
+              <span class="badge stock-ok" id="adminMenuRevBadge" style="padding:3px 8px; font-size:10.5px;">Jonli</span>
+            </div>
+            <div class="ai-card-title" style="margin-top:12px; font-size:15px;">Daromadlar</div>
+            <div class="item-sub" style="margin-top:3px; font-size:12px;" id="adminMenuRevSub">Tushum va balanslar</div>
+          </div>
+        </div>
+
+        <div class="ai-card" onclick="switchAdminModule('deposits')">
+          <div>
+            <div class="ai-card-top">
+              <div class="ai-logo-box" style="width:44px; height:44px; font-size:22px;">💰</div>
+              <span class="badge star-badge-hot" id="adminMenuDepBadge" style="padding:3px 8px; font-size:10.5px;">0 kutilmoqda</span>
+            </div>
+            <div class="ai-card-title" style="margin-top:12px; font-size:15px;">Pul so'rovlari</div>
+            <div class="item-sub" style="margin-top:3px; font-size:12px;" id="adminMenuDepSub">Tasdiqlash va rad etish</div>
+          </div>
+        </div>
+
+        <div class="ai-card" onclick="switchAdminModule('users')">
+          <div>
+            <div class="ai-card-top">
+              <div class="ai-logo-box" style="width:44px; height:44px; font-size:22px;">👥</div>
+              <span class="badge platform" id="adminMenuUsersBadge" style="padding:3px 8px; font-size:10.5px;">0 ta</span>
+            </div>
+            <div class="ai-card-title" style="margin-top:12px; font-size:15px;">Foydalanuvchilar</div>
+            <div class="item-sub" style="margin-top:3px; font-size:12px;">Barcha mijozlar va balans</div>
+          </div>
+        </div>
+
+        <div class="ai-card" onclick="switchAdminModule('orders')">
+          <div>
+            <div class="ai-card-top">
+              <div class="ai-logo-box" style="width:44px; height:44px; font-size:22px;">📦</div>
+              <span class="badge stock-ok" id="adminMenuOrdersBadge" style="padding:3px 8px; font-size:10.5px;">0 ta</span>
+            </div>
+            <div class="ai-card-title" style="margin-top:12px; font-size:15px;">Savdolar</div>
+            <div class="item-sub" style="margin-top:3px; font-size:12px;">Barcha buyurtmalar tarixi</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ICHKI MODUL ORQAGA QAYTISH PANELI -->
+      <div id="adminBackBar" style="display:none; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px;">
+        <button type="button" class="copy-btn" style="padding:8px 14px; font-size:13px; font-weight:700; border-radius:12px;" onclick="switchAdminModule('menu')">⬅️ Orqaga</button>
+        <span id="adminBackTitle" style="font-size:14px; font-weight:700; color:var(--text-primary);"></span>
+      </div>
+
+      <!-- MODUL 1: Daromadlar va Hamyonlar -->
+      <div id="adminModOverview" style="display:none;">
+        <div class="section-head">
+          <h2 class="section-title" style="font-size:15.5px;">💳 Hisoblarimizdagi pullar</h2>
+          <span class="section-meta" id="adminBalancesTotalUzs"></span>
+        </div>
+        <div id="adminBalancesGrid" class="admin-kpi-grid"></div>
+
+        <div class="section-head" style="margin-top:4px;">
+          <h2 class="section-title" style="font-size:15.5px;">📊 Savdo daromadlari</h2>
+        </div>
+        <div id="adminKpiGrid" class="admin-kpi-grid">
+          <div class="empty-state" style="grid-column:span 2;">Yuklanmoqda...</div>
+        </div>
+
+        <div class="section-head" style="margin-top:4px;">
+          <h2 class="section-title" style="font-size:15.5px;">📈 Yo'nalishlar bo'yicha daromad</h2>
+        </div>
+        <div id="adminBreakdownGrid" class="admin-kpi-grid"></div>
+      </div>
+
+      <!-- MODUL 2: Kelgan pul so'rovlari va Rad etishlar -->
+      <div id="adminModDeposits" style="display:none;">
+        <div class="pill-row" id="adminDepFilterPills">
+          <button type="button" class="filter-pill active" data-depf="pending" onclick="selectAdminDepFilter('pending')">⏳ Kutilayotgan</button>
+          <button type="button" class="filter-pill" data-depf="completed" onclick="selectAdminDepFilter('completed')">✅ Tasdiqlangan</button>
+          <button type="button" class="filter-pill" data-depf="rejected" onclick="selectAdminDepFilter('rejected')">❌ Rad etilgan</button>
+          <button type="button" class="filter-pill" data-depf="all" onclick="selectAdminDepFilter('all')">📋 Barchasi</button>
+        </div>
+        <div id="adminDepositsList" class="stars-grid"></div>
+      </div>
+
+      <!-- MODUL 3: Barcha foydalanuvchilar va savdolar soni -->
+      <div id="adminModUsers" style="display:none;">
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="adminUserSearchInput" class="search-input" placeholder="Ism, @username yoki ID qidirish..." oninput="renderAdminUsers()" />
+        </div>
+        <div class="pill-row" id="adminUserFilterPills">
+          <button type="button" class="filter-pill active" data-ausrf="all" onclick="selectAdminUserFilter('all')">📋 Barchasi</button>
+          <button type="button" class="filter-pill" data-ausrf="new" onclick="selectAdminUserFilter('new')">🆕 Yangilar</button>
+          <button type="button" class="filter-pill" data-ausrf="buyers" onclick="selectAdminUserFilter('buyers')">🛍 Savdo qilganlar</button>
+          <button type="button" class="filter-pill" data-ausrf="balance" onclick="selectAdminUserFilter('balance')">💰 Balansi bor</button>
+        </div>
+        <div id="adminUsersList" class="stars-grid"></div>
+      </div>
+
+      <!-- MODUL 4: Do'kondagi barcha savdolar -->
+      <div id="adminModOrders" style="display:none;">
+        <div class="pill-row" id="adminOrdFilterPills">
+          <button type="button" class="filter-pill active" data-aordf="all" onclick="selectAdminOrderFilter('all')">Barchasi</button>
+          <button type="button" class="filter-pill" data-aordf="stars">⭐️ Stars</button>
+          <button type="button" class="filter-pill" data-aordf="ai">🤖 Obunalar</button>
+          <button type="button" class="filter-pill" data-aordf="smm">🚀 Nakrutka</button>
+        </div>
+        <div id="adminOrdersList" class="stars-grid"></div>
+      </div>
+    </section>
   </div>
 
   <!-- BULUTLI PASTKI NAVIGATSIYA (Floating Cloud Bottom Bar) -->
   <div class="cloud-nav-wrap">
-    <nav class="cloud-nav" aria-label="Asosiy navigatsiya">
+    <nav class="cloud-nav" id="cloudNavBar" aria-label="Asosiy navigatsiya">
       <button class="nav-item active" data-tab="stars" onclick="switchTab('stars')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
@@ -1759,6 +1904,13 @@
           <circle cx="12" cy="7" r="4"></circle>
         </svg>
         <span class="nav-label" data-i18n="navProfile">Hisobim</span>
+      </button>
+
+      <button class="nav-item" id="adminNavBtn" data-tab="admin" onclick="switchTab('admin')" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        </svg>
+        <span class="nav-label">Admin</span>
       </button>
     </nav>
   </div>
@@ -1878,6 +2030,8 @@
 
       if (resolvedTab === 'profile') {
         loadUserOrders();
+      } else if (resolvedTab === 'admin') {
+        loadAdminDashboard();
       }
 
       if (tabId === 'orders') {
@@ -1928,7 +2082,7 @@
         mirpayCardTitle: 'Uzcard / Humo — Avtomatik',
         mirpayInstantBadge: '⚡ 1 soniyada',
         mirpayDesc: 'To\'lov sahifasida istalgan Uzcard yoki Humo kartangiz orqali to\'lang — mablag\' hisobingizga darhol avtomatik qo\'shiladi. (Min: 1 000 so\'m)',
-        submitMirpayBtn: '⚡️ MirPay orqali to\'lash',
+        submitMirpayBtn: '⚡️ To\'lash',
         mirpayOpenBtn: '💳 Sahifani ochish',
         mirpayCheckBtn: '🔄 Tekshirish',
         depStep2: '2. Ushbu kartaga o\'tkazing:',
@@ -1978,7 +2132,7 @@
         mirpayCardTitle: 'Uzcard / Humo — Автоматически',
         mirpayInstantBadge: '⚡ За 1 секунду',
         mirpayDesc: 'Оплатите любой картой Uzcard или Humo на странице оплаты — средства зачислятся автоматически. (Мин: 1 000 сум)',
-        submitMirpayBtn: '⚡️ Оплатить через MirPay',
+        submitMirpayBtn: '⚡️ Оплатить',
         mirpayOpenBtn: '💳 Открыть оплату',
         mirpayCheckBtn: '🔄 Проверить',
         depStep2: '2. Переведите на эту карту:',
@@ -2028,7 +2182,7 @@
         mirpayCardTitle: 'Uzcard / Humo — Instant',
         mirpayInstantBadge: '⚡ Instant',
         mirpayDesc: 'Pay with any Uzcard or Humo card on the checkout page — funds are credited automatically. (Min: 1,000 UZS)',
-        submitMirpayBtn: '⚡️ Pay via MirPay',
+        submitMirpayBtn: '⚡️ Pay',
         mirpayOpenBtn: '💳 Open Checkout',
         mirpayCheckBtn: '🔄 Check Status',
         depStep2: '2. Transfer to this card:',
@@ -2186,6 +2340,13 @@
           updateGreetingUI();
           loadUserHeaderAvatar();
           document.getElementById('profileIdMeta').textContent = `ID: ${currentUser.telegramId}`;
+          const adminBtn = document.getElementById('adminNavBtn');
+          const navBar = document.getElementById('cloudNavBar');
+          if (adminBtn && navBar) {
+            const isAdm = Boolean(currentUser.isAdmin);
+            adminBtn.style.display = isAdm ? 'flex' : 'none';
+            navBar.classList.toggle('has-admin', isAdm);
+          }
           if (data.paymentCard) {
             document.getElementById('cardNumberText').textContent = data.paymentCard.number;
             document.getElementById('cardHolderText').textContent = data.paymentCard.holder;
@@ -3542,6 +3703,47 @@
       });
     }
 
+    function compressReceiptImage(file, maxDim = 1600) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Faylni o\'qib bo\'lmadi'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => resolve(reader.result);
+          img.onload = () => {
+            try {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxDim || h > maxDim) {
+                const ratio = Math.min(maxDim / w, maxDim / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+
+              let quality = 0.78;
+              let dataUrl = canvas.toDataURL('image/jpeg', quality);
+              while (dataUrl.length > 850000 && quality > 0.35) {
+                quality -= 0.12;
+                dataUrl = canvas.toDataURL('image/jpeg', quality);
+              }
+              resolve(dataUrl);
+            } catch (e) {
+              resolve(reader.result);
+            }
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     async function submitDeposit() {
       const amount = Number(document.getElementById('depositAmountInput').value);
       const fileInput = document.getElementById('receiptFileInput');
@@ -3556,38 +3758,442 @@
 
       const btn = document.getElementById('submitDepositBtn');
       btn.disabled = true;
-      btn.textContent = 'Chek yuborilmoqda...';
+      btn.textContent = 'Chek tayyorlanmoqda...';
 
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const res = await fetch('/api/webapp/deposit', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              userId: currentUser.telegramId,
-              username: currentUser.username,
-              firstName: currentUser.firstName,
-              amount,
-              receiptBase64: reader.result
-            })
-          });
-          const data = await res.json();
-          if (!res.ok || !data.success) {
-            showToast(data.error || 'Xatolik yuz berdi');
-          } else {
-            showToast('✅ ' + data.message);
-            fileInput.value = '';
-            onReceiptFileSelected();
-          }
-        } catch (err) {
-          showToast('Tarmoq xatoligi');
-        } finally {
-          btn.disabled = false;
-          btn.textContent = '✅ Chekni yuborish va tasdiqlash';
+      try {
+        const receiptBase64 = await compressReceiptImage(file);
+        btn.textContent = 'Chek yuborilmoqda...';
+
+        const res = await fetch('/api/webapp/deposit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: currentUser.telegramId,
+            username: currentUser.username,
+            firstName: currentUser.firstName,
+            amount,
+            receiptBase64
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          showToast(data.error || `Xatolik (${res.status})`);
+        } else {
+          showToast('✅ ' + data.message);
+          fileInput.value = '';
+          onReceiptFileSelected();
         }
+      } catch (err) {
+        showToast('Tarmoq xatoligi: rasm yuborilmadi');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✅ Chekni yuborish va tasdiqlash';
+      }
+    }
+
+    // 5. Admin Dashboard (Faqat ADMIN_ID uchun — Katta kardli modullar)
+    let adminDataCache = null;
+    let activeAdminModule = 'menu';
+    let adminDepFilter = 'pending';
+    let adminOrderFilter = 'all';
+
+    function switchAdminModule(mod) {
+      activeAdminModule = mod || 'menu';
+      const isMenu = activeAdminModule === 'menu';
+      const titles = {
+        overview: '📊 Daromadlar va Balanslar',
+        deposits: '💰 Pul so\'rovlari',
+        users: '👥 Foydalanuvchilar',
+        orders: '📦 Savdolar tarixi'
       };
-      reader.readAsDataURL(file);
+
+      document.getElementById('adminModMenu').style.display = isMenu ? 'grid' : 'none';
+      const backBar = document.getElementById('adminBackBar');
+      if (backBar) backBar.style.display = isMenu ? 'none' : 'flex';
+      const backTitle = document.getElementById('adminBackTitle');
+      if (backTitle && !isMenu) backTitle.textContent = titles[activeAdminModule] || '';
+
+      document.getElementById('adminModOverview').style.display = activeAdminModule === 'overview' ? 'block' : 'none';
+      document.getElementById('adminModDeposits').style.display = activeAdminModule === 'deposits' ? 'block' : 'none';
+      document.getElementById('adminModUsers').style.display = activeAdminModule === 'users' ? 'block' : 'none';
+      document.getElementById('adminModOrders').style.display = activeAdminModule === 'orders' ? 'block' : 'none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectAdminDepFilter(f) {
+      adminDepFilter = f;
+      document.querySelectorAll('#adminDepFilterPills .filter-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.depf === f);
+      });
+      renderAdminDeposits();
+    }
+
+    function selectAdminOrderFilter(f) {
+      adminOrderFilter = f;
+      document.querySelectorAll('#adminOrdFilterPills .filter-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.aordf === f);
+      });
+      renderAdminOrders();
+    }
+
+    async function loadAdminDashboard() {
+      if (!currentUser?.isAdmin) return;
+      try {
+        const res = await fetch(`/api/webapp/admin/dashboard?user_id=${encodeURIComponent(currentUser.telegramId)}&_t=${Date.now()}`, {
+          cache: 'no-store'
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          return showToast(data.error || 'Dashboard yuklanmadi');
+        }
+        adminDataCache = data;
+        renderAdminOverview();
+        renderAdminDeposits();
+        renderAdminUsers();
+        renderAdminOrders();
+      } catch (e) {
+        showToast('Dashboard xatoligi');
+      }
+    }
+
+    function renderAdminOverview() {
+      if (!adminDataCache) return;
+      const st = adminDataCache.stats || {};
+      const rev = adminDataCache.revenue || {};
+      const depSum = rev.deposits || {};
+
+      const revSubEl = document.getElementById('adminMenuRevSub');
+      if (revSubEl) revSubEl.textContent = formatUzs(rev.totalUzs || 0);
+      const depBadgeEl = document.getElementById('adminMenuDepBadge');
+      if (depBadgeEl) {
+        depBadgeEl.textContent = depSum.pendingCount > 0 ? `${depSum.pendingCount} kutilmoqda` : 'Hammasi OK';
+      }
+      const usersBadgeEl = document.getElementById('adminMenuUsersBadge');
+      if (usersBadgeEl) usersBadgeEl.textContent = `${(adminDataCache.users || []).length} ta`;
+      const ordersBadgeEl = document.getElementById('adminMenuOrdersBadge');
+      if (ordersBadgeEl) ordersBadgeEl.textContent = `${rev.totalOrders || 0} ta`;
+
+      document.getElementById('adminKpiGrid').innerHTML = `
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label">📅 Bugungi daromad</span>
+          <span class="admin-kpi-val">${formatUzs(rev.today?.turnoverUzs || 0)}</span>
+          <span class="admin-kpi-sub">${rev.today?.count || 0} ta savdo</span>
+        </div>
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label">🗓 Oxirgi 7 kun</span>
+          <span class="admin-kpi-val">${formatUzs(rev.week?.turnoverUzs || 0)}</span>
+          <span class="admin-kpi-sub">${rev.week?.count || 0} ta savdo</span>
+        </div>
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label">📆 Oxirgi 30 kun</span>
+          <span class="admin-kpi-val">${formatUzs(rev.month?.turnoverUzs || 0)}</span>
+          <span class="admin-kpi-sub">${rev.month?.count || 0} ta savdo</span>
+        </div>
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label">💎 Umumiy savdo</span>
+          <span class="admin-kpi-val">${formatUzs(rev.totalUzs || 0)}</span>
+          <span class="admin-kpi-sub">Jami ${rev.totalOrders || 0} ta • ${st.totalUsers || 0} mijoz</span>
+        </div>
+      `;
+
+      document.getElementById('adminBreakdownGrid').innerHTML = `
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label">⭐️ Stars & Premium</span>
+          <span class="admin-kpi-val">${formatUzs(rev.stars?.turnoverUzs || 0)}</span>
+          <span class="admin-kpi-sub">${rev.stars?.count || 0} ta savdo</span>
+        </div>
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label">🤖 AI & Obunalar</span>
+          <span class="admin-kpi-val">${formatUzs(rev.ai?.turnoverUzs || 0)}</span>
+          <span class="admin-kpi-sub">${rev.ai?.count || 0} ta savdo</span>
+        </div>
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label">🚀 Nakrutka (SMM)</span>
+          <span class="admin-kpi-val">${formatUzs(rev.smm?.turnoverUzs || 0)}</span>
+          <span class="admin-kpi-sub">${rev.smm?.count || 0} ta • Foyda: +${formatUzs(rev.smm?.profitUzs || 0)}</span>
+        </div>
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label">💳 Pul so'rovlari</span>
+          <span class="admin-kpi-val">${formatUzs(depSum.confirmedUzs || 0)}</span>
+          <span class="admin-kpi-sub">✅ ${depSum.confirmedCount || 0} • ⏳ ${depSum.pendingCount || 0} • ❌ ${depSum.rejectedCount || 0}</span>
+        </div>
+      `;
+
+      const b = adminDataCache.balances || {};
+      const aiVal = b.aivault?.error ? 'Xato' : formatUzs(b.aivault?.balanceUzs || 0);
+      const aiSub = b.aivault?.error ? 'Ulanish xatosi' : `$${Number(b.aivault?.balanceUsd || 0).toFixed(2)} USD`;
+
+      const seenVal = b.seensms?.error ? 'Xato' : formatUzs(b.seensms?.balanceUzs || 0);
+      const seenSub = b.seensms?.error ? 'Ulanish xatosi' : `${Number(b.seensms?.balance || 0).toLocaleString()} ${b.seensms?.currency || 'UZS'}`;
+
+      const tonVal = b.ton?.error ? 'Xato' : `${Number(b.ton?.balanceTon || 0).toFixed(3)} TON`;
+      const tonSub = b.ton?.error ? 'Ulanish xatosi' : `≈ ${formatUzs(b.ton?.balanceUzs || 0)}`;
+
+      const mirpayVal = b.mirpay?.error ? 'Ulanmagan' : formatUzs(b.mirpay?.balanceUzs || 0);
+      const mirpaySub = b.mirpay?.error ? 'MirPay kassa' : 'MirPay Kassa #1460';
+
+      const totalAccUzs = (b.aivault?.balanceUzs || 0) + (b.seensms?.balanceUzs || 0) + (b.ton?.balanceUzs || 0) + (b.mirpay?.balanceUzs || 0);
+      const totEl = document.getElementById('adminBalancesTotalUzs');
+      if (totEl) totEl.textContent = `Jami: ${formatUzs(totalAccUzs)}`;
+
+      document.getElementById('adminBalancesGrid').innerHTML = `
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label">🤖 1. AIVault Hub</span>
+          <span class="admin-kpi-val">${aiVal}</span>
+          <span class="admin-kpi-sub">${aiSub}</span>
+        </div>
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label">🚀 2. SeenSMS</span>
+          <span class="admin-kpi-val">${seenVal}</span>
+          <span class="admin-kpi-sub">${seenSub}</span>
+        </div>
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label">💎 3. Wallet (TON)</span>
+          <span class="admin-kpi-val">${tonVal}</span>
+          <span class="admin-kpi-sub">${tonSub}</span>
+        </div>
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label">⚡️ 4. MirPay Kassa</span>
+          <span class="admin-kpi-val">${mirpayVal}</span>
+          <span class="admin-kpi-sub">${mirpaySub}</span>
+        </div>
+      `;
+    }
+
+    function renderAdminDeposits() {
+      const container = document.getElementById('adminDepositsList');
+      if (!adminDataCache || !container) return;
+      const all = adminDataCache.deposits || [];
+      const list = all.filter(d => adminDepFilter === 'all' || d.status === adminDepFilter);
+
+      if (list.length === 0) {
+        container.innerHTML = '<div class="empty-state">Bu bo\'limda to\'lov so\'rovlari yo\'q</div>';
+        return;
+      }
+
+      container.innerHTML = list.map(d => {
+        const badge = d.status === 'completed'
+          ? '<span class="badge stock-ok" style="padding:2px 7px; font-size:10.5px;">✅ Tasdiqlangan</span>'
+          : d.status === 'rejected'
+          ? '<span class="badge stock-out" style="padding:2px 7px; font-size:10.5px;">❌ Rad etilgan</span>'
+          : '<span class="badge star-badge-hot" style="padding:2px 7px; font-size:10.5px;">⏳ Kutilmoqda</span>';
+
+        return `
+          <div class="star-pkg-card" style="cursor:default; flex-direction:column; align-items:stretch; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div style="min-width:0;">
+                <div class="item-badges" style="margin-bottom:4px;">
+                  ${badge}
+                  <span class="badge platform" style="padding:2px 7px; font-size:10.5px;">${d.payment_method}</span>
+                  <span class="item-unit" style="display:inline;">${(d.created_at || '').slice(0, 16)}</span>
+                </div>
+                <div class="item-title" style="font-size:14px;">#TX${d.id} • ${d.first_name || 'Mijoz'} ${d.username ? '(@' + d.username + ')' : ''}</div>
+                <div class="item-sub" style="font-size:11.5px; word-break:break-word;">ID: ${d.user_id}${d.details ? ' • ' + d.details : ''}</div>
+              </div>
+              <strong style="font-size:14.5px; color:var(--text-primary); flex-shrink:0;">${formatUzs(d.amount_uzs)}</strong>
+            </div>
+            ${d.status === 'pending' ? `
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <button type="button" class="copy-btn" style="padding:8px; background:var(--success-soft); color:var(--success); border-color:var(--success);" onclick="adminConfirmDeposit(${d.id})">✅ Tasdiqlash</button>
+                <button type="button" class="copy-btn" style="padding:8px;" onclick="adminRejectDeposit(${d.id})">❌ Rad etish</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    let adminUserFilter = 'all';
+
+    function selectAdminUserFilter(f) {
+      adminUserFilter = f;
+      document.querySelectorAll('#adminUserFilterPills .filter-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.ausrf === f);
+      });
+      renderAdminUsers();
+    }
+
+    function renderAdminUsers() {
+      const container = document.getElementById('adminUsersList');
+      if (!adminDataCache || !container) return;
+      const q = (document.getElementById('adminUserSearchInput')?.value || '').toLowerCase().trim();
+      const all = adminDataCache.users || [];
+
+      let list = all.filter(u => {
+        if (adminUserFilter === 'new' && !u.is_new) return false;
+        if (adminUserFilter === 'buyers' && !(Number(u.orders_count) > 0)) return false;
+        if (adminUserFilter === 'balance' && !(Number(u.balance_uzs) > 0)) return false;
+        if (q) {
+          return `${u.telegram_id} ${u.first_name || ''} ${u.username || ''}`.toLowerCase().includes(q);
+        }
+        return true;
+      });
+
+      if (adminUserFilter === 'buyers') {
+        list = [...list].sort((a, b) => (b.orders_count || 0) - (a.orders_count || 0));
+      } else if (adminUserFilter === 'balance') {
+        list = [...list].sort((a, b) => (b.balance_uzs || 0) - (a.balance_uzs || 0));
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = '<div class="empty-state">Foydalanuvchi topilmadi</div>';
+        return;
+      }
+
+      container.innerHTML = list.map(u => {
+        const joinedDate = (u.created_at || '').slice(0, 10);
+        return `
+          <div class="star-pkg-card" style="flex-direction:column; align-items:stretch; gap:10px;" onclick="openAdminUserModal(${u.telegram_id})">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div style="min-width:0;">
+                <div class="item-badges" style="margin-bottom:4px;">
+                  ${u.is_new ? '<span class="badge star-badge-hot" style="padding:2px 7px; font-size:10.5px;">🆕 Yangi</span>' : ''}
+                  <span class="badge platform" style="padding:2px 7px; font-size:10.5px;">ID: ${u.telegram_id}</span>
+                  ${joinedDate ? `<span class="item-unit" style="display:inline;">${joinedDate}</span>` : ''}
+                </div>
+                <div class="item-title" style="font-size:14.5px; font-weight:700;">${u.first_name || 'Mijoz'} ${u.username ? '<span style="color:var(--brand-blue); font-weight:600;">@' + u.username + '</span>' : ''}</div>
+              </div>
+              <span style="font-size:11.5px; color:var(--text-muted); font-weight:600;">✏️</span>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; padding-top:8px; border-top:1px solid var(--border-hairline);">
+              <div style="background:var(--bg-subtle); border-radius:10px; padding:7px 8px;">
+                <div style="font-size:10.5px; color:var(--text-muted);">💰 Hisobida</div>
+                <div style="font-size:12.5px; font-weight:800; color:var(--text-primary); margin-top:2px;">${formatUzs(u.balance_uzs)}</div>
+              </div>
+              <div style="background:var(--bg-subtle); border-radius:10px; padding:7px 8px;">
+                <div style="font-size:10.5px; color:var(--text-muted);">🛍 Savdolari</div>
+                <div style="font-size:12.5px; font-weight:800; color:var(--text-primary); margin-top:2px;">${Number(u.orders_count || 0)} ta</div>
+              </div>
+              <div style="background:var(--bg-subtle); border-radius:10px; padding:7px 8px;">
+                <div style="font-size:10.5px; color:var(--text-muted);">💸 Sarflagan</div>
+                <div style="font-size:12.5px; font-weight:800; color:var(--text-primary); margin-top:2px;">${formatUzs(u.total_spent_uzs || 0)}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAdminOrders() {
+      const container = document.getElementById('adminOrdersList');
+      if (!adminDataCache || !container) return;
+      const rec = adminDataCache.recentOrders || {};
+      const items = [];
+
+      (rec.ai || []).forEach(o => {
+        const isStar = String(o.service_id) === '99998' || String(o.service_id) === '99999';
+        items.push({ kind: isStar ? 'stars' : 'ai', date: o.created_at, raw: o });
+      });
+      (rec.smm || []).forEach(s => {
+        items.push({ kind: 'smm', date: s.created_at, raw: s });
+      });
+
+      items.sort((a, b) => new Date(b.date) - new Date(a.date));
+      const list = items.filter(it => adminOrderFilter === 'all' || it.kind === adminOrderFilter);
+
+      if (list.length === 0) {
+        container.innerHTML = '<div class="empty-state">Savdolar topilmadi</div>';
+        return;
+      }
+
+      container.innerHTML = list.map(it => {
+        const o = it.raw;
+        const kindBadge = it.kind === 'stars' ? '⭐️ Stars' : it.kind === 'smm' ? '🚀 Nakrutka' : '🤖 Obuna';
+        return `
+          <div class="star-pkg-card" style="cursor:default;">
+            <div class="item-info">
+              <div class="item-badges" style="margin-bottom:3px;">
+                <span class="badge platform" style="padding:1px 6px; font-size:10px;">${kindBadge}</span>
+                <span class="badge stock-ok" style="padding:1px 6px; font-size:10px;">${o.status || 'Done'}</span>
+                <span class="item-unit" style="display:inline;">${(o.created_at || '').slice(0, 16)}</span>
+              </div>
+              <div class="item-title" style="font-size:13.5px;">${o.service_name}</div>
+              <div class="item-sub" style="font-size:11.5px;">👤 ${o.first_name || 'Mijoz'} ${o.username ? '(@' + o.username + ')' : ''} • ID: ${o.user_id}</div>
+            </div>
+            <strong style="font-size:13.5px; color:var(--text-primary); flex-shrink:0;">${formatUzs(o.total_uzs)}</strong>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAdminUserModal(uid) {
+      const u = (adminDataCache?.users || []).find(x => Number(x.telegram_id) === Number(uid));
+      if (!u) return;
+      const html = `
+        <div class="sheet-handle"></div>
+        <div class="stars-hero-banner" style="min-height:auto; padding:16px; margin-bottom:16px; cursor:default;">
+          <div style="flex:1; min-width:0; position:relative; z-index:2;">
+            <span class="banner-badge" style="margin-bottom:5px;">ID: ${u.telegram_id} • ${u.orders_count || 0} ta savdo</span>
+            <h3 class="sheet-title" style="color:#ffffff; font-size:16px; margin:0;">${u.first_name || 'Mijoz'} ${u.username ? '(@' + u.username + ')' : ''}</h3>
+          </div>
+          <button class="close-btn" onclick="closeModal()" style="position:relative; z-index:2; background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.18); color:#ffffff;">✕</button>
+        </div>
+        <div class="calc-summary" style="border:1px solid var(--border-hairline); margin-bottom:14px;">
+          <span style="font-size:13px; font-weight:600;">Joriy balansi:</span>
+          <span class="calc-total">${formatUzs(u.balance_uzs)}</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Balansni o'zgartirish (+ qo'shish, - ayirish)</label>
+          <input type="number" id="adminModalDeltaInput" class="form-input" placeholder="Masalan: 50000 yoki -10000" />
+        </div>
+        <button type="button" class="btn-primary" onclick="adminAdjustBalanceFromModal(${u.telegram_id})">💰 Tasdiqlash</button>
+      `;
+      openModal(html);
+    }
+
+    async function adminAdjustBalanceFromModal(targetUserId) {
+      const amountDelta = Number(document.getElementById('adminModalDeltaInput')?.value);
+      if (!targetUserId || !amountDelta) {
+        return showToast('⚠️ Summani kiriting');
+      }
+      try {
+        const res = await fetch('/api/webapp/admin/user/balance', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ adminId: currentUser.telegramId, targetUserId, amountDelta })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) return showToast(data.error || 'Xatolik');
+        closeModal();
+        showToast(`✅ Balans yangilandi: ${formatUzs(data.user.balance_uzs)}`);
+        loadAdminDashboard();
+        if (targetUserId === currentUser.telegramId) syncUserProfile();
+      } catch (e) {
+        showToast('Tarmoq xatoligi');
+      }
+    }
+
+    async function adminConfirmDeposit(txId) {
+      try {
+        const res = await fetch('/api/webapp/admin/deposit/confirm', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ adminId: currentUser.telegramId, txId })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) return showToast(data.error || 'Xatolik');
+        showToast(`✅ #TX${txId} tasdiqlandi!`);
+        loadAdminDashboard();
+      } catch (e) {
+        showToast('Tarmoq xatoligi');
+      }
+    }
+
+    async function adminRejectDeposit(txId) {
+      try {
+        const res = await fetch('/api/webapp/admin/deposit/reject', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ adminId: currentUser.telegramId, txId, reason: 'Admin tomonidan rad etildi' })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) return showToast(data.error || 'Xatolik');
+        showToast(`❌ #TX${txId} rad etildi`);
+        loadAdminDashboard();
+      } catch (e) {
+        showToast('Tarmoq xatoligi');
+      }
     }
 
     // Modal Helpers

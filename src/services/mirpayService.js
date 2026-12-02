@@ -132,6 +132,32 @@ class MirPayService {
   }
 
   /**
+   * Kassa balansini olish (v3 yoki v2)
+   */
+  async getBalance() {
+    if (this.isV3Configured()) {
+      const res = await axios.get(`${this.cfg.baseUrl}/api/v3/balance`, {
+        headers: { Authorization: `Bearer ${this.cfg.secretKeyV3}` },
+        timeout: 10000
+      });
+      return {
+        available: Number(res.data?.available) || 0,
+        currency: res.data?.currency || 'UZS',
+        livemode: Boolean(res.data?.livemode)
+      };
+    }
+    if (this.isV2Configured()) {
+      const res = await this.v2Request('GET', '/api/v2/balance');
+      return {
+        available: Number(res?.data?.balans) || 0,
+        currency: 'UZS',
+        livemode: true
+      };
+    }
+    throw new Error('MirPay sozlanmagan');
+  }
+
+  /**
    * Yangi to'lov (invoice) yaratish — v3 yoki v2
    */
   async createPayment({ amountUzs, txId, userId, description, returnUrl, cancelUrl }) {
