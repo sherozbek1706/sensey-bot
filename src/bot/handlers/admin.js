@@ -29,7 +29,7 @@ function registerAdminHandlers(bot) {
     await ctx.answerCbQuery();
 
     try {
-      const stats = repo.getBotStats();
+      const stats = await repo.getBotStats();
       const text = `📊 <b>SENSEY BOY umumiy statistikasi:</b>\n\n` +
         `👥 <b>Foydalanuvchilar:</b> ${stats.totalUsers} nafar\n\n` +
         `🤖 <b>AI & Raqamli obunalar:</b>\n` +
@@ -171,10 +171,19 @@ function registerAdminHandlers(bot) {
   async function sendDatabaseBackup(ctx) {
     if (ctx.from.id !== config.adminId) return;
     try {
-      const snap = typeof db.saveSnapshot === 'function' ? db.saveSnapshot() : null;
-      if (!snap) {
-        return ctx.reply('Zaxira nusxasini yaratishda xatolik.');
-      }
+      const [uRes, oRes, sRes, tRes] = await Promise.all([
+        db.query('SELECT * FROM users ORDER BY created_at DESC'),
+        db.query('SELECT * FROM orders ORDER BY id DESC'),
+        db.query('SELECT * FROM smm_orders ORDER BY id DESC'),
+        db.query('SELECT * FROM transactions ORDER BY id DESC')
+      ]);
+      const snap = {
+        exportedAt: new Date().toISOString(),
+        users: uRes.rows,
+        orders: oRes.rows,
+        smm_orders: sRes.rows,
+        transactions: tRes.rows
+      };
       const buf = Buffer.from(JSON.stringify(snap, null, 2), 'utf8');
       const fileName = `sensey_backup_${new Date().toISOString().slice(0, 10)}.json`;
       await ctx.replyWithDocument(
@@ -206,13 +215,13 @@ function registerAdminHandlers(bot) {
     const txId = Number(ctx.match[1]);
 
     try {
-      const tx = repo.getTransaction(txId);
+      const tx = await repo.getTransaction(txId);
       if (!tx || tx.status !== 'pending') {
         return ctx.answerCbQuery('Ushbu tranzaksiya allaqachon ko\'rib chiqilgan.', { show_alert: true });
       }
 
-      const updatedTx = repo.confirmDeposit(txId);
-      const user = repo.getUser(updatedTx.user_id);
+      const updatedTx = await repo.confirmDeposit(txId);
+      const user = await repo.getUser(updatedTx.user_id);
 
       await ctx.answerCbQuery('To\'lov muvaffaqiyatli tasdiqlandi!');
 
@@ -295,12 +304,12 @@ function registerAdminHandlers(bot) {
     };
 
     try {
-      const tx = repo.getTransaction(txId);
+      const tx = await repo.getTransaction(txId);
       if (!tx || tx.status !== 'pending') {
         return ctx.answerCbQuery('Ushbu tranzaksiya allaqachon ko\'rib chiqilgan.', { show_alert: true });
       }
 
-      repo.rejectDeposit(txId, reason.title);
+      await repo.rejectDeposit(txId, reason.title);
       await ctx.answerCbQuery('To\'lov rad etildi.');
 
       // Admin xabarini yangilash
@@ -347,7 +356,7 @@ function registerAdminHandlers(bot) {
     }
 
     try {
-      const updatedUser = repo.adjustUserBalance(
+      const updatedUser = await repo.adjustUserBalance(
         targetUserId,
         amount,
         'admin_adjustment',
@@ -388,14 +397,14 @@ function registerAdminHandlers(bot) {
       return ctx.reply('Xabar matnini kiriting. Masalan:\n/broadcast Bugun barcha obunalarga 20% chegirma!');
     }
 
-    const users = db.prepare('SELECT telegram_id FROM users').all();
+    const userIds = await repo.getAllUserIds();
     let sentCount = 0;
 
-    await ctx.reply(`📢 Xabar yuborish boshlandi. Jami: ${users.length} ta foydalanuvchi...`);
+    await ctx.reply(`📢 Xabar yuborish boshlandi. Jami: ${userIds.length} ta foydalanuvchi...`);
 
-    for (const u of users) {
+    for (const uid of userIds) {
       try {
-        await bot.telegram.sendMessage(u.telegram_id, messageText, { parse_mode: 'HTML' });
+        await bot.telegram.sendMessage(uid, messageText, { parse_mode: 'HTML' });
         sentCount++;
         // Telegram flood limitdan saqlanish
         await new Promise(r => setTimeout(r, 40));

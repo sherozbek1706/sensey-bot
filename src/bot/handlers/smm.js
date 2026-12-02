@@ -265,7 +265,7 @@ function registerSmmHandlers(bot) {
       state.step = 'awaiting_confirmation';
       smmOrderStates.set(telegramId, state);
 
-      const user = repo.getUser(telegramId);
+      const user = await repo.getUser(telegramId);
       const userBalance = user ? user.balance_uzs : 0;
 
       // Balans yetarlimi?
@@ -313,7 +313,7 @@ function registerSmmHandlers(bot) {
     smmOrderStates.delete(telegramId);
 
     const { service, link, quantity, pricing } = state;
-    const user = repo.getUser(telegramId);
+    const user = await repo.getUser(telegramId);
 
     if (!user || user.balance_uzs < pricing.retailTotal) {
       return ctx.reply('Balansingiz yetarli emas.');
@@ -323,7 +323,7 @@ function registerSmmHandlers(bot) {
 
     try {
       // 1. Foydalanuvchi balansidan yechish
-      repo.adjustUserBalance(
+      await repo.adjustUserBalance(
         telegramId,
         -pricing.retailTotal,
         'purchase',
@@ -342,7 +342,7 @@ function registerSmmHandlers(bot) {
       } catch (apiError) {
         console.error('[SeenSmsOrderError]', apiError);
         // Pulni foydalanuvchiga to'liq qaytarish (Avtomatik refund)
-        repo.adjustUserBalance(
+        await repo.adjustUserBalance(
           telegramId,
           pricing.retailTotal,
           'refund',
@@ -375,7 +375,7 @@ function registerSmmHandlers(bot) {
       const seensmsOrderId = apiResponse.order;
 
       // 3. Ma'lumotlar bazasiga yozish
-      repo.createSmmOrderRecord({
+      await repo.createSmmOrderRecord({
         orderCode,
         userId: telegramId,
         seensmsOrderId,

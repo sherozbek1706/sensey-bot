@@ -8,7 +8,7 @@ function registerStartHandlers(bot) {
   // /start komandasi
   bot.start(async (ctx) => {
     try {
-      const user = repo.getOrCreateUser(
+      const user = await repo.getOrCreateUser(
         ctx.from.id,
         ctx.from.username || '',
         ctx.from.first_name || ''

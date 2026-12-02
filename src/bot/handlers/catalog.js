@@ -92,7 +92,7 @@ function registerCatalogHandlers(bot) {
         return ctx.reply('Kechirasiz, ushbu mahsulot hozirda omborda qolmagan.');
       }
 
-      const user = repo.getUser(ctx.from.id);
+      const user = await repo.getUser(ctx.from.id);
       const userBalance = user ? user.balance_uzs : 0;
 
       // Agar balans yetarli bo'lmasa
@@ -140,7 +140,7 @@ function registerCatalogHandlers(bot) {
         return ctx.reply('Mahsulot topilmadi.');
       }
 
-      const user = repo.getUser(telegramId);
+      const user = await repo.getUser(telegramId);
       if (!user || user.balance_uzs < product.retailPriceUzs) {
         return ctx.reply('Balansingiz yetarli emas.');
       }
@@ -148,7 +148,7 @@ function registerCatalogHandlers(bot) {
       const orderCode = `ORD-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`;
 
       // 1. Foydalanuvchi balansidan yechish
-      repo.adjustUserBalance(
+      await repo.adjustUserBalance(
         telegramId,
         -product.retailPriceUzs,
         'purchase',
@@ -167,7 +167,7 @@ function registerCatalogHandlers(bot) {
       } catch (apiError) {
         console.error('[OrderExecution] Reseller API xatolik:', apiError);
         // Pulni foydalanuvchiga qaytarish (Avtomatik refund)
-        repo.adjustUserBalance(
+        await repo.adjustUserBalance(
           telegramId,
           product.retailPriceUzs,
           'refund',
@@ -201,7 +201,7 @@ function registerCatalogHandlers(bot) {
       const deliveredItems = resellerResult.products || [];
       const costUsd = resellerResult.total_cost || product.wholesaleUsd;
 
-      repo.createOrderRecord({
+      await repo.createOrderRecord({
         orderCode,
         userId: telegramId,
         serviceId: product.serviceId,

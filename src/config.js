@@ -12,6 +12,8 @@ function parsePackagesList(envVal, defaultList) {
 module.exports = {
   port: process.env.PORT || 3000,
   nodeEnv: process.env.NODE_ENV || 'development',
+  databaseUrl: (process.env.DATABASE_URL || '').trim(),
+  pgSsl: process.env.PGSSL === 'true',
   botToken: process.env.BOT_TOKEN,
   disableBotPolling: process.env.DISABLE_BOT_POLLING === 'true',
   adminId: process.env.ADMIN_ID ? Number(process.env.ADMIN_ID) : 1118457274,

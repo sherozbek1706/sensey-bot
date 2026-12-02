@@ -8,10 +8,8 @@ async function bootstrap() {
   console.log('🚀 Sensey Telegram Shop Bot tizimi ishga tushirilmoqda...');
   console.log('---------------------------------------------------------');
 
-  // 0. Bulutli zaxiradan (Telegram Cloud DB) eng oxirgi ma'lumotlarni tiklash
-  if (typeof db.restoreFromTelegramCloud === 'function') {
-    await db.restoreFromTelegramCloud();
-  }
+  // 0. PostgreSQL jadvallarini yaratish va ulanishni tekshirish
+  await db.initDatabase();
 
   // 1. Bot nusxasini yaratish
   const bot = createBot();

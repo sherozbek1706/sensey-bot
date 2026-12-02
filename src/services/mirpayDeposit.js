@@ -33,9 +33,9 @@ async function createMirpayDeposit({ userId, username = '', firstName = '', amou
     throw new Error(mirpayService.getMissingReason() || 'MirPay hozircha faollashtirilmagan');
   }
 
-  repo.getOrCreateUser(telegramId, username, firstName);
+  await repo.getOrCreateUser(telegramId, username, firstName);
 
-  const tx = repo.createPendingDeposit(
+  const tx = await repo.createPendingDeposit(
     telegramId,
     amount,
     'mirpay',
@@ -54,7 +54,7 @@ async function createMirpayDeposit({ userId, username = '', firstName = '', amou
       cancelUrl
     });
 
-    repo.setTransactionExternalId(
+    await repo.setTransactionExternalId(
       tx.id,
       payment.payid,
       `MirPay ${payment.version} | payid: ${payment.payid}`
@@ -68,7 +68,7 @@ async function createMirpayDeposit({ userId, username = '', firstName = '', amou
     };
   } catch (err) {
     try {
-      repo.rejectDepositIdempotent(tx.id, `MirPay xatosi: ${err.message}`);
+      await repo.rejectDepositIdempotent(tx.id, `MirPay xatosi: ${err.message}`);
     } catch (e) {}
     throw err;
   }
@@ -82,8 +82,8 @@ async function applyMirpayStatus({ bot, tx, payid, status, confirmedAmount = 0, 
 
   if (status === 'succeeded') {
     const extra = receiptUrl ? `${source} chek: ${receiptUrl}` : `${source} tasdiqlandi`;
-    const outcome = repo.confirmDepositIdempotent(tx.id, confirmedAmount, extra);
-    const updatedUser = repo.getUser(tx.user_id);
+    const outcome = await repo.confirmDepositIdempotent(tx.id, confirmedAmount, extra);
+    const updatedUser = await repo.getUser(tx.user_id);
 
     if (outcome.credited && bot) {
       const creditedAmount = outcome.tx.amount_uzs;
@@ -123,8 +123,8 @@ async function applyMirpayStatus({ bot, tx, payid, status, confirmedAmount = 0, 
   }
 
   if (status === 'canceled' || status === 'failed') {
-    const res = repo.rejectDepositIdempotent(tx.id, `MirPay status: ${status} (${source})`);
-    const updatedUser = repo.getUser(tx.user_id);
+    const res = await repo.rejectDepositIdempotent(tx.id, `MirPay status: ${status} (${source})`);
+    const updatedUser = await repo.getUser(tx.user_id);
     return {
       status: res.tx?.status === 'completed' ? 'completed' : 'rejected',
       credited: false,
@@ -133,7 +133,7 @@ async function applyMirpayStatus({ bot, tx, payid, status, confirmedAmount = 0, 
     };
   }
 
-  const updatedUser = repo.getUser(tx.user_id);
+  const updatedUser = await repo.getUser(tx.user_id);
   return {
     status: tx.status === 'completed' ? 'completed' : tx.status === 'rejected' ? 'rejected' : 'pending',
     credited: false,
@@ -146,11 +146,11 @@ async function applyMirpayStatus({ bot, tx, payid, status, confirmedAmount = 0, 
  * payid bo'yicha MirPay API dan joriy holatni tekshirib bazani sinxronlash
  */
 async function checkAndSyncMirpayDeposit({ bot, payid }) {
-  const tx = repo.getTransactionByExternalId(payid);
+  const tx = await repo.getTransactionByExternalId(payid);
   if (!tx) return null;
 
   if (tx.status === 'completed') {
-    const u = repo.getUser(tx.user_id);
+    const u = await repo.getUser(tx.user_id);
     return {
       status: 'completed',
       credited: false,
@@ -160,7 +160,7 @@ async function checkAndSyncMirpayDeposit({ bot, payid }) {
   }
 
   if (tx.status === 'rejected') {
-    const u = repo.getUser(tx.user_id);
+    const u = await repo.getUser(tx.user_id);
     return {
       status: 'rejected',
       credited: false,

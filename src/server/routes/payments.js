@@ -39,8 +39,8 @@ router.post('/mirpay', async (req, res) => {
         return res.status(200).send('ok');
       }
 
-      const tx = repo.getTransactionByExternalId(payment.id)
-        || (payment.order_id ? repo.getTransaction(Number(payment.order_id)) : null);
+      const tx = (await repo.getTransactionByExternalId(payment.id))
+        || (payment.order_id ? await repo.getTransaction(Number(payment.order_id)) : null);
 
       if (!tx) {
         console.warn('[MirPay v3 Webhook] Tranzaksiya topilmadi:', payment.id);
@@ -97,7 +97,7 @@ router.post('/mirpay', async (req, res) => {
       return res.status(400).send('missing payid');
     }
 
-    const tx = repo.getTransactionByExternalId(payid);
+    const tx = await repo.getTransactionByExternalId(payid);
     if (!tx) {
       console.warn('[MirPay v2 Callback] Tranzaksiya bazada topilmadi:', payid);
       return res.status(200).send('ok');
@@ -125,7 +125,7 @@ router.post('/mirpay', async (req, res) => {
  * Click to'lov tizimi integratsiyasi
  * (Prepare va Complete bosqichlari)
  */
-router.post('/click/prepare', (req, res) => {
+router.post('/click/prepare', async (req, res) => {
   const { click_trans_id, service_id, click_paydoc_id, merchant_trans_id, amount, action, error, sign_time, sign_string } = req.body;
 
   console.log('[Click Prepare]', req.body);
@@ -136,7 +136,7 @@ router.post('/click/prepare', (req, res) => {
   }
 
   // To'lovni kutish holatida yozib qo'yish
-  const tx = repo.createPendingDeposit(userId, Number(amount), 'click', `Click trans: ${click_trans_id}`);
+  const tx = await repo.createPendingDeposit(userId, Number(amount), 'click', `Click trans: ${click_trans_id}`);
 
   return res.json({
     click_trans_id,
@@ -156,7 +156,7 @@ router.post('/click/complete', async (req, res) => {
   }
 
   try {
-    const updatedTx = repo.confirmDeposit(Number(merchant_prepare_id));
+    const updatedTx = await repo.confirmDeposit(Number(merchant_prepare_id));
 
     // Foydalanuvchiga Telegram orqali xabar yuborish
     if (req.bot) {

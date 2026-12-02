@@ -102,7 +102,7 @@ function registerSubscriptionHandler(bot) {
     } catch (e) {}
 
     // Foydalanuvchini ro'yxatdan o'tkazish va asosiy menyuni ochish
-    const user = repo.getOrCreateUser(
+    const user = await repo.getOrCreateUser(
       ctx.from.id,
       ctx.from.username || '',
       ctx.from.first_name || ''

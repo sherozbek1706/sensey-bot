@@ -14,8 +14,8 @@ function registerProfileHandlers(bot) {
   // Profil & Balans
   bot.hears('👤 Profil & Balans', async (ctx) => {
     try {
-      const user = repo.getOrCreateUser(ctx.from.id, ctx.from.username, ctx.from.first_name);
-      const orders = repo.getUserOrders(ctx.from.id, 100);
+      const user = await repo.getOrCreateUser(ctx.from.id, ctx.from.username, ctx.from.first_name);
+      const orders = await repo.getUserOrders(ctx.from.id, 100);
 
       const text = `👤 <b>Sizning profilingiz:</b>\n\n` +
         `🆔 <b>Telegram ID:</b> <code>${ctx.from.id}</code>\n` +
@@ -34,8 +34,8 @@ function registerProfileHandlers(bot) {
   // Buyurtmalarim
   bot.hears('📦 Mening buyurtmalarim', async (ctx) => {
     try {
-      const orders = repo.getUserOrders(ctx.from.id, 5);
-      const smmOrders = repo.getUserSmmOrders(ctx.from.id, 5);
+      const orders = await repo.getUserOrders(ctx.from.id, 5);
+      const smmOrders = await repo.getUserSmmOrders(ctx.from.id, 5);
 
       if ((!orders || orders.length === 0) && (!smmOrders || smmOrders.length === 0)) {
         return ctx.reply('Sizda hali xarid qilingan buyurtmalar mavjud emas.');
@@ -127,12 +127,12 @@ function registerProfileHandlers(bot) {
     await ctx.answerCbQuery('Tekshirilmoqda...');
     try {
       const txId = Number(ctx.match[1]);
-      const tx = repo.getTransaction(txId);
+      const tx = await repo.getTransaction(txId);
       if (!tx || tx.user_id !== ctx.from.id) {
         return ctx.reply('To\'lov ma\'lumoti topilmadi.');
       }
       if (tx.status === 'completed') {
-        const user = repo.getUser(ctx.from.id);
+        const user = await repo.getUser(ctx.from.id);
         return ctx.replyWithHTML(
           `✅ <b>Ushbu to'lov allaqachon tasdiqlangan!</b>\n💳 Joriy balans: <b>${catalogService.formatUzs(user?.balance_uzs || 0)}</b>`
         );
@@ -235,7 +235,7 @@ function registerProfileHandlers(bot) {
       userStates.delete(ctx.from.id);
 
       // Kutilayotgan tranzaksiya yaratish
-      const tx = repo.createPendingDeposit(ctx.from.id, depositAmount, 'card_manual', `Mijoz so'ragan summa: ${depositAmount} so'm`);
+      const tx = await repo.createPendingDeposit(ctx.from.id, depositAmount, 'card_manual', `Mijoz so'ragan summa: ${depositAmount} so'm`);
 
       await ctx.replyWithHTML(
         `✅ <b>To'lov cheki qabul qilindi! (#TX${tx.id})</b>\n\n` +

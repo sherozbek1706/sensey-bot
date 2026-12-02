@@ -11,7 +11,6 @@ const { createMirpayDeposit, checkAndSyncMirpayDeposit } = require('../../servic
 const { notifySalesChannel, notifyAdminNewUser } = require('../../services/channelNotifier');
 const keyboards = require('../../bot/keyboards');
 const config = require('../../config');
-const db = require('../../db');
 
 // Telegram WebView keshlab qolmasligi uchun har doim yangi ma'lumot qaytarish
 router.use((req, res, next) => {
@@ -36,7 +35,7 @@ function detectPlatform(category, name) {
 /**
  * 1. Foydalanuvchi ma'lumotlari va boshlang'ich konfiguratsiya
  */
-router.get('/init', (req, res) => {
+router.get('/init', async (req, res) => {
   try {
     const isLocal = ['localhost', '127.0.0.1'].includes(req.hostname);
     const userId = Number(req.query.user_id) || (isLocal ? config.adminId : 0);
@@ -46,7 +45,7 @@ router.get('/init', (req, res) => {
     const username = req.query.username || '';
     const firstName = req.query.first_name || 'Foydalanuvchi';
 
-    const user = repo.getOrCreateUser(userId, username, firstName);
+    const user = await repo.getOrCreateUser(userId, username, firstName);
     if (user?.isNew && req.bot) {
       notifyAdminNewUser(req.bot, user);
     }
@@ -114,20 +113,24 @@ router.get('/smm/services', async (req, res) => {
 /**
  * 4. Foydalanuvchi buyurtmalari tarixi (AI + SMM)
  */
-router.get('/orders', (req, res) => {
+router.get('/orders', async (req, res) => {
   try {
     const isLocal = ['localhost', '127.0.0.1'].includes(req.hostname);
     const userId = Number(req.query.user_id) || (isLocal ? config.adminId : 0);
     if (!userId) {
       return res.json({ success: true, aiOrders: [], smmOrders: [] });
     }
-    let aiOrders = repo.getUserOrders(userId, 30);
-    let smmOrders = repo.getUserSmmOrders(userId, 30);
+    let [aiOrders, smmOrders] = await Promise.all([
+      repo.getUserOrders(userId, 30),
+      repo.getUserSmmOrders(userId, 30)
+    ]);
 
     // Agar admin bo'lsa, do'kondagi barcha buyurtmalarni ham ko'ra olsin
     if (userId === config.adminId) {
-      aiOrders = db.prepare('SELECT * FROM orders ORDER BY created_at DESC LIMIT 30').all();
-      smmOrders = db.prepare('SELECT * FROM smm_orders ORDER BY created_at DESC LIMIT 30').all();
+      [aiOrders, smmOrders] = await Promise.all([
+        repo.getAllOrders(30),
+        repo.getAllSmmOrders(30)
+      ]);
     }
 
     res.json({
@@ -157,7 +160,7 @@ router.post('/buy/ai', async (req, res) => {
       return res.status(400).json({ error: 'Ushbu mahsulot hozirda omborda qolmagan.' });
     }
 
-    const user = repo.getOrCreateUser(telegramId, username || '', firstName || '');
+    const user = await repo.getOrCreateUser(telegramId, username || '', firstName || '');
     if (user.balance_uzs < product.retailPriceUzs) {
       return res.status(400).json({
         error: `Balansingiz yetarli emas! Kerak: ${catalogService.formatUzs(product.retailPriceUzs)}, Mavjud: ${catalogService.formatUzs(user.balance_uzs)}`,
@@ -168,7 +171,7 @@ router.post('/buy/ai', async (req, res) => {
     const orderCode = `ORD-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`;
 
     // 1. Balansdan yechish
-    repo.adjustUserBalance(
+    await repo.adjustUserBalance(
       telegramId,
       -product.retailPriceUzs,
       'purchase',
@@ -186,7 +189,7 @@ router.post('/buy/ai', async (req, res) => {
       });
     } catch (apiError) {
       // Avtomatik refund
-      repo.adjustUserBalance(
+      await repo.adjustUserBalance(
         telegramId,
         product.retailPriceUzs,
         'refund',
@@ -201,7 +204,7 @@ router.post('/buy/ai', async (req, res) => {
     const deliveredItems = resellerResult.products || [];
     const costUsd = resellerResult.total_cost || product.wholesaleUsd;
 
-    repo.createOrderRecord({
+    await repo.createOrderRecord({
       orderCode,
       userId: telegramId,
       serviceId: product.serviceId,
@@ -213,7 +216,7 @@ router.post('/buy/ai', async (req, res) => {
       resellerOrderId: resellerResult.order_id || ''
     });
 
-    const updatedUser = repo.getUser(telegramId);
+    const updatedUser = await repo.getUser(telegramId);
 
     // 3. Telegram orqali xaridorga va adminga xabar yuborish
     if (req.bot) {
@@ -289,7 +292,7 @@ router.post('/buy/smm', async (req, res) => {
     }
 
     const pricing = smmService.calculatePrice(service, qty);
-    const user = repo.getOrCreateUser(telegramId, username || '', firstName || '');
+    const user = await repo.getOrCreateUser(telegramId, username || '', firstName || '');
 
     if (user.balance_uzs < pricing.retailTotal) {
       return res.status(400).json({
@@ -301,7 +304,7 @@ router.post('/buy/smm', async (req, res) => {
     const orderCode = `SMM-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`;
 
     // 1. Balansdan yechish
-    repo.adjustUserBalance(
+    await repo.adjustUserBalance(
       telegramId,
       -pricing.retailTotal,
       'purchase',
@@ -318,7 +321,7 @@ router.post('/buy/smm', async (req, res) => {
         quantity: qty
       });
     } catch (apiError) {
-      repo.adjustUserBalance(
+      await repo.adjustUserBalance(
         telegramId,
         pricing.retailTotal,
         'refund',
@@ -332,7 +335,7 @@ router.post('/buy/smm', async (req, res) => {
 
     const seensmsOrderId = apiResponse.order;
 
-    repo.createSmmOrderRecord({
+    await repo.createSmmOrderRecord({
       orderCode,
       userId: telegramId,
       seensmsOrderId,
@@ -345,7 +348,7 @@ router.post('/buy/smm', async (req, res) => {
       profitUzs: pricing.profit
     });
 
-    const updatedUser = repo.getUser(telegramId);
+    const updatedUser = await repo.getUser(telegramId);
 
     if (req.bot) {
       try {
@@ -415,9 +418,9 @@ router.post('/deposit', async (req, res) => {
       return res.status(400).json({ error: 'Iltimos, to\'lov cheki skrinshotini yuklang' });
     }
 
-    repo.getOrCreateUser(telegramId, username || '', firstName || '');
+    await repo.getOrCreateUser(telegramId, username || '', firstName || '');
 
-    const tx = repo.createPendingDeposit(
+    const tx = await repo.createPendingDeposit(
       telegramId,
       depositAmount,
       'card_webapp',
@@ -510,7 +513,7 @@ router.get('/deposit/mirpay/:payid/status', async (req, res) => {
 router.get('/deposit/tx/:txId/status', async (req, res) => {
   try {
     const txId = Number(req.params.txId);
-    const tx = repo.getTransaction(txId);
+    const tx = await repo.getTransaction(txId);
     if (!tx) {
       return res.status(404).json({ error: 'Tranzaksiya topilmadi' });
     }
@@ -528,7 +531,7 @@ router.get('/deposit/tx/:txId/status', async (req, res) => {
         });
       }
     }
-    const u = repo.getUser(tx.user_id);
+    const u = await repo.getUser(tx.user_id);
     return res.json({
       success: true,
       txId: tx.id,
@@ -642,7 +645,7 @@ router.post('/buy/stars', async (req, res) => {
     }
 
     const profit = retailTotal - wholesaleCost;
-    const user = repo.getOrCreateUser(telegramId, username || '', firstName || '');
+    const user = await repo.getOrCreateUser(telegramId, username || '', firstName || '');
 
     if (user.balance_uzs < retailTotal) {
       return res.status(400).json({
@@ -654,7 +657,7 @@ router.post('/buy/stars', async (req, res) => {
     const orderCode = `STR-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`;
 
     // 1. Foydalanuvchi balansidan yechish
-    repo.adjustUserBalance(
+    await repo.adjustUserBalance(
       telegramId,
       -retailTotal,
       'purchase',
@@ -673,7 +676,7 @@ router.post('/buy/stars', async (req, res) => {
     } catch (apiError) {
       console.error('[Fragment Buy Error]:', apiError.message);
       // Avtomatik refund
-      repo.adjustUserBalance(
+      await repo.adjustUserBalance(
         telegramId,
         retailTotal,
         'refund',
@@ -710,7 +713,7 @@ router.post('/buy/stars', async (req, res) => {
     const fragmentOrderId = apiRes.id || apiRes.refCode || 0;
 
     // 3. Buyurtmani bazaga saqlash
-    const savedOrder = repo.createSmmOrderRecord({
+    const savedOrder = await repo.createSmmOrderRecord({
       orderCode,
       userId: telegramId,
       seensmsOrderId: fragmentOrderId,
@@ -724,11 +727,10 @@ router.post('/buy/stars', async (req, res) => {
     });
 
     try {
-      db.prepare("UPDATE smm_orders SET status = 'Completed' WHERE order_code = ?").run(orderCode);
-      if (typeof db.saveSnapshot === 'function') db.saveSnapshot();
+      await repo.markSmmOrderCompleted(orderCode);
     } catch (e) {}
 
-    const updatedUser = repo.getUser(telegramId);
+    const updatedUser = await repo.getUser(telegramId);
 
     // 4. Xaridorga, adminga va sotuvlar kanaliga xabar
     if (req.bot) {
@@ -797,95 +799,28 @@ router.get('/admin/dashboard', async (req, res) => {
       return res.status(403).json({ error: 'Ruxsat yo\'q (Faqat Admin)' });
     }
 
-    const stats = repo.getBotStats();
-
-    const periodAgg = (sqlWhere) => {
-      const o = db.prepare(`SELECT COUNT(*) as c, COALESCE(SUM(total_uzs), 0) as s FROM orders WHERE ${sqlWhere}`).get();
-      const sm = db.prepare(`SELECT COUNT(*) as c, COALESCE(SUM(total_uzs), 0) as s FROM smm_orders WHERE ${sqlWhere}`).get();
-      return {
-        count: (o?.c || 0) + (sm?.c || 0),
-        turnoverUzs: (o?.s || 0) + (sm?.s || 0)
-      };
-    };
-
-    const todayAgg = periodAgg("date(created_at) = date('now')");
-    const weekAgg = periodAgg("datetime(created_at) >= datetime('now', '-7 days')");
-    const monthAgg = periodAgg("datetime(created_at) >= datetime('now', '-30 days')");
-
-    const starsAgg = db.prepare(`
-      SELECT COUNT(*) as count, COALESCE(SUM(total_uzs), 0) as turnover
-      FROM orders WHERE service_id IN ('99998', '99999')
-    `).get();
-
-    const aiOnlyAgg = db.prepare(`
-      SELECT COUNT(*) as count, COALESCE(SUM(total_uzs), 0) as turnover
-      FROM orders WHERE service_id NOT IN ('99998', '99999')
-    `).get();
-
-    const depSummary = db.prepare(`
-      SELECT
-        SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as confirmedCount,
-        COALESCE(SUM(CASE WHEN status = 'completed' THEN amount_uzs ELSE 0 END), 0) as confirmedUzs,
-        SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pendingCount,
-        SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) as rejectedCount
-      FROM transactions WHERE type = 'deposit'
-    `).get();
-
-    const deposits = db.prepare(`
-      SELECT t.id, t.user_id, t.amount_uzs, t.payment_method, t.status, t.details, t.created_at,
-             u.first_name, u.username
-      FROM transactions t
-      LEFT JOIN users u ON u.telegram_id = t.user_id
-      WHERE t.type = 'deposit'
-      ORDER BY t.id DESC
-      LIMIT 60
-    `).all();
-
-    const allUsers = db.prepare(`
-      SELECT
-        u.telegram_id,
-        u.username,
-        u.first_name,
-        u.balance_uzs,
-        u.created_at,
-        CASE WHEN datetime(u.created_at) >= datetime('now', '-24 hours') THEN 1 ELSE 0 END as is_new,
-        COALESCE(o.cnt, 0) + COALESCE(s.cnt, 0) as orders_count,
-        COALESCE(o.spent, 0) + COALESCE(s.spent, 0) as total_spent_uzs
-      FROM users u
-      LEFT JOIN (
-        SELECT user_id, COUNT(*) as cnt, COALESCE(SUM(total_uzs), 0) as spent FROM orders GROUP BY user_id
-      ) o ON o.user_id = u.telegram_id
-      LEFT JOIN (
-        SELECT user_id, COUNT(*) as cnt, COALESCE(SUM(total_uzs), 0) as spent FROM smm_orders GROUP BY user_id
-      ) s ON s.user_id = u.telegram_id
-      ORDER BY u.created_at DESC
-    `).all();
-
-    const recentAiOrders = db.prepare(`
-      SELECT o.id, o.order_code, o.user_id, o.service_id, o.service_name, o.quantity, o.total_uzs, o.status, o.created_at,
-             u.first_name, u.username
-      FROM orders o
-      LEFT JOIN users u ON u.telegram_id = o.user_id
-      ORDER BY o.created_at DESC
-      LIMIT 30
-    `).all();
-
-    const recentSmmOrders = db.prepare(`
-      SELECT s.id, s.order_code, s.user_id, s.seensms_order_id, s.service_name, s.quantity, s.total_uzs, s.profit_uzs, s.status, s.created_at,
-             u.first_name, u.username
-      FROM smm_orders s
-      LEFT JOIN users u ON u.telegram_id = s.user_id
-      ORDER BY s.created_at DESC
-      LIMIT 30
-    `).all();
-
-    const [tonWallet, pkgData, mirpayBal, aiHubBal, seenBal] = await Promise.all([
+    const [dashData, tonWallet, pkgData, mirpayBal, aiHubBal, seenBal] = await Promise.all([
+      repo.getAdminDashboardData(),
       fragmentService.getWalletInfo().catch(err => ({ error: err.message })),
       fragmentService.getAllPackages(false).catch(() => ({ tonRate: 0.94, usdToUzsRate: config.currency.usdToUzsRate })),
       mirpayService.getBalance().catch(err => ({ error: err.message })),
       resellerApi.getBalance().catch(err => ({ error: err.message })),
       seenSmsApi.getBalance().catch(err => ({ error: err.message }))
     ]);
+
+    const {
+      stats,
+      todayAgg,
+      weekAgg,
+      monthAgg,
+      starsAgg,
+      aiOnlyAgg,
+      smmOnlyAgg,
+      depSummary,
+      deposits,
+      users: allUsers,
+      recentOrders
+    } = dashData;
 
     const usdRate = Number(pkgData?.usdToUzsRate || config.currency.usdToUzsRate || 12300);
     const tonRateUsd = Number(pkgData?.tonRate || 0.94);
@@ -910,12 +845,12 @@ router.get('/admin/dashboard', async (req, res) => {
         month: monthAgg,
         totalUzs: (stats.totalTurnoverUzs || 0) + (stats.smm?.turnoverUzs || 0),
         totalOrders: (stats.totalOrders || 0) + (stats.smm?.totalOrders || 0),
-        stars: { count: starsAgg?.count || 0, turnoverUzs: starsAgg?.turnover || 0 },
+        stars: { count: starsAgg?.count || 0, turnoverUzs: starsAgg?.turnover || 0, profitUzs: starsAgg?.profit || 0 },
         ai: { count: aiOnlyAgg?.count || 0, turnoverUzs: aiOnlyAgg?.turnover || 0 },
         smm: {
-          count: stats.smm?.totalOrders || 0,
-          turnoverUzs: stats.smm?.turnoverUzs || 0,
-          profitUzs: stats.smm?.profitUzs || 0
+          count: smmOnlyAgg?.count || 0,
+          turnoverUzs: smmOnlyAgg?.turnover || 0,
+          profitUzs: smmOnlyAgg?.profit || 0
         },
         deposits: {
           confirmedCount: depSummary?.confirmedCount || 0,
@@ -950,10 +885,7 @@ router.get('/admin/dashboard', async (req, res) => {
       },
       deposits,
       users: allUsers,
-      recentOrders: {
-        ai: recentAiOrders,
-        smm: recentSmmOrders
-      }
+      recentOrders
     });
   } catch (err) {
     console.error('[WebApp Admin Dashboard Error]:', err);
@@ -967,13 +899,13 @@ router.post('/admin/deposit/confirm', async (req, res) => {
     if (!isAdminUser(adminId)) {
       return res.status(403).json({ error: 'Ruxsat yo\'q' });
     }
-    const outcome = repo.confirmDepositIdempotent(Number(txId), null, 'WebApp Admin tasdiqladi');
+    const outcome = await repo.confirmDepositIdempotent(Number(txId), null, 'WebApp Admin tasdiqladi');
     if (!outcome.tx) {
       return res.status(404).json({ error: 'Tranzaksiya topilmadi' });
     }
 
     if (outcome.credited && req.bot) {
-      const updatedUser = repo.getUser(outcome.tx.user_id);
+      const updatedUser = await repo.getUser(outcome.tx.user_id);
       try {
         await req.bot.telegram.sendMessage(
           outcome.tx.user_id,
@@ -998,7 +930,7 @@ router.post('/admin/deposit/reject', async (req, res) => {
       return res.status(403).json({ error: 'Ruxsat yo\'q' });
     }
     const reasonText = String(reason || 'Admin tomonidan rad etildi').trim();
-    const result = repo.rejectDepositIdempotent(Number(txId), reasonText);
+    const result = await repo.rejectDepositIdempotent(Number(txId), reasonText);
 
     if (result.rejected && req.bot) {
       try {
@@ -1029,12 +961,12 @@ router.post('/admin/user/balance', async (req, res) => {
       return res.status(400).json({ error: 'User ID va summa noto\'g\'ri' });
     }
 
-    const existing = repo.getUser(uid);
+    const existing = await repo.getUser(uid);
     if (!existing) {
       return res.status(404).json({ error: 'Foydalanuvchi topilmadi' });
     }
 
-    const updated = repo.adjustUserBalance(
+    const updated = await repo.adjustUserBalance(
       uid,
       delta,
       delta > 0 ? 'deposit' : 'withdraw',

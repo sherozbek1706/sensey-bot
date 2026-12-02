@@ -4082,11 +4082,11 @@
       const items = [];
 
       (rec.ai || []).forEach(o => {
-        const isStar = String(o.service_id) === '99998' || String(o.service_id) === '99999';
-        items.push({ kind: isStar ? 'stars' : 'ai', date: o.created_at, raw: o });
+        items.push({ kind: 'ai', date: o.created_at, raw: o });
       });
       (rec.smm || []).forEach(s => {
-        items.push({ kind: 'smm', date: s.created_at, raw: s });
+        const isStar = Number(s.service_id) === 88888 || Number(s.service_id) === 99999;
+        items.push({ kind: isStar ? 'stars' : 'smm', date: s.created_at, raw: s });
       });
 
       items.sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -4180,15 +4180,51 @@
       }
     }
 
-    async function adminRejectDeposit(txId) {
+    function adminRejectDeposit(txId) {
+      const reasons = [
+        'Chek soxta yoki ishonchsiz',
+        'Pul hisobimizga tushmadi',
+        'Kiritilgan summa chekdagiga mos emas'
+      ];
+      const buttonsHtml = reasons.map(r => {
+        const safeR = r.replace(/'/g, "\\'");
+        return `<button type="button" class="copy-btn" style="width:100%; padding:11px 12px; text-align:left; border-radius:12px; font-size:13px;" onclick="submitAdminReject(${txId}, '${safeR}')">❌ ${r}</button>`;
+      }).join('');
+
+      const html = `
+        <div class="sheet-handle"></div>
+        <div class="stars-hero-banner" style="min-height:auto; padding:16px; margin-bottom:16px; cursor:default;">
+          <div style="flex:1; min-width:0; position:relative; z-index:2;">
+            <span class="banner-badge" style="margin-bottom:5px;">#TX${txId}</span>
+            <h3 class="sheet-title" style="color:#ffffff; font-size:16px; margin:0;">Rad etish sababini tanlang</h3>
+          </div>
+          <button class="close-btn" onclick="closeModal()" style="position:relative; z-index:2; background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.18); color:#ffffff;">✕</button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+          ${buttonsHtml}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Yoki boshqa sabab yozing</label>
+          <input type="text" id="adminRejectCustomReason" class="form-input" placeholder="Masalan: Chek raqami ko'rinmayapti" />
+        </div>
+        <button type="button" class="btn-primary" onclick="submitAdminReject(${txId}, document.getElementById('adminRejectCustomReason').value)">❌ Rad etishni tasdiqlash</button>
+      `;
+      openModal(html);
+    }
+
+    async function submitAdminReject(txId, reason) {
+      const cleanReason = String(reason || '').trim() || 'Admin tomonidan rad etildi';
       try {
         const res = await fetch('/api/webapp/admin/deposit/reject', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ adminId: currentUser.telegramId, txId, reason: 'Admin tomonidan rad etildi' })
+          body: JSON.stringify({ adminId: currentUser.telegramId, txId, reason: cleanReason })
         });
-        const data = await res.json();
-        if (!res.ok || !data.success) return showToast(data.error || 'Xatolik');
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) return showToast(data.error || `Xatolik (${res.status})`);
+        closeModal();
         showToast(`❌ #TX${txId} rad etildi`);
         loadAdminDashboard();
       } catch (e) {

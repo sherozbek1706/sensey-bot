@@ -6,7 +6,7 @@ const seenSmsApi = require('../../services/seenSmsApi');
 
 router.get('/', async (req, res) => {
   try {
-    const stats = repo.getBotStats();
+    const stats = await repo.getBotStats();
     let resellerHealth = 'ok';
     let balance = 0;
 

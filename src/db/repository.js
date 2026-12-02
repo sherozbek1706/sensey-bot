@@ -4,25 +4,34 @@ class Repository {
   /**
    * Foydalanuvchini olish yoki yangi ro'yxatdan o'tkazish
    */
-  getOrCreateUser(telegramId, username = '', firstName = '') {
-    const findStmt = db.prepare('SELECT * FROM users WHERE telegram_id = ?');
-    let user = findStmt.get(telegramId);
+  async getOrCreateUser(telegramId, username = '', firstName = '') {
+    const id = Number(telegramId);
+    const uname = String(username || '');
+    const fname = String(firstName || '');
 
-    if (!user) {
-      const insertStmt = db.prepare(`
-        INSERT INTO users (telegram_id, username, first_name, balance_uzs)
-        VALUES (?, ?, ?, 0)
-      `);
-      insertStmt.run(telegramId, username, firstName);
-      user = findStmt.get(telegramId);
-      if (user) user.isNew = true;
-      if (typeof db.saveSnapshot === 'function') db.saveSnapshot();
-    } else if ((username && user.username !== username) || (firstName && user.first_name !== firstName)) {
-      // Username yoki ism yangilangan bo'lsa yangilab qo'yish
-      db.prepare('UPDATE users SET username = ?, first_name = ? WHERE telegram_id = ?')
-        .run(username || user.username, firstName || user.first_name, telegramId);
-      user = findStmt.get(telegramId);
-      if (typeof db.saveSnapshot === 'function') db.saveSnapshot();
+    const ins = await db.query(
+      `INSERT INTO users (telegram_id, username, first_name, balance_uzs)
+       VALUES ($1, $2, $3, 0)
+       ON CONFLICT (telegram_id) DO NOTHING
+       RETURNING *`,
+      [id, uname, fname]
+    );
+
+    if (ins.rows.length > 0) {
+      const created = ins.rows[0];
+      created.isNew = true;
+      return created;
+    }
+
+    const existingRes = await db.query('SELECT * FROM users WHERE telegram_id = $1', [id]);
+    let user = existingRes.rows[0];
+
+    if (user && ((uname && user.username !== uname) || (fname && user.first_name !== fname))) {
+      const upd = await db.query(
+        'UPDATE users SET username = $1, first_name = $2 WHERE telegram_id = $3 RETURNING *',
+        [uname || user.username, fname || user.first_name, id]
+      );
+      user = upd.rows[0];
     }
 
     return user;
@@ -31,126 +40,140 @@ class Repository {
   /**
    * Foydalanuvchini olish
    */
-  getUser(telegramId) {
-    return db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(telegramId);
+  async getUser(telegramId) {
+    const res = await db.query('SELECT * FROM users WHERE telegram_id = $1', [Number(telegramId)]);
+    return res.rows[0] || null;
   }
 
   /**
-   * Balansni o'zgartirish (qo'shish yoki ayirish)
+   * Barcha foydalanuvchi ID lari (Broadcast uchun)
    */
-  adjustUserBalance(telegramId, amountUzs, type, paymentMethod = 'internal', details = '') {
-    const user = this.getUser(telegramId);
-    if (!user) throw new Error('Foydalanuvchi topilmadi');
+  async getAllUserIds() {
+    const res = await db.query('SELECT telegram_id FROM users');
+    return res.rows.map(r => r.telegram_id);
+  }
 
-    const newBalance = user.balance_uzs + amountUzs;
-    if (newBalance < 0) {
-      throw new Error('Balans yetarli emas');
-    }
+  /**
+   * Balansni atomik o'zgartirish (qo'shish yoki ayirish)
+   */
+  async adjustUserBalance(telegramId, amountUzs, type, paymentMethod = 'internal', details = '') {
+    const uid = Number(telegramId);
+    const delta = Math.round(Number(amountUzs));
 
-    const updateStmt = db.prepare('UPDATE users SET balance_uzs = ? WHERE telegram_id = ?');
-    const txStmt = db.prepare(`
-      INSERT INTO transactions (user_id, amount_uzs, type, payment_method, status, details)
-      VALUES (?, ?, ?, ?, 'completed', ?)
-    `);
+    return db.withTransaction(async (client) => {
+      const cur = await client.query('SELECT * FROM users WHERE telegram_id = $1 FOR UPDATE', [uid]);
+      if (cur.rows.length === 0) throw new Error('Foydalanuvchi topilmadi');
 
-    // Tranzaksiya ichida bajarish
-    const runInTransaction = db.transaction(() => {
-      updateStmt.run(newBalance, telegramId);
-      txStmt.run(telegramId, amountUzs, type, paymentMethod, details);
+      const newBalance = Number(cur.rows[0].balance_uzs) + delta;
+      if (newBalance < 0) {
+        throw new Error('Balans yetarli emas');
+      }
+
+      const upd = await client.query(
+        'UPDATE users SET balance_uzs = balance_uzs + $1 WHERE telegram_id = $2 RETURNING *',
+        [delta, uid]
+      );
+
+      await client.query(
+        `INSERT INTO transactions (user_id, amount_uzs, type, payment_method, status, details)
+         VALUES ($1, $2, $3, $4, 'completed', $5)`,
+        [uid, Math.abs(delta), type, paymentMethod, details]
+      );
+
+      return upd.rows[0];
     });
-
-    runInTransaction();
-    if (typeof db.saveSnapshot === 'function') db.saveSnapshot();
-    return this.getUser(telegramId);
   }
 
   /**
-   * Yangi buyurtma yaratish
+   * Yangi AI/Raqamli buyurtma yaratish
    */
-  createOrderRecord({ orderCode, userId, serviceId, serviceName, quantity, totalUzs, costUsd, deliveredProducts, resellerOrderId }) {
-    const stmt = db.prepare(`
-      INSERT INTO orders (order_code, user_id, service_id, service_name, quantity, total_uzs, cost_usd, status, delivered_products, reseller_order_id)
-      VALUES (?, ?, ?, ?, ?, ?, ?, 'delivered', ?, ?)
-    `);
-
-    stmt.run(
-      orderCode,
-      userId,
-      serviceId,
-      serviceName,
-      quantity,
-      totalUzs,
-      costUsd,
-      JSON.stringify(deliveredProducts),
-      resellerOrderId
+  async createOrderRecord({ orderCode, userId, serviceId, serviceName, quantity, totalUzs, costUsd, deliveredProducts, resellerOrderId }) {
+    const res = await db.query(
+      `INSERT INTO orders (order_code, user_id, service_id, service_name, quantity, total_uzs, cost_usd, status, delivered_products, reseller_order_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'delivered', $8, $9)
+       RETURNING *`,
+      [
+        orderCode,
+        Number(userId),
+        String(serviceId),
+        serviceName,
+        Number(quantity) || 1,
+        Math.round(Number(totalUzs)),
+        Number(costUsd) || 0,
+        JSON.stringify(deliveredProducts || []),
+        resellerOrderId ? String(resellerOrderId) : null
+      ]
     );
-
-    if (typeof db.saveSnapshot === 'function') db.saveSnapshot();
-    return db.prepare('SELECT * FROM orders WHERE order_code = ?').get(orderCode);
+    return res.rows[0];
   }
 
   /**
    * Foydalanuvchining oxirgi buyurtmalari
    */
-  getUserOrders(userId, limit = 10) {
-    return db.prepare('SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC LIMIT ?').all(userId, limit);
+  async getUserOrders(userId, limit = 10) {
+    const res = await db.query(
+      'SELECT * FROM orders WHERE user_id = $1 ORDER BY created_at DESC LIMIT $2',
+      [Number(userId), Number(limit)]
+    );
+    return res.rows;
+  }
+
+  async getAllOrders(limit = 30) {
+    const res = await db.query('SELECT * FROM orders ORDER BY created_at DESC LIMIT $1', [Number(limit)]);
+    return res.rows;
+  }
+
+  async getOrderByCode(orderCode) {
+    const res = await db.query('SELECT * FROM orders WHERE order_code = $1', [orderCode]);
+    return res.rows[0] || null;
   }
 
   /**
-   * Buyurtma kod bo'yicha olish
+   * Kutilayotgan depozit tranzaksiyasi yaratish
    */
-  getOrderByCode(orderCode) {
-    return db.prepare('SELECT * FROM orders WHERE order_code = ?').get(orderCode);
+  async createPendingDeposit(userId, amountUzs, paymentMethod, details = '', externalId = null) {
+    const res = await db.query(
+      `INSERT INTO transactions (user_id, amount_uzs, type, payment_method, status, external_id, details)
+       VALUES ($1, $2, 'deposit', $3, 'pending', $4, $5)
+       RETURNING *`,
+      [Number(userId), Math.round(Number(amountUzs)), paymentMethod, externalId, details]
+    );
+    return res.rows[0];
+  }
+
+  async setTransactionExternalId(txId, externalId, details = null) {
+    const res = details !== null
+      ? await db.query(
+          'UPDATE transactions SET external_id = $1, details = $2 WHERE id = $3 RETURNING *',
+          [externalId, details, Number(txId)]
+        )
+      : await db.query(
+          'UPDATE transactions SET external_id = $1 WHERE id = $2 RETURNING *',
+          [externalId, Number(txId)]
+        );
+    return res.rows[0] || null;
+  }
+
+  async getTransactionByExternalId(externalId) {
+    const res = await db.query(
+      'SELECT * FROM transactions WHERE external_id = $1 ORDER BY id DESC LIMIT 1',
+      [String(externalId)]
+    );
+    return res.rows[0] || null;
   }
 
   /**
-   * Kutilayotgan depozit tranzaksiyasi yaratish (kartaga to'lov, MirPay, click/payme)
+   * Idempotent depozit tasdiqlash
    */
-  createPendingDeposit(userId, amountUzs, paymentMethod, details = '', externalId = null) {
-    const stmt = db.prepare(`
-      INSERT INTO transactions (user_id, amount_uzs, type, payment_method, status, external_id, details)
-      VALUES (?, ?, 'deposit', ?, 'pending', ?, ?)
-    `);
-    const info = stmt.run(userId, amountUzs, paymentMethod, externalId, details);
-    if (typeof db.saveSnapshot === 'function') db.saveSnapshot();
-    return db.prepare('SELECT * FROM transactions WHERE id = ?').get(info.lastInsertRowid);
-  }
-
-  /**
-   * Tranzaksiyaga tashqi to'lov ID (masalan MirPay payid) biriktirish
-   */
-  setTransactionExternalId(txId, externalId, details = null) {
-    if (details !== null) {
-      db.prepare('UPDATE transactions SET external_id = ?, details = ? WHERE id = ?')
-        .run(externalId, details, txId);
-    } else {
-      db.prepare('UPDATE transactions SET external_id = ? WHERE id = ?')
-        .run(externalId, txId);
-    }
-    if (typeof db.saveSnapshot === 'function') db.saveSnapshot();
-    return this.getTransaction(txId);
-  }
-
-  /**
-   * Tashqi to'lov ID (MirPay payid) bo'yicha tranzaksiyani topish
-   */
-  getTransactionByExternalId(externalId) {
-    return db.prepare('SELECT * FROM transactions WHERE external_id = ? ORDER BY id DESC LIMIT 1').get(String(externalId));
-  }
-
-  /**
-   * Idempotent depozit tasdiqlash (ikkita parallel webhook/tekshiruvda ham faqat 1 marta qo'shadi)
-   */
-  confirmDepositIdempotent(txId, confirmedAmountUzs = null, extraDetails = null) {
-    let outcome = { tx: null, alreadyCompleted: false, credited: false };
-
-    const runInTransaction = db.transaction(() => {
-      const existing = db.prepare('SELECT * FROM transactions WHERE id = ?').get(txId);
+  async confirmDepositIdempotent(txId, confirmedAmountUzs = null, extraDetails = null) {
+    const id = Number(txId);
+    return db.withTransaction(async (client) => {
+      const exRes = await client.query('SELECT * FROM transactions WHERE id = $1 FOR UPDATE', [id]);
+      const existing = exRes.rows[0];
       if (!existing) throw new Error('Tranzaksiya topilmadi');
 
       if (existing.status === 'completed') {
-        outcome = { tx: existing, alreadyCompleted: true, credited: false };
-        return;
+        return { tx: existing, alreadyCompleted: true, credited: false };
       }
 
       if (existing.status !== 'pending') {
@@ -161,135 +184,142 @@ class Repository {
         ? Math.round(Number(confirmedAmountUzs))
         : Number(existing.amount_uzs);
 
-      const newDetails = extraDetails ? `${existing.details ? existing.details + ' | ' : ''}${extraDetails}` : existing.details;
-      const upd = db.prepare("UPDATE transactions SET status = 'completed', amount_uzs = ?, details = ? WHERE id = ? AND status = 'pending'")
-        .run(creditAmount, newDetails, txId);
+      const newDetails = extraDetails
+        ? `${existing.details ? existing.details + ' | ' : ''}${extraDetails}`
+        : existing.details;
 
-      if (upd.changes !== 1) {
-        const latest = db.prepare('SELECT * FROM transactions WHERE id = ?').get(txId);
-        outcome = { tx: latest, alreadyCompleted: latest?.status === 'completed', credited: false };
-        return;
+      const updTx = await client.query(
+        `UPDATE transactions
+         SET status = 'completed', amount_uzs = $1, details = $2
+         WHERE id = $3 AND status = 'pending'
+         RETURNING *`,
+        [creditAmount, newDetails, id]
+      );
+
+      if (updTx.rows.length !== 1) {
+        const latest = await client.query('SELECT * FROM transactions WHERE id = $1', [id]);
+        return {
+          tx: latest.rows[0],
+          alreadyCompleted: latest.rows[0]?.status === 'completed',
+          credited: false
+        };
       }
 
-      db.prepare('UPDATE users SET balance_uzs = balance_uzs + ? WHERE telegram_id = ?').run(creditAmount, existing.user_id);
-      const updated = db.prepare('SELECT * FROM transactions WHERE id = ?').get(txId);
-      outcome = { tx: updated, alreadyCompleted: false, credited: true };
-    });
+      await client.query(
+        'UPDATE users SET balance_uzs = balance_uzs + $1 WHERE telegram_id = $2',
+        [creditAmount, existing.user_id]
+      );
 
-    runInTransaction();
-    if (outcome.credited && typeof db.saveSnapshot === 'function') db.saveSnapshot();
-    return outcome;
+      return { tx: updTx.rows[0], alreadyCompleted: false, credited: true };
+    });
   }
 
   /**
-   * Idempotent depozit rad etish / bekor qilish
+   * Idempotent depozit rad etish
    */
-  rejectDepositIdempotent(txId, reason = '') {
-    const tx = db.prepare('SELECT * FROM transactions WHERE id = ?').get(txId);
+  async rejectDepositIdempotent(txId, reason = '') {
+    const id = Number(txId);
+    const curRes = await db.query('SELECT * FROM transactions WHERE id = $1', [id]);
+    const tx = curRes.rows[0];
     if (!tx) throw new Error('Tranzaksiya topilmadi');
     if (tx.status === 'completed') return { tx, ignored: true };
     if (tx.status !== 'pending') return { tx, alreadyRejected: true };
 
-    const upd = db.prepare("UPDATE transactions SET status = 'rejected', details = ? WHERE id = ? AND status = 'pending'")
-      .run(reason || tx.details, txId);
-
-    if (upd.changes === 1 && typeof db.saveSnapshot === 'function') db.saveSnapshot();
-    return { tx: db.prepare('SELECT * FROM transactions WHERE id = ?').get(txId), rejected: upd.changes === 1 };
+    const upd = await db.query(
+      `UPDATE transactions SET status = 'rejected', details = $1 WHERE id = $2 AND status = 'pending' RETURNING *`,
+      [reason || tx.details, id]
+    );
+    if (upd.rows.length === 1) {
+      return { tx: upd.rows[0], rejected: true };
+    }
+    const latest = await db.query('SELECT * FROM transactions WHERE id = $1', [id]);
+    return { tx: latest.rows[0], rejected: false };
   }
 
-  /**
-   * Kutilayotgan depozitni tasdiqlash
-   */
-  confirmDeposit(txId) {
-    const res = this.confirmDepositIdempotent(txId);
+  async confirmDeposit(txId) {
+    const res = await this.confirmDepositIdempotent(txId);
     if (res.alreadyCompleted) throw new Error('Kutilayotgan tranzaksiya topilmadi');
     return res.tx;
   }
 
-  /**
-   * Kutilayotgan depozitni rad etish
-   */
-  rejectDeposit(txId, reason = '') {
-    const tx = db.prepare('SELECT * FROM transactions WHERE id = ?').get(txId);
-    if (!tx || tx.status !== 'pending') throw new Error('Kutilayotgan tranzaksiya topilmadi');
+  async rejectDeposit(txId, reason = '') {
+    const res = await this.rejectDepositIdempotent(txId, reason);
+    if (!res.rejected && !res.alreadyRejected) throw new Error('Kutilayotgan tranzaksiya topilmadi');
+    return res.tx;
+  }
 
-    db.prepare("UPDATE transactions SET status = 'rejected', details = ? WHERE id = ?")
-      .run(reason, txId);
-
-    if (typeof db.saveSnapshot === 'function') db.saveSnapshot();
-    return db.prepare('SELECT * FROM transactions WHERE id = ?').get(txId);
+  async getTransaction(txId) {
+    const res = await db.query('SELECT * FROM transactions WHERE id = $1', [Number(txId)]);
+    return res.rows[0] || null;
   }
 
   /**
-   * Tranzaksiyani ID bo'yicha olish
+   * Yangi SMM / Stars buyurtma yozish
    */
-  getTransaction(txId) {
-    return db.prepare('SELECT * FROM transactions WHERE id = ?').get(txId);
-  }
-
-  /**
-   * Yangi SMM buyurtma yozish
-   */
-  createSmmOrderRecord({ orderCode, userId, seensmsOrderId, serviceId, serviceName, targetLink, quantity, totalUzs, costUzs, profitUzs }) {
-    const stmt = db.prepare(`
-      INSERT INTO smm_orders (order_code, user_id, seensms_order_id, service_id, service_name, target_link, quantity, total_uzs, cost_uzs, profit_uzs, status)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'In progress')
-    `);
-
-    stmt.run(
-      orderCode,
-      userId,
-      seensmsOrderId,
-      serviceId,
-      serviceName,
-      targetLink,
-      quantity,
-      totalUzs,
-      costUzs,
-      profitUzs
+  async createSmmOrderRecord({ orderCode, userId, seensmsOrderId, serviceId, serviceName, targetLink, quantity, totalUzs, costUzs, profitUzs }) {
+    const res = await db.query(
+      `INSERT INTO smm_orders (order_code, user_id, seensms_order_id, service_id, service_name, target_link, quantity, total_uzs, cost_uzs, profit_uzs, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'In progress')
+       RETURNING *`,
+      [
+        orderCode,
+        Number(userId),
+        Number(seensmsOrderId) || 0,
+        Number(serviceId),
+        serviceName,
+        targetLink,
+        Number(quantity) || 1,
+        Math.round(Number(totalUzs)),
+        Math.round(Number(costUzs) || 0),
+        Math.round(Number(profitUzs) || 0)
+      ]
     );
-
-    if (typeof db.saveSnapshot === 'function') db.saveSnapshot();
-    return db.prepare('SELECT * FROM smm_orders WHERE order_code = ?').get(orderCode);
+    return res.rows[0];
   }
 
-  /**
-   * Foydalanuvchining SMM buyurtmalari
-   */
-  getUserSmmOrders(userId, limit = 10) {
-    return db.prepare('SELECT * FROM smm_orders WHERE user_id = ? ORDER BY created_at DESC LIMIT ?').all(userId, limit);
+  async markSmmOrderCompleted(orderCode) {
+    await db.query("UPDATE smm_orders SET status = 'Completed' WHERE order_code = $1", [orderCode]);
   }
 
-  /**
-   * SMM buyurtmani yangilash
-   */
-  updateSmmOrderStatus(seensmsOrderId, status, startCount = null, remains = null) {
-    return db.prepare(`
-      UPDATE smm_orders 
-      SET status = ?, start_count = COALESCE(?, start_count), remains = COALESCE(?, remains)
-      WHERE seensms_order_id = ?
-    `).run(status, startCount, remains, seensmsOrderId);
+  async getUserSmmOrders(userId, limit = 10) {
+    const res = await db.query(
+      'SELECT * FROM smm_orders WHERE user_id = $1 ORDER BY created_at DESC LIMIT $2',
+      [Number(userId), Number(limit)]
+    );
+    return res.rows;
+  }
+
+  async getAllSmmOrders(limit = 30) {
+    const res = await db.query('SELECT * FROM smm_orders ORDER BY created_at DESC LIMIT $1', [Number(limit)]);
+    return res.rows;
+  }
+
+  async updateSmmOrderStatus(seensmsOrderId, status, startCount = null, remains = null) {
+    return db.query(
+      `UPDATE smm_orders
+       SET status = $1, start_count = COALESCE($2, start_count), remains = COALESCE($3, remains)
+       WHERE seensms_order_id = $4`,
+      [status, startCount, remains, Number(seensmsOrderId)]
+    );
   }
 
   /**
    * Admin uchun umumiy statistika
    */
-  getBotStats() {
-    const totalUsers = db.prepare('SELECT COUNT(*) as count FROM users').get().count;
-    const totalOrders = db.prepare('SELECT COUNT(*) as count, COALESCE(SUM(total_uzs), 0) as turnover, COALESCE(SUM(cost_usd), 0) as cost_usd FROM orders').get();
-    const todayOrders = db.prepare("SELECT COUNT(*) as count, COALESCE(SUM(total_uzs), 0) as turnover FROM orders WHERE date(created_at) = date('now')").get();
+  async getBotStats() {
+    const [uRes, oRes, todayRes, smmRes] = await Promise.all([
+      db.query('SELECT COUNT(*)::int AS count FROM users'),
+      db.query('SELECT COUNT(*)::int AS count, COALESCE(SUM(total_uzs), 0) AS turnover, COALESCE(SUM(cost_usd), 0) AS cost_usd FROM orders'),
+      db.query("SELECT COUNT(*)::int AS count, COALESCE(SUM(total_uzs), 0) AS turnover FROM orders WHERE (created_at AT TIME ZONE 'Asia/Tashkent')::date = (NOW() AT TIME ZONE 'Asia/Tashkent')::date"),
+      db.query('SELECT COUNT(*)::int AS count, COALESCE(SUM(total_uzs), 0) AS turnover, COALESCE(SUM(cost_uzs), 0) AS cost_uzs, COALESCE(SUM(profit_uzs), 0) AS profit_uzs FROM smm_orders')
+    ]);
 
-    const smmStats = db.prepare(`
-      SELECT 
-        COUNT(*) as count, 
-        COALESCE(SUM(total_uzs), 0) as turnover, 
-        COALESCE(SUM(cost_uzs), 0) as cost_uzs, 
-        COALESCE(SUM(profit_uzs), 0) as profit_uzs 
-      FROM smm_orders
-    `).get();
+    const totalOrders = oRes.rows[0];
+    const todayOrders = todayRes.rows[0];
+    const smmStats = smmRes.rows[0];
 
     return {
-      totalUsers,
+      totalUsers: uRes.rows[0].count,
       totalOrders: totalOrders.count,
       totalTurnoverUzs: totalOrders.turnover,
       totalCostUsd: totalOrders.cost_usd,
@@ -300,6 +330,115 @@ class Repository {
         turnoverUzs: smmStats.turnover,
         costUzs: smmStats.cost_uzs,
         profitUzs: smmStats.profit_uzs
+      }
+    };
+  }
+
+  /**
+   * Admin Dashboard uchun to'liq modulli ma'lumotlar
+   */
+  async getAdminDashboardData() {
+    const tzNow = "(NOW() AT TIME ZONE 'Asia/Tashkent')";
+    const periodQuery = async (sqlCondition) => {
+      const [o, sm] = await Promise.all([
+        db.query(`SELECT COUNT(*)::int AS c, COALESCE(SUM(total_uzs), 0) AS s FROM orders WHERE ${sqlCondition}`),
+        db.query(`SELECT COUNT(*)::int AS c, COALESCE(SUM(total_uzs), 0) AS s FROM smm_orders WHERE ${sqlCondition}`)
+      ]);
+      return {
+        count: (o.rows[0]?.c || 0) + (sm.rows[0]?.c || 0),
+        turnoverUzs: Number(o.rows[0]?.s || 0) + Number(sm.rows[0]?.s || 0)
+      };
+    };
+
+    const [
+      stats,
+      todayAgg,
+      weekAgg,
+      monthAgg,
+      starsAggRes,
+      aiOnlyAggRes,
+      smmOnlyAggRes,
+      depSummaryRes,
+      depositsRes,
+      usersRes,
+      recentAiRes,
+      recentSmmRes
+    ] = await Promise.all([
+      this.getBotStats(),
+      periodQuery(`(created_at AT TIME ZONE 'Asia/Tashkent')::date = ${tzNow}::date`),
+      periodQuery(`created_at >= NOW() - INTERVAL '7 days'`),
+      periodQuery(`created_at >= NOW() - INTERVAL '30 days'`),
+      db.query('SELECT COUNT(*)::int AS count, COALESCE(SUM(total_uzs), 0) AS turnover, COALESCE(SUM(profit_uzs), 0) AS profit FROM smm_orders WHERE service_id IN (88888, 99999)'),
+      db.query('SELECT COUNT(*)::int AS count, COALESCE(SUM(total_uzs), 0) AS turnover FROM orders'),
+      db.query('SELECT COUNT(*)::int AS count, COALESCE(SUM(total_uzs), 0) AS turnover, COALESCE(SUM(profit_uzs), 0) AS profit FROM smm_orders WHERE service_id NOT IN (88888, 99999)'),
+      db.query(`
+        SELECT
+          COALESCE(SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END), 0)::int AS "confirmedCount",
+          COALESCE(SUM(CASE WHEN status = 'completed' THEN amount_uzs ELSE 0 END), 0) AS "confirmedUzs",
+          COALESCE(SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END), 0)::int AS "pendingCount",
+          COALESCE(SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END), 0)::int AS "rejectedCount"
+        FROM transactions WHERE type = 'deposit'
+      `),
+      db.query(`
+        SELECT t.id, t.user_id, t.amount_uzs, t.payment_method, t.status, t.details, t.created_at,
+               u.first_name, u.username
+        FROM transactions t
+        LEFT JOIN users u ON u.telegram_id = t.user_id
+        WHERE t.type = 'deposit'
+        ORDER BY t.id DESC
+        LIMIT 60
+      `),
+      db.query(`
+        SELECT
+          u.telegram_id,
+          u.username,
+          u.first_name,
+          u.balance_uzs,
+          u.created_at,
+          CASE WHEN u.created_at >= NOW() - INTERVAL '24 hours' THEN 1 ELSE 0 END AS is_new,
+          COALESCE(o.cnt, 0) + COALESCE(s.cnt, 0) AS orders_count,
+          COALESCE(o.spent, 0) + COALESCE(s.spent, 0) AS total_spent_uzs
+        FROM users u
+        LEFT JOIN (
+          SELECT user_id, COUNT(*)::int AS cnt, COALESCE(SUM(total_uzs), 0) AS spent FROM orders GROUP BY user_id
+        ) o ON o.user_id = u.telegram_id
+        LEFT JOIN (
+          SELECT user_id, COUNT(*)::int AS cnt, COALESCE(SUM(total_uzs), 0) AS spent FROM smm_orders GROUP BY user_id
+        ) s ON s.user_id = u.telegram_id
+        ORDER BY u.created_at DESC
+      `),
+      db.query(`
+        SELECT o.id, o.order_code, o.user_id, o.service_id, o.service_name, o.quantity, o.total_uzs, o.status, o.created_at,
+               u.first_name, u.username
+        FROM orders o
+        LEFT JOIN users u ON u.telegram_id = o.user_id
+        ORDER BY o.created_at DESC
+        LIMIT 30
+      `),
+      db.query(`
+        SELECT s.id, s.order_code, s.user_id, s.service_id, s.seensms_order_id, s.service_name, s.quantity, s.total_uzs, s.profit_uzs, s.status, s.created_at,
+               u.first_name, u.username
+        FROM smm_orders s
+        LEFT JOIN users u ON u.telegram_id = s.user_id
+        ORDER BY s.created_at DESC
+        LIMIT 30
+      `)
+    ]);
+
+    return {
+      stats,
+      todayAgg,
+      weekAgg,
+      monthAgg,
+      starsAgg: starsAggRes.rows[0],
+      aiOnlyAgg: aiOnlyAggRes.rows[0],
+      smmOnlyAgg: smmOnlyAggRes.rows[0],
+      depSummary: depSummaryRes.rows[0],
+      deposits: depositsRes.rows,
+      users: usersRes.rows,
+      recentOrders: {
+        ai: recentAiRes.rows,
+        smm: recentSmmRes.rows
       }
     };
   }
