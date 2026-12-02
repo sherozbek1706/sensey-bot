@@ -38,7 +38,11 @@ function detectPlatform(category, name) {
  */
 router.get('/init', (req, res) => {
   try {
-    const userId = Number(req.query.user_id) || config.adminId;
+    const isLocal = ['localhost', '127.0.0.1'].includes(req.hostname);
+    const userId = Number(req.query.user_id) || (isLocal ? config.adminId : 0);
+    if (!userId) {
+      return res.status(400).json({ error: 'Telegram user_id aniqlanmadi. Ilovani Telegram bot orqali oching.' });
+    }
     const username = req.query.username || '';
     const firstName = req.query.first_name || 'Foydalanuvchi';
 
@@ -109,7 +113,11 @@ router.get('/smm/services', async (req, res) => {
  */
 router.get('/orders', (req, res) => {
   try {
-    const userId = Number(req.query.user_id) || config.adminId;
+    const isLocal = ['localhost', '127.0.0.1'].includes(req.hostname);
+    const userId = Number(req.query.user_id) || (isLocal ? config.adminId : 0);
+    if (!userId) {
+      return res.json({ success: true, aiOrders: [], smmOrders: [] });
+    }
     let aiOrders = repo.getUserOrders(userId, 30);
     let smmOrders = repo.getUserSmmOrders(userId, 30);
 

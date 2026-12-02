@@ -3,14 +3,15 @@ const repo = require('../db/repository');
 const catalogService = require('./catalogService');
 const mirpayService = require('./mirpayService');
 
-function buildReturnUrls(txId) {
+function buildReturnUrls(txId, userId) {
   const base = (config.webappUrl || '').trim().replace(/\/+$/, '');
   if (!base || !base.startsWith('https://')) {
     return { returnUrl: null, cancelUrl: null };
   }
+  const uidPart = userId ? `&uid=${encodeURIComponent(userId)}` : '';
   return {
-    returnUrl: `${base}/app?payment=mirpay&tx=${txId}`,
-    cancelUrl: `${base}/app?payment=cancel&tx=${txId}`
+    returnUrl: `${base}/app?payment=mirpay&tx=${txId}${uidPart}`,
+    cancelUrl: `${base}/app?payment=cancel&tx=${txId}${uidPart}`
   };
 }
 
@@ -41,7 +42,7 @@ async function createMirpayDeposit({ userId, username = '', firstName = '', amou
     `MirPay invoice kutilmoqda (${amount} so'm)`
   );
 
-  const { returnUrl, cancelUrl } = buildReturnUrls(tx.id);
+  const { returnUrl, cancelUrl } = buildReturnUrls(tx.id, telegramId);
 
   try {
     const payment = await mirpayService.createPayment({

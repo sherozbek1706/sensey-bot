@@ -1,5 +1,6 @@
 const resellerApi = require('./resellerApi');
 const config = require('../config');
+const { localizeAiProduct } = require('../data/aiCatalogTranslations');
 
 // Default belgilangan chakana narxlar (so'mda)
 // Agar biror mahsulot bu ro'yxatda bo'lmasa, formula bo'yicha hisoblanadi
@@ -54,14 +55,19 @@ class CatalogService {
       const calculated = wholesaleUsd * config.currency.usdToUzsRate * multiplier;
       const retailUzs = Math.round(calculated / 100) * 100;
 
+      const localized = localizeAiProduct(p.name, p.description);
+
       return {
         serviceId: p.service_id,
-        name: p.name,
+        name: localized.displayName,
+        rawName: localized.rawName,
         stock: p.stock,
         inStock: p.stock > 0,
         wholesaleUsd,
         retailPriceUzs: retailUzs,
-        description: p.description || '',
+        description: localized.shortDescription,
+        whatIsIt: localized.whatIsIt,
+        rawDescription: p.description || '',
         instructions: p.instructions || '',
         maxPerOrder: p.max_per_order || 10
       };

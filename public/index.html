@@ -494,8 +494,8 @@
       border-radius: 999px;
       padding: 6px;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 3px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
     }
 
     /* Stars Hero Banner */
@@ -885,6 +885,29 @@
       gap: 8px;
     }
 
+    .ai-info-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .ai-info-btn:active {
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+
     .ai-card-title {
       font-size: 13.5px;
       font-weight: 700;
@@ -1001,6 +1024,41 @@
       padding: 10px 8px;
       border-radius: 12px;
       font-size: 13px;
+    }
+
+    .seg-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 16px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
     }
 
     .mirpay-info-box {
@@ -1412,23 +1470,60 @@
       </div>
     </header>
 
-    <!-- TAB 1: AI & Raqamli Obunalar -->
-    <section id="tab-ai" class="tab-view">
-      <div class="section-head">
-        <h1 class="section-title" data-i18n="aiTitle">AI & Obunalar</h1>
-        <span class="section-meta" id="aiCountMeta">Yuklanmoqda...</span>
+    <!-- TAB 1: Xizmatlar (Obunalar + Nakrutka alohida segmentlarda) -->
+    <section id="tab-services" class="tab-view">
+      <div class="seg-switcher">
+        <button type="button" class="seg-btn active" id="segBtnAi" onclick="switchServicePane('ai')" data-i18n="segSubs">🤖 Obunalar</button>
+        <button type="button" class="seg-btn" id="segBtnSmm" onclick="switchServicePane('smm')" data-i18n="segSmm">🚀 Nakrutka</button>
       </div>
 
-      <div class="search-box">
-        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input type="text" id="aiSearchInput" class="search-input" data-i18n-placeholder="aiSearchPh" placeholder="Obuna qidirish (Gemini, Duolingo, Adobe...)" oninput="renderAiCatalog()" />
+      <div id="servicePaneAi">
+        <div class="section-head">
+          <h1 class="section-title" data-i18n="aiTitle">AI & Obunalar</h1>
+          <span class="section-meta" id="aiCountMeta">Yuklanmoqda...</span>
+        </div>
+
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="aiSearchInput" class="search-input" data-i18n-placeholder="aiSearchPh" placeholder="Obuna qidirish (Gemini, Duolingo, Adobe...)" oninput="renderAiCatalog()" />
+        </div>
+
+        <div id="aiCatalogList" class="ai-grid">
+          <div class="empty-state" style="grid-column: span 2;">Obunalar yuklanmoqda...</div>
+        </div>
       </div>
 
-      <div id="aiCatalogList" class="ai-grid">
-        <div class="empty-state" style="grid-column: span 2;">Obunalar yuklanmoqda...</div>
+      <div id="servicePaneSmm" style="display:none;">
+        <div class="section-head">
+          <h1 class="section-title" data-i18n="smmTitle">SMM & Nakrutka</h1>
+          <span class="section-meta" id="smmCountMeta">Platformani tanlang</span>
+        </div>
+
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="smmSearchInput" class="search-input" data-i18n-placeholder="smmSearchPh" placeholder="Xizmat yoki ID qidirish (reaksiya, like...)" oninput="renderSmmFlow(true)" />
+        </div>
+
+        <div id="smmBreadcrumbBar" style="display:none; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
+          <button type="button" class="copy-btn" style="padding:7px 12px; font-size:12.5px; font-weight:700; border-radius:10px;" onclick="goBackSmmStep()">⬅️ Orqaga</button>
+          <span id="smmBreadcrumbText" style="font-size:12.5px; font-weight:600; color:var(--text-secondary); text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+        </div>
+
+        <div id="smmServiceList">
+          <div class="empty-state">Xizmatlar yuklanmoqda...</div>
+        </div>
+
+        <div id="smmLoadMoreWrap" style="margin-top: 14px; display: none;">
+          <button class="btn-primary" style="background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-hairline);" onclick="loadMoreSmm()" data-i18n="loadMore">
+            Yana ko'rsatish
+          </button>
+        </div>
       </div>
     </section>
 
@@ -1520,65 +1615,7 @@
       </div>
     </section>
 
-    <!-- TAB 2: SMM & Nakrutka -->
-    <section id="tab-smm" class="tab-view">
-      <div class="section-head">
-        <h1 class="section-title" data-i18n="smmTitle">SMM & Nakrutka</h1>
-        <span class="section-meta" id="smmCountMeta">1 600+ xizmatlar</span>
-      </div>
-
-      <div class="search-box">
-        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input type="text" id="smmSearchInput" class="search-input" data-i18n-placeholder="smmSearchPh" placeholder="Xizmat yoki ID qidirish (reaksiya, like...)" oninput="onSmmFilterChange()" />
-      </div>
-
-      <div class="pill-row" id="platformPills">
-        <button class="filter-pill active" data-plat="all" onclick="selectPlatform('all')" data-i18n="platAll">Barchasi</button>
-        <button class="filter-pill" data-plat="telegram" onclick="selectPlatform('telegram')">📱 Telegram</button>
-        <button class="filter-pill" data-plat="instagram" onclick="selectPlatform('instagram')">📸 Instagram</button>
-        <button class="filter-pill" data-plat="youtube" onclick="selectPlatform('youtube')">▶️ YouTube</button>
-        <button class="filter-pill" data-plat="tiktok" onclick="selectPlatform('tiktok')">🎵 TikTok</button>
-        <button class="filter-pill" data-plat="other" onclick="selectPlatform('other')" data-i18n="platOther">🌐 Boshqa</button>
-      </div>
-
-      <select id="smmCategorySelect" class="category-select" onchange="renderSmmList(true)">
-        <option value="all">Barcha kategoriyalar</option>
-      </select>
-
-      <div id="smmServiceList" class="stars-grid">
-        <div class="empty-state">Xizmatlar yuklanmoqda...</div>
-      </div>
-
-      <div id="smmLoadMoreWrap" style="margin-top: 14px; display: none;">
-        <button class="btn-primary" style="background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-hairline);" onclick="loadMoreSmm()" data-i18n="loadMore">
-          Yana ko'rsatish
-        </button>
-      </div>
-    </section>
-
-    <!-- TAB 3: Buyurtmalarim -->
-    <section id="tab-orders" class="tab-view">
-      <div class="section-head">
-        <h1 class="section-title" data-i18n="ordersTitle">Buyurtmalarim</h1>
-        <span class="section-meta" onclick="loadUserOrders()" style="cursor:pointer; color: var(--brand-blue); font-weight:600;" data-i18n="refreshBtn">🔄 Yangilash</span>
-      </div>
-
-      <div class="pill-row" id="orderFilterPills">
-        <button class="filter-pill active" data-ordfilter="all" onclick="selectOrderFilter('all')" data-i18n="platAll">Barchasi</button>
-        <button class="filter-pill" data-ordfilter="stars" onclick="selectOrderFilter('stars')">⭐️ Stars</button>
-        <button class="filter-pill" data-ordfilter="ai" onclick="selectOrderFilter('ai')">🤖 Obunalar</button>
-        <button class="filter-pill" data-ordfilter="smm" onclick="selectOrderFilter('smm')">🚀 Nakrutka</button>
-      </div>
-
-      <div id="ordersListContainer" class="stars-grid">
-        <div class="empty-state">Sizda hali buyurtmalar mavjud emas.</div>
-      </div>
-    </section>
-
-    <!-- TAB 4: Hisobim & Balans To'ldirish -->
+    <!-- TAB 4: Hisobim (Balans To'ldirish & Xaridlarim) -->
     <section id="tab-profile" class="tab-view">
       <div class="section-head">
         <h1 class="section-title" data-i18n="profileTitle">Hisob va To'lov</h1>
@@ -1602,6 +1639,7 @@
         <div class="profile-hero-amount" id="profileBalance">0 so'm</div>
       </div>
 
+      <div id="profilePaneDeposit">
       <div class="wallet-card" style="padding: 18px;">
         <div class="dep-method-tabs">
           <button type="button" class="filter-pill active" id="depTabMirpay" onclick="switchDepositMethod('mirpay')" data-i18n="depMethodMirpay">⚡️ MirPay (Avto)</button>
@@ -1673,6 +1711,25 @@
           </button>
         </div>
       </div>
+      </div>
+
+      <div id="profilePaneOrders" style="margin-top: 24px;">
+        <div class="section-head">
+          <h2 class="section-title" style="font-size:17px;" data-i18n="ordersTitle">Buyurtmalarim</h2>
+          <span class="section-meta" onclick="loadUserOrders()" style="cursor:pointer; color: var(--brand-blue); font-weight:600;" data-i18n="refreshBtn">🔄 Yangilash</span>
+        </div>
+
+        <div class="pill-row" id="orderFilterPills">
+          <button class="filter-pill active" data-ordfilter="all" onclick="selectOrderFilter('all')" data-i18n="platAll">Barchasi</button>
+          <button class="filter-pill" data-ordfilter="stars" onclick="selectOrderFilter('stars')">⭐️ Stars</button>
+          <button class="filter-pill" data-ordfilter="ai" onclick="selectOrderFilter('ai')">🤖 Obunalar</button>
+          <button class="filter-pill" data-ordfilter="smm" onclick="selectOrderFilter('smm')">🚀 Nakrutka</button>
+        </div>
+
+        <div id="ordersListContainer" class="stars-grid">
+          <div class="empty-state">Sizda hali buyurtmalar mavjud emas.</div>
+        </div>
+      </div>
     </section>
   </div>
 
@@ -1686,30 +1743,14 @@
         <span class="nav-label" data-i18n="navStars">Stars</span>
       </button>
 
-      <button class="nav-item" data-tab="ai" onclick="switchTab('ai')">
+      <button class="nav-item" data-tab="services" onclick="switchTab('services')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
           <rect x="3" y="3" width="7" height="7" rx="2"></rect>
           <rect x="14" y="3" width="7" height="7" rx="2"></rect>
           <rect x="14" y="14" width="7" height="7" rx="2"></rect>
           <rect x="3" y="14" width="7" height="7" rx="2"></rect>
         </svg>
-        <span class="nav-label" data-i18n="navSubs">Obunalar</span>
-      </button>
-
-      <button class="nav-item" data-tab="smm" onclick="switchTab('smm')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
-        </svg>
-        <span class="nav-label" data-i18n="navSmm">Nakrutka</span>
-      </button>
-
-      <button class="nav-item" data-tab="orders" onclick="switchTab('orders')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-          <line x1="12" y1="22.08" x2="12" y2="12"></line>
-        </svg>
-        <span class="nav-label" data-i18n="navOrders">Xaridlar</span>
+        <span class="nav-label" data-i18n="navServices">Xizmatlar</span>
       </button>
 
       <button class="nav-item" data-tab="profile" onclick="switchTab('profile')">
@@ -1735,11 +1776,12 @@
     }
 
     const urlParams = new URLSearchParams(window.location.search);
+    const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
     const resolvedUid = tg?.initDataUnsafe?.user?.id
       || Number(urlParams.get('uid'))
       || Number(urlParams.get('user_id'))
       || Number(localStorage.getItem('sensey_uid'))
-      || 1118457274;
+      || (isLocalHost ? 1118457274 : 0);
 
     if (resolvedUid) {
       localStorage.setItem('sensey_uid', String(resolvedUid));
@@ -1803,20 +1845,48 @@
     }
 
     // Tab Navigation
+    function switchServicePane(pane) {
+      const isAi = pane !== 'smm';
+      document.getElementById('segBtnAi')?.classList.toggle('active', isAi);
+      document.getElementById('segBtnSmm')?.classList.toggle('active', !isAi);
+      const aiPane = document.getElementById('servicePaneAi');
+      const smmPane = document.getElementById('servicePaneSmm');
+      if (aiPane) aiPane.style.display = isAi ? 'block' : 'none';
+      if (smmPane) smmPane.style.display = isAi ? 'none' : 'block';
+    }
+
     function switchTab(tabId) {
+      let resolvedTab = tabId;
+      if (tabId === 'ai') {
+        resolvedTab = 'services';
+        switchServicePane('ai');
+      } else if (tabId === 'smm') {
+        resolvedTab = 'services';
+        switchServicePane('smm');
+      } else if (tabId === 'orders') {
+        resolvedTab = 'profile';
+      }
+
       document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
 
-      const targetView = document.getElementById(`tab-${tabId}`);
+      const targetView = document.getElementById(`tab-${resolvedTab}`);
       if (targetView) targetView.classList.add('active');
 
-      const targetNav = document.querySelector(`.nav-item[data-tab="${tabId}"]`);
+      const targetNav = document.querySelector(`.nav-item[data-tab="${resolvedTab}"]`);
       if (targetNav) targetNav.classList.add('active');
 
-      if (tabId === 'orders') {
+      if (resolvedTab === 'profile') {
         loadUserOrders();
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (tabId === 'orders') {
+        setTimeout(() => {
+          document.getElementById('profilePaneOrders')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 60);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
 
     // Language & I18N (Default: uz)
@@ -1866,10 +1936,15 @@
         depStep3: '3. To\'lov cheki (skrinshot) ni tanlang',
         submitDepBtn: '✅ Chekni yuborish va tasdiqlash',
         navStars: 'Stars',
+        navServices: 'Xizmatlar',
         navSubs: 'Obunalar',
         navSmm: 'Nakrutka',
         navOrders: 'Xaridlar',
         navProfile: 'Hisobim',
+        segSubs: '🤖 Obunalar',
+        segSmm: '🚀 Nakrutka',
+        segDeposit: '💳 Balans to\'ldirish',
+        segOrders: '📦 Xaridlarim',
         langModalBadge: '🌐 Til sozlamalari',
         langModalTitle: 'Ilova tilini tanlang',
         langChanged: '✅ Til O\'zbekchaga o\'zgartirildi',
@@ -1911,10 +1986,15 @@
         depStep3: '3. Выберите чек (скриншот) оплаты',
         submitDepBtn: '✅ Отправить чек на проверку',
         navStars: 'Stars',
+        navServices: 'Услуги',
         navSubs: 'Подписки',
         navSmm: 'Накрутка',
         navOrders: 'Заказы',
         navProfile: 'Профиль',
+        segSubs: '🤖 Подписки',
+        segSmm: '🚀 Накрутка',
+        segDeposit: '💳 Пополнение',
+        segOrders: '📦 Мои заказы',
         langModalBadge: '🌐 Язык приложения',
         langModalTitle: 'Выберите язык',
         langChanged: '✅ Язык изменён на Русский',
@@ -1956,10 +2036,15 @@
         depStep3: '3. Upload payment receipt (screenshot)',
         submitDepBtn: '✅ Submit Receipt',
         navStars: 'Stars',
+        navServices: 'Services',
         navSubs: 'Subs',
         navSmm: 'SMM',
         navOrders: 'Orders',
         navProfile: 'Profile',
+        segSubs: '🤖 Subscriptions',
+        segSmm: '🚀 SMM',
+        segDeposit: '💳 Top Up',
+        segOrders: '📦 My Orders',
         langModalBadge: '🌐 App Language',
         langModalTitle: 'Choose language',
         langChanged: '✅ Language changed to English',
@@ -2216,7 +2301,11 @@
 
     function renderAiCatalog() {
       const q = (document.getElementById('aiSearchInput').value || '').toLowerCase().trim();
-      const filtered = aiCatalog.filter(p => p.inStock && Number(p.stock) > 0 && p.name.toLowerCase().includes(q));
+      const filtered = aiCatalog.filter(p => {
+        if (!p.inStock || Number(p.stock) <= 0) return false;
+        const text = `${p.name || ''} ${p.rawName || ''}`.toLowerCase();
+        return text.includes(q);
+      });
       document.getElementById('aiCountMeta').textContent = `${filtered.length} ta mavjud`;
 
       const container = document.getElementById('aiCatalogList');
@@ -2230,8 +2319,11 @@
           <div class="ai-card" onclick="openAiModal('${p.serviceId}')">
             <div>
               <div class="ai-card-top">
-                ${renderAiLogoHtml(p.name, 42, 26)}
-                <span class="badge stock-ok" style="padding:2px 7px; font-size:10.5px;">${p.stock.toLocaleString()} ta</span>
+                ${renderAiLogoHtml(p.rawName || p.name, 42, 26)}
+                <div style="display:flex; align-items:center; gap:5px;">
+                  <span class="badge stock-ok" style="padding:2px 7px; font-size:10.5px;">${p.stock.toLocaleString()} ta</span>
+                  ${p.whatIsIt ? `<button type="button" class="ai-info-btn" title="Bu o'zi nima?" onclick="event.stopPropagation(); openAiInfoModal('${p.serviceId}')">?</button>` : ''}
+                </div>
               </div>
               <div class="ai-card-title" style="margin-top:10px;">${p.name}</div>
             </div>
@@ -2241,17 +2333,45 @@
       }).join('');
     }
 
-    function openAiModal(serviceId) {
+    function openAiInfoModal(serviceId) {
       const product = aiCatalog.find(p => p.serviceId === serviceId);
       if (!product) return;
-
-      const cleanDesc = stripHtml(product.description).trim() || 'Rasmiy obuna. Xarid qilingan zahoti aktivatsiya havolasi yoki kod taqdim etiladi.';
 
       const html = `
         <div class="sheet-handle"></div>
         <div class="stars-hero-banner" style="min-height:auto; padding:16px; margin-bottom:16px; cursor:default;">
           <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:0; position:relative; z-index:2;">
-            ${renderAiLogoHtml(product.name, 48, 30)}
+            ${renderAiLogoHtml(product.rawName || product.name, 46, 28)}
+            <div style="min-width:0;">
+              <span class="banner-badge" style="margin-bottom:5px;">❓ Bu o'zi nima?</span>
+              <h3 class="sheet-title" style="color:#ffffff; font-size:16px; margin:0; line-height:1.25;">${product.name}</h3>
+            </div>
+          </div>
+          <button class="close-btn" onclick="closeModal()" style="position:relative; z-index:2; background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.18); color:#ffffff;">✕</button>
+        </div>
+
+        <div class="desc-box" style="line-height:1.6; font-size:13.5px; color:var(--text-primary);">${product.whatIsIt || ''}</div>
+
+        <div style="display:grid; grid-template-columns:1fr 1.4fr; gap:10px;">
+          <button type="button" class="copy-btn" style="padding:13px; border-radius:14px; font-size:13.5px;" onclick="closeModal()">Yopish</button>
+          <button type="button" class="btn-primary" style="padding:13px; font-size:13.5px;" onclick="openAiModal('${product.serviceId}')">⚡️ Sotib olish (${formatUzs(product.retailPriceUzs)})</button>
+        </div>
+      `;
+
+      openModal(html);
+    }
+
+    function openAiModal(serviceId) {
+      const product = aiCatalog.find(p => p.serviceId === serviceId);
+      if (!product) return;
+
+      const cleanDesc = stripHtml(product.description).trim() || '📅 Rasmiy obuna\n⚡ Xarid qilingan zahoti avtomatik yetkaziladi';
+
+      const html = `
+        <div class="sheet-handle"></div>
+        <div class="stars-hero-banner" style="min-height:auto; padding:16px; margin-bottom:16px; cursor:default;">
+          <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:0; position:relative; z-index:2;">
+            ${renderAiLogoHtml(product.rawName || product.name, 48, 30)}
             <div style="min-width:0;">
               <span class="banner-badge" style="margin-bottom:5px; background:rgba(16,185,129,0.2); color:#6ee7b7; border-color:rgba(16,185,129,0.35);">✓ ${product.stock.toLocaleString()} ta omborda bor</span>
               <h3 class="sheet-title" style="color:#ffffff; font-size:16px; margin:0; line-height:1.25;">${product.name}</h3>
@@ -2260,7 +2380,18 @@
           <button class="close-btn" onclick="closeModal()" style="position:relative; z-index:2; background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.18); color:#ffffff;">✕</button>
         </div>
 
-        <div class="desc-box">${cleanDesc}</div>
+        <div class="desc-box" style="white-space:pre-line; line-height:1.65;">${cleanDesc}</div>
+
+        ${product.whatIsIt ? `
+          <div style="margin-bottom:14px;">
+            <button type="button" class="copy-btn" style="width:100%; padding:10px 12px; font-size:13px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:6px; border-radius:12px;" onclick="const el = document.getElementById('aiWhatIsItBox'); const open = el.style.display === 'block'; el.style.display = open ? 'none' : 'block'; this.textContent = open ? '❓ Bu o\\'zi nima?' : '🔼 Yopish';">
+              ❓ Bu o'zi nima?
+            </button>
+            <div id="aiWhatIsItBox" style="display:none; margin-top:8px; padding:12px 14px; border-radius:12px; background:var(--bg-subtle); border:1px solid var(--border-hairline); font-size:13px; line-height:1.55; color:var(--text-secondary);">
+              ${product.whatIsIt}
+            </div>
+          </div>
+        ` : ''}
 
         <div class="calc-summary" style="border: 1px solid var(--border-hairline);">
           <span style="font-size:13px; font-weight:600; color:var(--text-primary);">To'lov summasi:</span>
@@ -2712,46 +2843,54 @@
       }
     }
 
-    // 2. Load SMM Services
+    // 2. Load SMM Services (3-step guided flow: Platform -> Category -> Service)
+    let smmStep = 'platform'; // 'platform' | 'category' | 'services'
+    let selectedCategory = '';
+
+    const SMM_PLATFORMS = [
+      { id: 'telegram', title: 'Telegram', sub: 'Obunachi, Ko\'rish, Reaksiya' },
+      { id: 'instagram', title: 'Instagram', sub: 'Obunachi, Like, Reels' },
+      { id: 'youtube', title: 'YouTube', sub: 'Ko\'rish, Obunachi, Like' },
+      { id: 'tiktok', title: 'TikTok', sub: 'Obunachi, Like, Ko\'rish' },
+      { id: 'other', title: 'Boshqa tarmoqlar', sub: 'Twitter, Facebook, Spotify...' }
+    ];
+
     async function loadSmmServices() {
       try {
         const res = await fetch('/api/webapp/smm/services');
         const data = await res.json();
         if (data.success) {
           smmServices = data.services || [];
-          onSmmFilterChange();
+          renderSmmFlow(true);
         }
       } catch (e) {
         document.getElementById('smmServiceList').innerHTML = '<div class="empty-state">SMM xizmatlarni yuklashda xatolik.</div>';
       }
     }
 
-    function selectPlatform(plat) {
+    function selectSmmPlatformStep(plat) {
       selectedPlatform = plat;
-      document.querySelectorAll('#platformPills .filter-pill').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.plat === plat);
-      });
-      onSmmFilterChange();
+      selectedCategory = '';
+      smmStep = 'category';
+      renderSmmFlow(true);
     }
 
-    function onSmmFilterChange() {
-      const platServices = smmServices.filter(s => selectedPlatform === 'all' || s.platform === selectedPlatform);
+    function selectSmmCategoryStep(cat) {
+      selectedCategory = cat;
+      smmStep = 'services';
+      renderSmmFlow(true);
+    }
 
-      // Populate Categories Dropdown
-      const categories = Array.from(new Set(platServices.map(s => s.category)));
-      const select = document.getElementById('smmCategorySelect');
-      const prevCat = select.value;
-
-      select.innerHTML = `<option value="all">Barcha kategoriyalar (${categories.length} ta)</option>` +
-        categories.map(c => `<option value="${c.replace(/"/g, '&quot;')}">${c}</option>`).join('');
-
-      if (categories.includes(prevCat)) {
-        select.value = prevCat;
+    function goBackSmmStep() {
+      if (smmStep === 'services') {
+        smmStep = 'category';
+        selectedCategory = '';
       } else {
-        select.value = 'all';
+        smmStep = 'platform';
+        selectedPlatform = 'all';
+        selectedCategory = '';
       }
-
-      renderSmmList(true);
+      renderSmmFlow(true);
     }
 
     function getSmmPlatformLogoHtml(platform, size = 42, imgSize = 24) {
@@ -2773,34 +2912,15 @@
       `;
     }
 
-    function renderSmmList(resetLimit = false) {
-      if (resetLimit) smmRenderLimit = 30;
-
-      const q = (document.getElementById('smmSearchInput').value || '').toLowerCase().trim();
-      const cat = document.getElementById('smmCategorySelect').value;
-
-      filteredSmm = smmServices.filter(s => {
-        if (selectedPlatform !== 'all' && s.platform !== selectedPlatform) return false;
-        if (cat !== 'all' && s.category !== cat) return false;
-        if (q) {
-          const matchText = `${s.serviceId} ${s.name} ${s.category}`.toLowerCase();
-          if (!matchText.includes(q)) return false;
-        }
-        return true;
-      });
-
-      document.getElementById('smmCountMeta').textContent = `${filteredSmm.length} ta xizmat`;
-
-      const container = document.getElementById('smmServiceList');
-      const loadMoreWrap = document.getElementById('smmLoadMoreWrap');
-
-      if (filteredSmm.length === 0) {
+    function renderSmmServiceCards(list, container, loadMoreWrap) {
+      container.className = 'stars-grid';
+      if (list.length === 0) {
         container.innerHTML = '<div class="empty-state">Mos xizmat topilmadi</div>';
         loadMoreWrap.style.display = 'none';
         return;
       }
 
-      const slice = filteredSmm.slice(0, smmRenderLimit);
+      const slice = list.slice(0, smmRenderLimit);
       container.innerHTML = slice.map(s => `
         <div class="star-pkg-card" onclick="openSmmModal(${s.serviceId})">
           <div class="star-pkg-left">
@@ -2821,12 +2941,105 @@
         </div>
       `).join('');
 
-      loadMoreWrap.style.display = filteredSmm.length > smmRenderLimit ? 'block' : 'none';
+      loadMoreWrap.style.display = list.length > smmRenderLimit ? 'block' : 'none';
+    }
+
+    function renderSmmFlow(resetLimit = false) {
+      if (resetLimit) smmRenderLimit = 30;
+
+      const q = (document.getElementById('smmSearchInput').value || '').toLowerCase().trim();
+      const container = document.getElementById('smmServiceList');
+      const loadMoreWrap = document.getElementById('smmLoadMoreWrap');
+      const bcBar = document.getElementById('smmBreadcrumbBar');
+      const bcText = document.getElementById('smmBreadcrumbText');
+      const metaEl = document.getElementById('smmCountMeta');
+
+      // Qidiruv matni yozilsa — darhol mos xizmatlarni chiqaramiz
+      if (q) {
+        if (bcBar) bcBar.style.display = 'none';
+        filteredSmm = smmServices.filter(s => {
+          if (smmStep !== 'platform' && selectedPlatform !== 'all' && s.platform !== selectedPlatform) return false;
+          const matchText = `${s.serviceId} ${s.name} ${s.category}`.toLowerCase();
+          return matchText.includes(q);
+        });
+        metaEl.textContent = `${filteredSmm.length} ta topildi`;
+        renderSmmServiceCards(filteredSmm, container, loadMoreWrap);
+        return;
+      }
+
+      // 1-QADAM: Platformani tanlash
+      if (smmStep === 'platform') {
+        if (bcBar) bcBar.style.display = 'none';
+        loadMoreWrap.style.display = 'none';
+        metaEl.textContent = `1/3 • Platforma tanlang`;
+        container.className = 'ai-grid';
+
+        container.innerHTML = SMM_PLATFORMS.map((pl, idx) => {
+          const count = smmServices.filter(s => s.platform === pl.id).length;
+          const fullRowStyle = idx === SMM_PLATFORMS.length - 1 ? 'grid-column: span 2;' : '';
+          return `
+            <div class="ai-card" style="${fullRowStyle}" onclick="selectSmmPlatformStep('${pl.id}')">
+              <div>
+                <div class="ai-card-top">
+                  ${getSmmPlatformLogoHtml(pl.id, 42, 26)}
+                  <span class="badge stock-ok" style="padding:2px 7px; font-size:10.5px;">${count} ta</span>
+                </div>
+                <div class="ai-card-title" style="margin-top:10px;">${pl.title}</div>
+                <div class="item-sub" style="margin-top:3px; font-size:11.5px;">${pl.sub}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      const platObj = SMM_PLATFORMS.find(p => p.id === selectedPlatform) || { title: 'Barchasi' };
+      const platServices = smmServices.filter(s => s.platform === selectedPlatform);
+
+      // 2-QADAM: Xizmat turini (kategoriyani) tanlash
+      if (smmStep === 'category') {
+        if (bcBar) bcBar.style.display = 'flex';
+        if (bcText) bcText.textContent = platObj.title;
+        loadMoreWrap.style.display = 'none';
+
+        const catMap = new Map();
+        platServices.forEach(s => {
+          catMap.set(s.category, (catMap.get(s.category) || 0) + 1);
+        });
+        const categories = Array.from(catMap.entries()).sort((a, b) => b[1] - a[1]);
+
+        metaEl.textContent = `2/3 • ${categories.length} ta tur`;
+        container.className = 'stars-grid';
+
+        container.innerHTML = categories.map(([catName, count]) => {
+          const safeCat = catName.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+          return `
+            <div class="star-pkg-card" onclick="selectSmmCategoryStep('${safeCat}')">
+              <div class="star-pkg-left">
+                ${getSmmPlatformLogoHtml(selectedPlatform, 38, 22)}
+                <div class="item-info">
+                  <div class="item-title" style="font-size:14px; font-weight:700; line-height:1.25;">${catName}</div>
+                  <div class="item-sub" style="font-size:11.5px;">${count} ta tarif mavjud</div>
+                </div>
+              </div>
+              <span class="badge platform" style="padding:5px 10px; font-size:12px; font-weight:700;">Tanlash ›</span>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      // 3-QADAM: Tanlangan kategoriya ichidagi xizmatlar
+      if (bcBar) bcBar.style.display = 'flex';
+      if (bcText) bcText.textContent = `${platObj.title} › ${selectedCategory}`;
+      filteredSmm = platServices.filter(s => s.category === selectedCategory);
+      metaEl.textContent = `3/3 • ${filteredSmm.length} ta xizmat`;
+      renderSmmServiceCards(filteredSmm, container, loadMoreWrap);
     }
 
     function loadMoreSmm() {
       smmRenderLimit += 30;
-      renderSmmList(false);
+      renderSmmFlow(false);
     }
 
     function openSmmModal(serviceId) {
@@ -3172,12 +3385,8 @@
 
     function openExternalCheckout(url) {
       if (!url) return;
-      if (tg && typeof tg.openLink === 'function') {
-        tg.openLink(url);
-      } else {
-        const win = window.open(url, '_blank');
-        if (!win) window.location.href = url;
-      }
+      // Mini App WebView ichida ochish — tashqi Chrome ga chiqib ketmaydi va Bekor qilish bosilganda shu oynaga qaytadi
+      window.location.href = url;
     }
 
     function reopenPendingMirpay() {
@@ -3278,6 +3487,13 @@
         const payParam = params.get('payment');
         const txParam = params.get('tx');
         const paymentIdParam = params.get('payment_id');
+
+        if (payParam || txParam || paymentIdParam) {
+          switchTab('profile');
+          if (window.history && typeof window.history.replaceState === 'function') {
+            window.history.replaceState(null, '', window.location.pathname);
+          }
+        }
 
         if (payParam === 'cancel') {
           if (txParam || paymentIdParam) setPendingMirpay(null);
