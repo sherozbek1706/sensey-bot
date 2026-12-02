@@ -414,6 +414,17 @@ function registerAdminHandlers(bot) {
     };
   }
 
+  function getBroadcastChannelReplyMarkup(includeShopBtn) {
+    if (!includeShopBtn) return undefined;
+    const directShopUrl = (process.env.MINIAPP_DIRECT_URL || 'https://t.me/senseyboybot?startapp').trim();
+    if (!directShopUrl || !directShopUrl.startsWith('https://')) return undefined;
+    return {
+      inline_keyboard: [
+        [{ text: '⭐️ Do\'konni ochish', url: directShopUrl }]
+      ]
+    };
+  }
+
   function buildBroadcastConfirmKeyboard(draft) {
     const canAttachBtn = hasWebAppButtonUrl();
     const rows = [];
@@ -422,6 +433,14 @@ function registerAdminHandlers(bot) {
         Markup.button.callback(
           `🛍 Do'kon tugmasi: ${draft.includeShopBtn ? '✅ Yoqilgan' : '❌ O\'chirilgan'}`,
           'admin_broadcast_toggle_btn'
+        )
+      ]);
+    }
+    if (config.salesChannelId) {
+      rows.push([
+        Markup.button.callback(
+          `📢 Kanalga (${config.salesChannelId}): ${draft.includeChannel ? '✅ Yoqilgan' : '❌ O\'chirilgan'}`,
+          'admin_broadcast_toggle_channel'
         )
       ]);
     }
@@ -450,9 +469,14 @@ function registerAdminHandlers(bot) {
       });
     }
 
+    const channelLine = config.salesChannelId
+      ? `\n📢 Kanal (${config.salesChannelId}): <b>${draft.includeChannel ? '✅ Yuboriladi' : '❌ Yuborilmaydi'}</b>`
+      : '';
+
     await ctx.replyWithHTML(
       `📢 <b>Yuborishga tayyormisiz?</b>\n\n` +
-      `👥 Qabul qiluvchilar: <b>${userIds.length} ta</b> foydalanuvchi`,
+      `👥 Qabul qiluvchilar: <b>${userIds.length} ta</b> foydalanuvchi` +
+      channelLine,
       buildBroadcastConfirmKeyboard(draft)
     );
   }
@@ -463,7 +487,8 @@ function registerAdminHandlers(bot) {
     }
     broadcastState.set(ctx.from.id, {
       step: 'awaiting_message',
-      includeShopBtn: hasWebAppButtonUrl()
+      includeShopBtn: hasWebAppButtonUrl(),
+      includeChannel: Boolean(config.salesChannelId)
     });
     await ctx.replyWithHTML(
       `📢 <b>Barcha foydalanuvchilarga xabar yuborish</b>\n\n` +
@@ -502,6 +527,18 @@ function registerAdminHandlers(bot) {
     draft.includeShopBtn = !draft.includeShopBtn;
     broadcastState.set(ctx.from.id, draft);
     await ctx.answerCbQuery(draft.includeShopBtn ? 'Do\'kon tugmasi yoqildi' : 'Tugma o\'chirildi');
+    await ctx.editMessageReplyMarkup(buildBroadcastConfirmKeyboard(draft).reply_markup).catch(() => {});
+  });
+
+  bot.action('admin_broadcast_toggle_channel', async (ctx) => {
+    if (ctx.from.id !== config.adminId) return;
+    const draft = broadcastState.get(ctx.from.id);
+    if (!draft || draft.step !== 'confirm') {
+      return ctx.answerCbQuery('Avval xabarni yuboring', { show_alert: true });
+    }
+    draft.includeChannel = !draft.includeChannel;
+    broadcastState.set(ctx.from.id, draft);
+    await ctx.answerCbQuery(draft.includeChannel ? 'Kanalga yuborish yoqildi' : 'Kanalga yuborish o\'chirildi');
     await ctx.editMessageReplyMarkup(buildBroadcastConfirmKeyboard(draft).reply_markup).catch(() => {});
   });
 
@@ -583,6 +620,27 @@ function registerAdminHandlers(bot) {
         await sleep(42);
       }
 
+      // Agar kanalga yuborish belgilangan bo'lsa, sotuvlar kanaliga ham yuborish
+      let channelReportLine = '';
+      if (draft.includeChannel && config.salesChannelId) {
+        try {
+          const channelMarkup = getBroadcastChannelReplyMarkup(draft.includeShopBtn);
+          if (draft.mode === 'copy') {
+            await bot.telegram.copyMessage(config.salesChannelId, draft.chatId, draft.messageId, {
+              ...(channelMarkup ? { reply_markup: channelMarkup } : {})
+            });
+          } else {
+            await bot.telegram.sendMessage(config.salesChannelId, draft.text, {
+              parse_mode: 'HTML',
+              ...(channelMarkup ? { reply_markup: channelMarkup } : {})
+            });
+          }
+          channelReportLine = `\n📢 <b>Kanal (${config.salesChannelId}):</b> ✅ Yuborildi`;
+        } catch (chErr) {
+          channelReportLine = `\n📢 <b>Kanal (${config.salesChannelId}):</b> ❌ Xato (${chErr.message})`;
+        }
+      }
+
       const elapsedSec = Math.max(1, Math.round((Date.now() - startTime) / 1000));
       const reportText =
         `✅ <b>Ommaviy xabar yuborish yakunlandi!</b>\n\n` +
@@ -590,7 +648,8 @@ function registerAdminHandlers(bot) {
         `📨 <b>Muvaffaqiyatli yetkazildi:</b> ${sentCount} ta\n` +
         `🚫 <b>Botni bloklagan / o'chirilgan:</b> ${blockedCount} ta\n` +
         (errorCount > 0 ? `⚠️ <b>Boshqa xatolar:</b> ${errorCount} ta\n` : '') +
-        `⏱ <b>Sarflangan vaqt:</b> ${elapsedSec} soniya`;
+        `⏱ <b>Sarflangan vaqt:</b> ${elapsedSec} soniya` +
+        channelReportLine;
 
       if (statusMsg?.message_id) {
         await bot.telegram.editMessageText(ctx.chat.id, statusMsg.message_id, null, reportText, { parse_mode: 'HTML' })
@@ -615,7 +674,8 @@ function registerAdminHandlers(bot) {
       step: 'confirm',
       mode: 'text',
       text: messageText,
-      includeShopBtn: hasWebAppButtonUrl()
+      includeShopBtn: hasWebAppButtonUrl(),
+      includeChannel: Boolean(config.salesChannelId)
     };
     broadcastState.set(ctx.from.id, draft);
     await sendBroadcastPreview(ctx, draft);
@@ -650,7 +710,8 @@ function registerAdminHandlers(bot) {
       mode: 'copy',
       chatId: ctx.chat.id,
       messageId: ctx.message.message_id,
-      includeShopBtn: hasWebAppButtonUrl()
+      includeShopBtn: Boolean(state.includeShopBtn),
+      includeChannel: state.includeChannel !== undefined ? Boolean(state.includeChannel) : Boolean(config.salesChannelId)
     };
     broadcastState.set(ctx.from.id, draft);
     await sendBroadcastPreview(ctx, draft);
