@@ -700,6 +700,47 @@ router.post('/buy/stars', async (req, res) => {
       });
     }
 
+    // 0. Direct rejimda admin TON hamyoni yetishini oldindan tekshirish
+    const tonRate = Number(pkgData.tonRate || 0.94);
+    const gasReserveTon = 0.015;
+    if (config.fragment.mode === 'direct') {
+      const walletInfo = await fragmentService.getWalletInfo().catch(() => null);
+      if (walletInfo && Number.isFinite(Number(walletInfo.balanceTon))) {
+        const availableTon = Number(walletInfo.balanceTon);
+        const neededTon = Number((Number(priceTon) + gasReserveTon).toFixed(4));
+        if (availableTon < neededTon) {
+          const maxStarsAvailable = tonRate > 0
+            ? Math.max(0, Math.floor(((availableTon - gasReserveTon) * tonRate) / 0.015))
+            : 0;
+          const shortfallTon = Math.max(0, neededTon - availableTon).toFixed(3);
+
+          if (req.bot) {
+            try {
+              await req.bot.telegram.sendMessage(
+                config.adminId,
+                `🚨 <b>DIQQAT! TON hamyonda mablag' yetarli emas!</b>\n\n` +
+                `👤 <b>Xaridor:</b> ${firstName || telegramId} (@${username || 'yoq'}) • ID: <code>${telegramId}</code>\n` +
+                `🎯 <b>Qabul qiluvchi:</b> @${cleanTarget}\n` +
+                `📦 <b>So'ralgan paket:</b> ${itemTitle} (~${neededTon} TON)\n` +
+                `👛 <b>Hamyonda bor:</b> <code>${availableTon.toFixed(4)} TON</code> (~${maxStarsAvailable.toLocaleString()} ⭐️ ga yetadi)\n` +
+                `📉 <b>Yetishmayapti:</b> ~<code>${shortfallTon} TON</code>\n\n` +
+                `💡 <i>Xaridor puli yechilmadi, adminga xabar yuborilgani haqida oyna ko'rsatildi.</i>`,
+                { parse_mode: 'HTML' }
+              );
+            } catch (e) {}
+          }
+
+          return res.status(409).json({
+            error: `Hozirda hamyonda faqat ~${maxStarsAvailable.toLocaleString()} ⭐️ ga yetarli zaxira mavjud. Adminga avtomatik xabar yuborildi!`,
+            code: 'ADMIN_WALLET_LOW',
+            maxStarsAvailable,
+            availableTon,
+            neededTon
+          });
+        }
+      }
+    }
+
     const orderCode = `STR-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`;
 
     // 1. Foydalanuvchi balansidan yechish
@@ -747,12 +788,16 @@ router.post('/buy/stars', async (req, res) => {
       }
 
       const isUserNotFound = /topilmadi|username|recipient/i.test(String(apiError.message));
+      const isWalletShort = /yetarli emas|insufficient|balance/i.test(String(apiError.message));
       const clientErrMsg = isUserNotFound
         ? `Kiritilgan @${cleanTarget} foydalanuvchisi topilmadi. Mablag'ingiz hisobingizga to'liq qaytarildi.`
-        : `Tizimda vaqtinchalik yuklama. Mablag'ingiz balansingizga to'liq qaytarildi, birozdan so'ng qayta urinib ko'ring.`;
+        : isWalletShort
+          ? `Hozirda texnik zaxira to'ldirilmoqda. Adminga xabar yuborildi, mablag'ingiz hisobingizda saqlanib qoldi.`
+          : `Tizimda vaqtinchalik yuklama. Mablag'ingiz balansingizga to'liq qaytarildi, birozdan so'ng qayta urinib ko'ring.`;
 
-      return res.status(502).json({
-        error: clientErrMsg
+      return res.status(isWalletShort ? 409 : 502).json({
+        error: clientErrMsg,
+        ...(isWalletShort ? { code: 'ADMIN_WALLET_LOW', maxStarsAvailable: 0 } : {})
       });
     }
 
