@@ -3489,12 +3489,26 @@
       <!-- MODUL 6: Qo'lda kiritilgan pullar / Xarajatlar (Gram, SeenSMS, AIVault) -->
       <div id="adminModExpenses" style="display:none;">
         <div class="section-head">
-          <h2 class="section-title" style="font-size:15.5px;">📊 Kiritilgan pullar hisobi</h2>
+          <h2 class="section-title" style="font-size:15.5px;">📊 Kiritilgan pul vs Topilgan foyda</h2>
           <span class="section-meta" onclick="loadAdminExpenses(false)" style="cursor:pointer; color:var(--brand-blue); font-weight:600;">🔄 Yangilash</span>
         </div>
+
+        <div class="pill-row" id="adminExpPeriodPills" style="margin-bottom:12px;">
+          <button type="button" class="filter-pill active" data-eper="all" onclick="selectAdminExpPeriod('all')">Barchasi</button>
+          <button type="button" class="filter-pill" data-eper="today" onclick="selectAdminExpPeriod('today')">Bugun</button>
+          <button type="button" class="filter-pill" data-eper="week" onclick="selectAdminExpPeriod('week')">7 kun</button>
+          <button type="button" class="filter-pill" data-eper="month" onclick="selectAdminExpPeriod('month')">30 kun</button>
+        </div>
+
         <div id="adminExpSummaryGrid" class="admin-kpi-grid">
           <div class="empty-state" style="grid-column:span 2;">Yuklanmoqda...</div>
         </div>
+
+        <!-- Alohida yo'nalishlar: Gram/TON, SeenSMS, AIVault -->
+        <div class="section-head" style="margin-top:4px;">
+          <h2 class="section-title" style="font-size:15.5px;">🔍 Yo'nalishlar bo'yicha tahlil</h2>
+        </div>
+        <div id="adminExpProviderCards" class="stars-grid" style="margin-bottom:18px;"></div>
 
         <!-- Yangi xarajat / balans to'ldirish kiritish -->
         <div class="pay-card" style="padding:16px; margin-bottom:18px;">
@@ -3536,13 +3550,6 @@
 
         <div class="section-head">
           <h2 class="section-title" style="font-size:15.5px;">📋 Kiritilgan pullar tarixi</h2>
-        </div>
-
-        <div class="pill-row" id="adminExpPeriodPills" style="margin-bottom:8px;">
-          <button type="button" class="filter-pill active" data-eper="all" onclick="selectAdminExpPeriod('all')">Barchasi</button>
-          <button type="button" class="filter-pill" data-eper="today" onclick="selectAdminExpPeriod('today')">Bugun</button>
-          <button type="button" class="filter-pill" data-eper="week" onclick="selectAdminExpPeriod('week')">7 kun</button>
-          <button type="button" class="filter-pill" data-eper="month" onclick="selectAdminExpPeriod('month')">30 kun</button>
         </div>
 
         <div class="pill-row" id="adminExpCatFilterPills">
@@ -6941,33 +6948,136 @@
       }
     }
 
+    function formatSignedUzs(val) {
+      const n = Math.round(Number(val) || 0);
+      return (n >= 0 ? '+' : '-') + formatUzs(Math.abs(n));
+    }
+
     function renderAdminExpenses(data) {
       const s = data.summary || {};
-      const byCat = s.byCategory || {};
+      const prov = data.providers || {};
+      const live = data.liveBalances || {};
       const items = data.items || [];
+
+      const totalInvested = Number(s.totalUzs || 0);
+      const totalRev = Number(s.totalRevenueUzs || 0);
+      const totalMargin = Number(s.totalOrderProfitUzs || 0);
+      const netCashDiff = Number(s.netCashDiffUzs || 0);
+      const totalRemaining = Number(live.totalRemainingUzs || 0);
+      const realNetTotal = (totalRev + totalRemaining) - totalInvested;
 
       document.getElementById('adminExpSummaryGrid').innerHTML = `
         <div class="admin-kpi-card">
-          <span class="admin-kpi-label">💸 Jami kiritilgan</span>
-          <span class="admin-kpi-val">${formatUzs(s.totalUzs || 0)}</span>
+          <span class="admin-kpi-label">💸 Kiritilgan pul</span>
+          <span class="admin-kpi-val">${formatUzs(totalInvested)}</span>
           <span class="admin-kpi-sub">${s.count || 0} ta yozuv</span>
         </div>
         <div class="admin-kpi-card">
-          <span class="admin-kpi-label">💎 Fragment / Gram</span>
-          <span class="admin-kpi-val">${formatUzs(byCat.fragment || 0)}</span>
-          <span class="admin-kpi-sub">TON & Stars uchun</span>
+          <span class="admin-kpi-label">💵 Jami sotildi</span>
+          <span class="admin-kpi-val">${formatUzs(totalRev)}</span>
+          <span class="admin-kpi-sub">Marja: +${formatUzs(totalMargin)}</span>
         </div>
         <div class="admin-kpi-card">
-          <span class="admin-kpi-label">🚀 SeenSMS</span>
-          <span class="admin-kpi-val">${formatUzs(byCat.seensms || 0)}</span>
-          <span class="admin-kpi-sub">SMM nakrutka uchun</span>
+          <span class="admin-kpi-label">📊 Sotilgan − Kiritilgan</span>
+          <span class="admin-kpi-val" style="color:${netCashDiff >= 0 ? 'var(--success)' : '#f59e0b'};">${formatSignedUzs(netCashDiff)}</span>
+          <span class="admin-kpi-sub">${netCashDiff >= 0 ? 'Kiritilgan pul oqlandi' : 'Hali aylanmada / hamyonda'}</span>
         </div>
         <div class="admin-kpi-card">
-          <span class="admin-kpi-label">🤖 AIVault & Boshqa</span>
-          <span class="admin-kpi-val">${formatUzs((byCat.aivault || 0) + (byCat.other || 0))}</span>
-          <span class="admin-kpi-sub">AI: ${formatUzs(byCat.aivault || 0)}</span>
+          <span class="admin-kpi-label">💎 Sotildi + Qoldiq − Kiritildi</span>
+          <span class="admin-kpi-val" style="color:${realNetTotal >= 0 ? 'var(--success)' : 'var(--danger)'};">${formatSignedUzs(realNetTotal)}</span>
+          <span class="admin-kpi-sub">Hamyonlar qoldig'i: ${formatUzs(totalRemaining)}</span>
         </div>
       `;
+
+      const f = prov.fragment || {};
+      const fLiveTon = Number(live.fragment?.balanceTon || 0);
+      const fLiveUzs = Number(live.fragment?.balanceUzs || 0);
+      const fRealProfit = (Number(f.revenueUzs || 0) + fLiveUzs) - Number(f.investedUzs || 0);
+
+      const sn = prov.seensms || {};
+      const snLiveUzs = Number(live.seensms?.balanceUzs || 0);
+      const snRealProfit = (Number(sn.revenueUzs || 0) + snLiveUzs) - Number(sn.investedUzs || 0);
+
+      const ai = prov.aivault || {};
+      const aiLiveUzs = Number(live.aivault?.balanceUzs || 0);
+      const aiRealProfit = (Number(ai.revenueUzs || 0) + aiLiveUzs) - Number(ai.investedUzs || 0);
+
+      function buildProviderCard({ title, badgeText, investedUzs, revenueUzs, marginUzs, cashDiffUzs, liveLine, realProfitUzs, highlight }) {
+        return `
+          <div class="star-pkg-card" style="cursor:default; flex-direction:column; align-items:stretch; gap:10px; ${highlight ? 'border:1.5px solid rgba(59,130,246,0.45); background:linear-gradient(135deg, rgba(59,130,246,0.06) 0%, var(--bg-card) 100%);' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:15px;">${title}</strong>
+              <span class="badge platform" style="font-size:11px;">${badgeText}</span>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+              <div style="background:var(--bg-subtle); border-radius:10px; padding:8px;">
+                <div style="font-size:10.5px; color:var(--text-muted);">💸 Kiritildi</div>
+                <div style="font-size:12.5px; font-weight:800;">${formatUzs(investedUzs)}</div>
+              </div>
+              <div style="background:var(--bg-subtle); border-radius:10px; padding:8px;">
+                <div style="font-size:10.5px; color:var(--text-muted);">💵 Sotildi</div>
+                <div style="font-size:12.5px; font-weight:800;">${formatUzs(revenueUzs)}</div>
+              </div>
+              <div style="background:var(--success-soft); border-radius:10px; padding:8px;">
+                <div style="font-size:10.5px; color:var(--success);">📈 Marja</div>
+                <div style="font-size:12.5px; font-weight:800; color:var(--success);">+${formatUzs(marginUzs)}</div>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px; color:var(--text-secondary); padding-top:4px; border-top:1px solid var(--border-hairline);">
+              <span>${liveLine}</span>
+              <span style="font-weight:700; color:${cashDiffUzs >= 0 ? 'var(--success)' : '#f59e0b'};">Naqd: ${formatSignedUzs(cashDiffUzs)}</span>
+            </div>
+
+            ${adminExpPeriod === 'all' ? `
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-radius:10px; background:${realProfitUzs >= 0 ? 'var(--success-soft)' : 'rgba(245,158,11,0.12)'}; font-size:12.5px; font-weight:800;">
+                <span>Sotildi + Qoldiq − Kiritildi:</span>
+                <span style="color:${realProfitUzs >= 0 ? 'var(--success)' : '#d97706'};">${formatSignedUzs(realProfitUzs)}</span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      const providerCardsEl = document.getElementById('adminExpProviderCards');
+      if (providerCardsEl) {
+        providerCardsEl.innerHTML = [
+          buildProviderCard({
+            title: '💎 Gram / TON (Stars & Premium)',
+            badgeText: `${f.ordersCount || 0} ta • ${Number(f.starsQty || 0).toLocaleString()} ⭐️ • ${f.premiumCount || 0} Prem`,
+            investedUzs: f.investedUzs || 0,
+            revenueUzs: f.revenueUzs || 0,
+            marginUzs: f.orderProfitUzs || 0,
+            cashDiffUzs: f.netCashDiffUzs || 0,
+            liveLine: `👛 TON hamyon: ${fLiveTon.toFixed(3)} TON (~${formatUzs(fLiveUzs)})`,
+            realProfitUzs: fRealProfit,
+            highlight: true
+          }),
+          buildProviderCard({
+            title: '🚀 SeenSMS (SMM Nakrutka)',
+            badgeText: `${sn.ordersCount || 0} ta buyurtma`,
+            investedUzs: sn.investedUzs || 0,
+            revenueUzs: sn.revenueUzs || 0,
+            marginUzs: sn.orderProfitUzs || 0,
+            cashDiffUzs: sn.netCashDiffUzs || 0,
+            liveLine: `💳 SeenSMS qoldiq: ${formatUzs(snLiveUzs)}`,
+            realProfitUzs: snRealProfit,
+            highlight: false
+          }),
+          buildProviderCard({
+            title: '🤖 AIVault Hub (Obunalar)',
+            badgeText: `${ai.ordersCount || 0} ta buyurtma`,
+            investedUzs: ai.investedUzs || 0,
+            revenueUzs: ai.revenueUzs || 0,
+            marginUzs: ai.orderProfitUzs || 0,
+            cashDiffUzs: ai.netCashDiffUzs || 0,
+            liveLine: `💳 AIVault qoldiq: $${Number(live.aivault?.balanceUsd || 0).toFixed(2)} (~${formatUzs(aiLiveUzs)})`,
+            realProfitUzs: aiRealProfit,
+            highlight: false
+          })
+        ].join('');
+      }
 
       const listEl = document.getElementById('adminExpensesList');
       if (items.length === 0) {

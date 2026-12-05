@@ -1067,8 +1067,41 @@ router.get('/admin/expenses', async (req, res) => {
     requireAdmin(req);
     const category = String(req.query.category || 'all');
     const period = String(req.query.period || 'all');
-    const data = await repo.getAdminExpenses({ category, period });
-    res.json({ success: true, ...data });
+
+    const [pkgData, tonWallet, seenBal, aiBal] = await Promise.all([
+      fragmentService.getAllPackages(false).catch(() => ({ tonRate: 0.94, usdToUzsRate: config.currency.usdToUzsRate })),
+      fragmentService.getWalletInfo().catch(() => null),
+      seenSmsApi.getBalance().catch(() => null),
+      resellerApi.getBalance().catch(() => null)
+    ]);
+
+    const usdRate = Number(pkgData?.usdToUzsRate || config.currency.usdToUzsRate || 13000);
+    const tonRateUsd = Number(pkgData?.tonRate || 0.94);
+
+    const data = await repo.getAdminExpenses({ category, period, usdToUzsRate: usdRate });
+
+    const tonBalNum = Number(tonWallet?.balanceTon || 0);
+    const tonBalUzs = Math.round(tonBalNum * tonRateUsd * usdRate);
+
+    const seenVal = Number(seenBal?.balance || 0);
+    const seenCur = String(seenBal?.currency || 'UZS').toUpperCase();
+    const seenBalUzs = seenCur === 'USD' ? Math.round(seenVal * usdRate) : Math.round(seenVal);
+
+    const aiUsd = Number(aiBal?.balance ?? aiBal?.user?.balance ?? 0);
+    const aiBalUzs = Math.round(aiUsd * usdRate);
+
+    res.json({
+      success: true,
+      ...data,
+      liveBalances: {
+        usdToUzsRate: usdRate,
+        tonRateUsd,
+        fragment: { balanceTon: tonBalNum, balanceUzs: tonBalUzs },
+        seensms: { balanceUzs: seenBalUzs },
+        aivault: { balanceUsd: aiUsd, balanceUzs: aiBalUzs },
+        totalRemainingUzs: tonBalUzs + seenBalUzs + aiBalUzs
+      }
+    });
   } catch (err) {
     console.error('[WebApp Admin Expenses List Error]:', err);
     res.status(err.status || 500).json({ error: err.message });

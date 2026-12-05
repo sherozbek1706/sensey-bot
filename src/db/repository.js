@@ -479,21 +479,33 @@ class Repository {
   }
 
   /**
-   * Admin: Qo'lda kiritilgan xarajatlar ro'yxati va umumiy yig'indi
+   * Admin: Qo'lda kiritilgan xarajatlar ro'yxati va yo'nalishlar bo'yicha savdo/foyda taqqoslash
    */
-  async getAdminExpenses({ category = 'all', period = 'all', limit = 150 } = {}) {
-    const wherePeriod = [];
-    if (period === 'today') {
-      wherePeriod.push(`(spent_at AT TIME ZONE 'Asia/Tashkent')::date = (NOW() AT TIME ZONE 'Asia/Tashkent')::date`);
-    } else if (period === 'week') {
-      wherePeriod.push(`spent_at >= NOW() - INTERVAL '7 days'`);
-    } else if (period === 'month') {
-      wherePeriod.push(`spent_at >= NOW() - INTERVAL '30 days'`);
+  async getAdminExpenses({ category = 'all', period = 'all', limit = 150, usdToUzsRate = 13000 } = {}) {
+    function buildPeriodClause(colName) {
+      if (period === 'today') {
+        return `(${colName} AT TIME ZONE 'Asia/Tashkent')::date = (NOW() AT TIME ZONE 'Asia/Tashkent')::date`;
+      }
+      if (period === 'week') {
+        return `${colName} >= NOW() - INTERVAL '7 days'`;
+      }
+      if (period === 'month') {
+        return `${colName} >= NOW() - INTERVAL '30 days'`;
+      }
+      return '';
     }
 
-    const periodSql = wherePeriod.length > 0 ? `WHERE ${wherePeriod.join(' AND ')}` : '';
+    const expPeriodClause = buildPeriodClause('spent_at');
+    const periodSql = expPeriodClause ? `WHERE ${expPeriodClause}` : '';
+
+    const smmPeriodClause = buildPeriodClause('created_at');
+    const smmPeriodSql = smmPeriodClause ? `AND ${smmPeriodClause}` : '';
+
+    const aiPeriodClause = buildPeriodClause('created_at');
+    const aiPeriodSql = aiPeriodClause ? `WHERE ${aiPeriodClause}` : '';
+
     const allowed = new Set(['fragment', 'seensms', 'aivault', 'other']);
-    const itemConditions = [...wherePeriod];
+    const itemConditions = expPeriodClause ? [expPeriodClause] : [];
     const params = [];
     if (allowed.has(category)) {
       params.push(category);
@@ -502,7 +514,7 @@ class Repository {
     const itemWhereSql = itemConditions.length > 0 ? `WHERE ${itemConditions.join(' AND ')}` : '';
     params.push(Math.min(300, Math.max(10, Number(limit) || 150)));
 
-    const [aggRes, itemsRes] = await Promise.all([
+    const [aggRes, itemsRes, fragSalesRes, seenSalesRes, aiSalesRes] = await Promise.all([
       db.query(`
         SELECT
           COUNT(*)::int AS count,
@@ -520,19 +532,107 @@ class Repository {
         ${itemWhereSql}
         ORDER BY spent_at DESC, id DESC
         LIMIT $${params.length}
-      `, params)
+      `, params),
+      db.query(`
+        SELECT
+          COUNT(*)::int AS orders_count,
+          COALESCE(SUM(quantity) FILTER (WHERE service_id = 88888), 0)::bigint AS stars_qty,
+          COUNT(*) FILTER (WHERE service_id = 99999)::int AS premium_count,
+          COALESCE(SUM(total_uzs), 0) AS revenue_uzs,
+          COALESCE(SUM(cost_uzs), 0) AS cost_uzs,
+          COALESCE(SUM(profit_uzs), 0) AS profit_uzs
+        FROM smm_orders
+        WHERE service_id IN (88888, 99999)
+          AND COALESCE(status, '') NOT IN ('Cancelled', 'Canceled', 'Refunded')
+          ${smmPeriodSql}
+      `),
+      db.query(`
+        SELECT
+          COUNT(*)::int AS orders_count,
+          COALESCE(SUM(total_uzs), 0) AS revenue_uzs,
+          COALESCE(SUM(cost_uzs), 0) AS cost_uzs,
+          COALESCE(SUM(profit_uzs), 0) AS profit_uzs
+        FROM smm_orders
+        WHERE (service_id IS NULL OR service_id NOT IN (88888, 99999))
+          AND COALESCE(status, '') NOT IN ('Cancelled', 'Canceled', 'Refunded')
+          ${smmPeriodSql}
+      `),
+      db.query(`
+        SELECT
+          COUNT(*)::int AS orders_count,
+          COALESCE(SUM(total_uzs), 0) AS revenue_uzs,
+          COALESCE(SUM(cost_usd), 0) AS cost_usd
+        FROM orders
+        ${aiPeriodSql}
+      `)
     ]);
 
     const s = aggRes.rows[0] || {};
+    const frag = fragSalesRes.rows[0] || {};
+    const seen = seenSalesRes.rows[0] || {};
+    const ai = aiSalesRes.rows[0] || {};
+
+    const investedFragment = Number(s.fragment_uzs || 0);
+    const investedSeen = Number(s.seensms_uzs || 0);
+    const investedAi = Number(s.aivault_uzs || 0);
+    const investedOther = Number(s.other_uzs || 0);
+    const totalInvested = Number(s.total_uzs || 0);
+
+    const fragRev = Number(frag.revenue_uzs || 0);
+    const fragCost = Number(frag.cost_uzs || 0);
+    const fragMargin = Number(frag.profit_uzs || 0);
+
+    const seenRev = Number(seen.revenue_uzs || 0);
+    const seenCost = Number(seen.cost_uzs || 0);
+    const seenMargin = Number(seen.profit_uzs || 0);
+
+    const aiRev = Number(ai.revenue_uzs || 0);
+    const aiCostUzs = Math.round(Number(ai.cost_usd || 0) * Number(usdToUzsRate || 13000));
+    const aiMargin = aiRev - aiCostUzs;
+
+    const totalRevenue = fragRev + seenRev + aiRev;
+    const totalOrderProfit = fragMargin + seenMargin + aiMargin;
+
     return {
       summary: {
         count: s.count || 0,
-        totalUzs: Number(s.total_uzs || 0),
+        totalUzs: totalInvested,
+        totalRevenueUzs: totalRevenue,
+        totalOrderProfitUzs: totalOrderProfit,
+        netCashDiffUzs: totalRevenue - totalInvested,
         byCategory: {
-          fragment: Number(s.fragment_uzs || 0),
-          seensms: Number(s.seensms_uzs || 0),
-          aivault: Number(s.aivault_uzs || 0),
-          other: Number(s.other_uzs || 0)
+          fragment: investedFragment,
+          seensms: investedSeen,
+          aivault: investedAi,
+          other: investedOther
+        }
+      },
+      providers: {
+        fragment: {
+          investedUzs: investedFragment,
+          revenueUzs: fragRev,
+          costUzs: fragCost,
+          orderProfitUzs: fragMargin,
+          netCashDiffUzs: fragRev - investedFragment,
+          ordersCount: frag.orders_count || 0,
+          starsQty: Number(frag.stars_qty || 0),
+          premiumCount: frag.premium_count || 0
+        },
+        seensms: {
+          investedUzs: investedSeen,
+          revenueUzs: seenRev,
+          costUzs: seenCost,
+          orderProfitUzs: seenMargin,
+          netCashDiffUzs: seenRev - investedSeen,
+          ordersCount: seen.orders_count || 0
+        },
+        aivault: {
+          investedUzs: investedAi,
+          revenueUzs: aiRev,
+          costUzs: aiCostUzs,
+          orderProfitUzs: aiMargin,
+          netCashDiffUzs: aiRev - investedAi,
+          ordersCount: ai.orders_count || 0
         }
       },
       items: itemsRes.rows
