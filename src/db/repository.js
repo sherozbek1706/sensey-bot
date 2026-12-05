@@ -454,6 +454,103 @@ class Repository {
       }
     };
   }
+
+  /**
+   * Admin: Qo'lda kiritilgan xarajat / balans to'ldirish yozuvini qo'shish
+   */
+  async addAdminExpense({ category, amountUzs, note = '', spentAt = null, createdBy = null }) {
+    const allowed = new Set(['fragment', 'seensms', 'aivault', 'other']);
+    const cleanCat = allowed.has(category) ? category : 'other';
+    const amount = Math.round(Number(amountUzs));
+    if (!Number.isFinite(amount) || amount <= 0) {
+      throw new Error('Summa 0 dan katta bo\'lishi kerak');
+    }
+    const cleanNote = String(note || '').trim().slice(0, 300);
+    const spentDate = spentAt ? new Date(spentAt) : new Date();
+    const validSpentAt = isNaN(spentDate.getTime()) ? new Date() : spentDate;
+
+    const { rows } = await db.query(
+      `INSERT INTO admin_expenses (category, amount_uzs, note, spent_at, created_by)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING *`,
+      [cleanCat, amount, cleanNote, validSpentAt, createdBy ? Number(createdBy) : null]
+    );
+    return rows[0];
+  }
+
+  /**
+   * Admin: Qo'lda kiritilgan xarajatlar ro'yxati va umumiy yig'indi
+   */
+  async getAdminExpenses({ category = 'all', period = 'all', limit = 150 } = {}) {
+    const wherePeriod = [];
+    if (period === 'today') {
+      wherePeriod.push(`(spent_at AT TIME ZONE 'Asia/Tashkent')::date = (NOW() AT TIME ZONE 'Asia/Tashkent')::date`);
+    } else if (period === 'week') {
+      wherePeriod.push(`spent_at >= NOW() - INTERVAL '7 days'`);
+    } else if (period === 'month') {
+      wherePeriod.push(`spent_at >= NOW() - INTERVAL '30 days'`);
+    }
+
+    const periodSql = wherePeriod.length > 0 ? `WHERE ${wherePeriod.join(' AND ')}` : '';
+    const allowed = new Set(['fragment', 'seensms', 'aivault', 'other']);
+    const itemConditions = [...wherePeriod];
+    const params = [];
+    if (allowed.has(category)) {
+      params.push(category);
+      itemConditions.push(`category = $${params.length}`);
+    }
+    const itemWhereSql = itemConditions.length > 0 ? `WHERE ${itemConditions.join(' AND ')}` : '';
+    params.push(Math.min(300, Math.max(10, Number(limit) || 150)));
+
+    const [aggRes, itemsRes] = await Promise.all([
+      db.query(`
+        SELECT
+          COUNT(*)::int AS count,
+          COALESCE(SUM(amount_uzs), 0) AS total_uzs,
+          COALESCE(SUM(amount_uzs) FILTER (WHERE category = 'fragment'), 0) AS fragment_uzs,
+          COALESCE(SUM(amount_uzs) FILTER (WHERE category = 'seensms'), 0) AS seensms_uzs,
+          COALESCE(SUM(amount_uzs) FILTER (WHERE category = 'aivault'), 0) AS aivault_uzs,
+          COALESCE(SUM(amount_uzs) FILTER (WHERE category = 'other'), 0) AS other_uzs
+        FROM admin_expenses
+        ${periodSql}
+      `),
+      db.query(`
+        SELECT id, category, amount_uzs, note, spent_at, created_at
+        FROM admin_expenses
+        ${itemWhereSql}
+        ORDER BY spent_at DESC, id DESC
+        LIMIT $${params.length}
+      `, params)
+    ]);
+
+    const s = aggRes.rows[0] || {};
+    return {
+      summary: {
+        count: s.count || 0,
+        totalUzs: Number(s.total_uzs || 0),
+        byCategory: {
+          fragment: Number(s.fragment_uzs || 0),
+          seensms: Number(s.seensms_uzs || 0),
+          aivault: Number(s.aivault_uzs || 0),
+          other: Number(s.other_uzs || 0)
+        }
+      },
+      items: itemsRes.rows
+    };
+  }
+
+  /**
+   * Admin: Xarajat yozuvini o'chirish
+   */
+  async deleteAdminExpense(id) {
+    const expId = Number(id);
+    if (!expId) throw new Error('Noto\'g\'ri ID');
+    const { rows } = await db.query(
+      'DELETE FROM admin_expenses WHERE id = $1 RETURNING id',
+      [expId]
+    );
+    return rows.length > 0;
+  }
 }
 
 module.exports = new Repository();

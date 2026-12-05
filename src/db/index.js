@@ -148,6 +148,19 @@ async function initDatabase() {
 
     CREATE INDEX IF NOT EXISTS idx_bonus_tx_user_id ON bonus_transactions(user_id, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_bonus_tx_referral_id ON bonus_transactions(referral_id);
+
+    CREATE TABLE IF NOT EXISTS admin_expenses (
+      id SERIAL PRIMARY KEY,
+      category TEXT NOT NULL,
+      amount_uzs BIGINT NOT NULL,
+      note TEXT DEFAULT '',
+      spent_at TIMESTAMPTZ DEFAULT NOW(),
+      created_by BIGINT,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_admin_expenses_spent_at ON admin_expenses(spent_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_admin_expenses_category ON admin_expenses(category);
   `);
 
   initialized = true;

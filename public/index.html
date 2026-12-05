@@ -3349,7 +3349,7 @@
           </div>
         </div>
 
-        <div class="ai-card" onclick="switchAdminModule('referrals')" style="grid-column: span 2;">
+        <div class="ai-card" onclick="switchAdminModule('referrals')">
           <div>
             <div class="ai-card-top">
               <div class="ai-logo-box" style="width:44px; height:44px; font-size:22px;">🎁</div>
@@ -3357,6 +3357,17 @@
             </div>
             <div class="ai-card-title" style="margin-top:12px; font-size:15px;">Referral / Bonus</div>
             <div class="item-sub" style="margin-top:3px; font-size:12px;" id="adminMenuRefSub">Takliflar, 600 va 400 so'm bonuslar</div>
+          </div>
+        </div>
+
+        <div class="ai-card" onclick="switchAdminModule('expenses')">
+          <div>
+            <div class="ai-card-top">
+              <div class="ai-logo-box" style="width:44px; height:44px; font-size:22px;">💸</div>
+              <span class="badge platform" id="adminMenuExpBadge" style="padding:3px 8px; font-size:10.5px;">0 ta</span>
+            </div>
+            <div class="ai-card-title" style="margin-top:12px; font-size:15px;">Kiritilgan pul</div>
+            <div class="item-sub" style="margin-top:3px; font-size:12px;" id="adminMenuExpSub">Gram, SeenSMS va sarflar</div>
           </div>
         </div>
       </div>
@@ -3473,6 +3484,76 @@
 
         <div id="adminRefUsersList" class="stars-grid"></div>
         <div id="adminRefPagination" class="admin-pagination" style="display:none;"></div>
+      </div>
+
+      <!-- MODUL 6: Qo'lda kiritilgan pullar / Xarajatlar (Gram, SeenSMS, AIVault) -->
+      <div id="adminModExpenses" style="display:none;">
+        <div class="section-head">
+          <h2 class="section-title" style="font-size:15.5px;">📊 Kiritilgan pullar hisobi</h2>
+          <span class="section-meta" onclick="loadAdminExpenses(false)" style="cursor:pointer; color:var(--brand-blue); font-weight:600;">🔄 Yangilash</span>
+        </div>
+        <div id="adminExpSummaryGrid" class="admin-kpi-grid">
+          <div class="empty-state" style="grid-column:span 2;">Yuklanmoqda...</div>
+        </div>
+
+        <!-- Yangi xarajat / balans to'ldirish kiritish -->
+        <div class="pay-card" style="padding:16px; margin-bottom:18px;">
+          <div style="font-size:15px; font-weight:800; margin-bottom:12px;">➕ Yangi pul kiritish</div>
+
+          <div class="pill-row" id="adminExpFormCats" style="margin-bottom:12px;">
+            <button type="button" class="filter-pill active" data-ecat="fragment" onclick="selectAdminExpFormCat('fragment')">💎 Gram / TON</button>
+            <button type="button" class="filter-pill" data-ecat="seensms" onclick="selectAdminExpFormCat('seensms')">🚀 SeenSMS</button>
+            <button type="button" class="filter-pill" data-ecat="aivault" onclick="selectAdminExpFormCat('aivault')">🤖 AIVault</button>
+            <button type="button" class="filter-pill" data-ecat="other" onclick="selectAdminExpFormCat('other')">📢 Boshqa</button>
+          </div>
+
+          <div class="form-group" style="margin-bottom:10px;">
+            <label class="form-label">Summa (so'mda)</label>
+            <input type="number" id="adminExpAmountInput" class="form-input" placeholder="Masalan: 500000" min="100" style="font-size:18px; font-weight:800;" />
+            <div class="preset-chips" style="margin-top:8px;">
+              <span class="preset-chip" onclick="setAdminExpAmount(100000)">100 000</span>
+              <span class="preset-chip" onclick="setAdminExpAmount(500000)">500 000</span>
+              <span class="preset-chip" onclick="setAdminExpAmount(1000000)">1 000 000</span>
+              <span class="preset-chip" onclick="setAdminExpAmount(2000000)">2 000 000</span>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 130px; gap:8px; margin-bottom:12px;">
+            <div>
+              <label class="form-label">Izoh (ixtiyoriy)</label>
+              <input type="text" id="adminExpNoteInput" class="form-input" placeholder="Masalan: 15 TON Gram oldim" />
+            </div>
+            <div>
+              <label class="form-label">Sana</label>
+              <input type="date" id="adminExpDateInput" class="form-input" />
+            </div>
+          </div>
+
+          <button type="button" class="btn-primary" id="adminExpSubmitBtn" onclick="submitAdminExpense()">
+            💾 Saqlash
+          </button>
+        </div>
+
+        <div class="section-head">
+          <h2 class="section-title" style="font-size:15.5px;">📋 Kiritilgan pullar tarixi</h2>
+        </div>
+
+        <div class="pill-row" id="adminExpPeriodPills" style="margin-bottom:8px;">
+          <button type="button" class="filter-pill active" data-eper="all" onclick="selectAdminExpPeriod('all')">Barchasi</button>
+          <button type="button" class="filter-pill" data-eper="today" onclick="selectAdminExpPeriod('today')">Bugun</button>
+          <button type="button" class="filter-pill" data-eper="week" onclick="selectAdminExpPeriod('week')">7 kun</button>
+          <button type="button" class="filter-pill" data-eper="month" onclick="selectAdminExpPeriod('month')">30 kun</button>
+        </div>
+
+        <div class="pill-row" id="adminExpCatFilterPills">
+          <button type="button" class="filter-pill active" data-efcat="all" onclick="selectAdminExpCat('all')">Hammasi</button>
+          <button type="button" class="filter-pill" data-efcat="fragment" onclick="selectAdminExpCat('fragment')">💎 Gram / TON</button>
+          <button type="button" class="filter-pill" data-efcat="seensms" onclick="selectAdminExpCat('seensms')">🚀 SeenSMS</button>
+          <button type="button" class="filter-pill" data-efcat="aivault" onclick="selectAdminExpCat('aivault')">🤖 AIVault</button>
+          <button type="button" class="filter-pill" data-efcat="other" onclick="selectAdminExpCat('other')">📢 Boshqa</button>
+        </div>
+
+        <div id="adminExpensesList" class="stars-grid"></div>
       </div>
     </section>
   </div>
@@ -5761,7 +5842,8 @@
         deposits: '💰 Pul so\'rovlari',
         users: '👥 Foydalanuvchilar',
         orders: '📦 Savdolar tarixi',
-        referrals: '🎁 Referral / Bonus'
+        referrals: '🎁 Referral / Bonus',
+        expenses: '💸 Kiritilgan pul (Xarajatlar)'
       };
 
       document.getElementById('adminModMenu').style.display = isMenu ? 'grid' : 'none';
@@ -5775,8 +5857,11 @@
       document.getElementById('adminModUsers').style.display = activeAdminModule === 'users' ? 'block' : 'none';
       document.getElementById('adminModOrders').style.display = activeAdminModule === 'orders' ? 'block' : 'none';
       document.getElementById('adminModReferrals').style.display = activeAdminModule === 'referrals' ? 'block' : 'none';
+      document.getElementById('adminModExpenses').style.display = activeAdminModule === 'expenses' ? 'block' : 'none';
       if (activeAdminModule === 'referrals') {
         loadAdminReferrals(1);
+      } else if (activeAdminModule === 'expenses') {
+        loadAdminExpenses(false);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -5814,6 +5899,7 @@
         renderAdminUsers();
         renderAdminOrders();
         loadAdminReferrals(adminRefPage || 1, true);
+        loadAdminExpenses(true);
       } catch (e) {
         showToast('Dashboard xatoligi');
       }
@@ -6779,6 +6865,197 @@
         openModal(html);
       } catch (e) {
         showToast('Tafsilotlarni yuklashda xatolik');
+      }
+    }
+
+    // 8. ADMIN EXPENSES / MANUAL CAPITAL TRACKER
+    let adminExpFormCat = 'fragment';
+    let adminExpPeriod = 'all';
+    let adminExpCatFilter = 'all';
+
+    const EXP_CAT_META = {
+      fragment: { label: '💎 Gram / TON (Fragment)', badge: 'platform' },
+      seensms: { label: '🚀 SeenSMS (SMM)', badge: 'stock-ok' },
+      aivault: { label: '🤖 AIVault (AI)', badge: 'platform' },
+      other: { label: '📢 Reklama / Boshqa', badge: 'star-badge-hot' }
+    };
+
+    function selectAdminExpFormCat(cat) {
+      adminExpFormCat = cat;
+      document.querySelectorAll('#adminExpFormCats .filter-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.ecat === cat);
+      });
+    }
+
+    function setAdminExpAmount(val) {
+      const inp = document.getElementById('adminExpAmountInput');
+      if (inp) inp.value = val;
+    }
+
+    function selectAdminExpPeriod(per) {
+      adminExpPeriod = per;
+      document.querySelectorAll('#adminExpPeriodPills .filter-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.eper === per);
+      });
+      loadAdminExpenses(false);
+    }
+
+    function selectAdminExpCat(cat) {
+      adminExpCatFilter = cat;
+      document.querySelectorAll('#adminExpCatFilterPills .filter-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.efcat === cat);
+      });
+      loadAdminExpenses(false);
+    }
+
+    async function loadAdminExpenses(badgeOnly = false) {
+      if (!currentUser?.isAdmin) return;
+      try {
+        const params = new URLSearchParams({
+          user_id: currentUser.telegramId,
+          category: badgeOnly ? 'all' : adminExpCatFilter,
+          period: badgeOnly ? 'all' : adminExpPeriod,
+          _t: Date.now()
+        });
+        const res = await fetch(`/api/webapp/admin/expenses?${params}`, {
+          cache: 'no-store',
+          headers: tgHeaders()
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          if (!badgeOnly) showToast(data.error || 'Xarajatlar yuklanmadi');
+          return;
+        }
+        const sum = data.summary || {};
+        if (badgeOnly || (adminExpPeriod === 'all' && adminExpCatFilter === 'all')) {
+          const badgeEl = document.getElementById('adminMenuExpBadge');
+          if (badgeEl) badgeEl.textContent = `${sum.count || 0} ta`;
+          const subEl = document.getElementById('adminMenuExpSub');
+          if (subEl) subEl.textContent = formatUzs(sum.totalUzs || 0);
+        }
+        if (!badgeOnly) {
+          renderAdminExpenses(data);
+        }
+      } catch (e) {
+        if (!badgeOnly) showToast('Xarajatlarni yuklashda xatolik');
+      }
+    }
+
+    function renderAdminExpenses(data) {
+      const s = data.summary || {};
+      const byCat = s.byCategory || {};
+      const items = data.items || [];
+
+      document.getElementById('adminExpSummaryGrid').innerHTML = `
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label">💸 Jami kiritilgan</span>
+          <span class="admin-kpi-val">${formatUzs(s.totalUzs || 0)}</span>
+          <span class="admin-kpi-sub">${s.count || 0} ta yozuv</span>
+        </div>
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label">💎 Fragment / Gram</span>
+          <span class="admin-kpi-val">${formatUzs(byCat.fragment || 0)}</span>
+          <span class="admin-kpi-sub">TON & Stars uchun</span>
+        </div>
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label">🚀 SeenSMS</span>
+          <span class="admin-kpi-val">${formatUzs(byCat.seensms || 0)}</span>
+          <span class="admin-kpi-sub">SMM nakrutka uchun</span>
+        </div>
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label">🤖 AIVault & Boshqa</span>
+          <span class="admin-kpi-val">${formatUzs((byCat.aivault || 0) + (byCat.other || 0))}</span>
+          <span class="admin-kpi-sub">AI: ${formatUzs(byCat.aivault || 0)}</span>
+        </div>
+      `;
+
+      const listEl = document.getElementById('adminExpensesList');
+      if (items.length === 0) {
+        listEl.innerHTML = '<div class="empty-state">Hali kiritilgan xarajatlar yo\'q</div>';
+        return;
+      }
+
+      listEl.innerHTML = items.map(it => {
+        const meta = EXP_CAT_META[it.category] || EXP_CAT_META.other;
+        const dt = it.spent_at ? String(it.spent_at).slice(0, 16).replace('T', ' ') : '';
+        return `
+          <div class="star-pkg-card" style="cursor:default;">
+            <div class="item-info">
+              <div class="item-badges" style="margin-bottom:4px;">
+                <span class="badge ${meta.badge}" style="padding:2px 7px; font-size:10.5px;">${meta.label}</span>
+                <span class="item-unit" style="display:inline;">${escHtml(dt)}</span>
+              </div>
+              <div class="item-title" style="font-size:15px; font-weight:800;">${formatUzs(it.amount_uzs)}</div>
+              ${it.note ? `<div class="item-sub" style="margin-top:2px;">${escHtml(it.note)}</div>` : ''}
+            </div>
+            <button type="button" class="copy-btn" style="padding:7px 10px; border-radius:10px; color:var(--danger); flex-shrink:0;" onclick="deleteAdminExpense(${it.id})" title="O'chirish">🗑</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function submitAdminExpense() {
+      const amountUzs = Math.round(Number(document.getElementById('adminExpAmountInput')?.value || 0));
+      const note = document.getElementById('adminExpNoteInput')?.value?.trim() || '';
+      const dateVal = document.getElementById('adminExpDateInput')?.value || '';
+      if (!amountUzs || amountUzs <= 0) {
+        return showToast('⚠️ Summani kiriting');
+      }
+
+      const btn = document.getElementById('adminExpSubmitBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Saqlanmoqda...';
+      }
+
+      try {
+        const spentAt = dateVal ? new Date(`${dateVal}T12:00:00+05:00`).toISOString() : undefined;
+        const res = await fetch('/api/webapp/admin/expenses', {
+          method: 'POST',
+          headers: tgHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({
+            adminId: currentUser.telegramId,
+            category: adminExpFormCat,
+            amountUzs,
+            note,
+            spentAt
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          return showToast(data.error || 'Saqlashda xatolik');
+        }
+        document.getElementById('adminExpAmountInput').value = '';
+        document.getElementById('adminExpNoteInput').value = '';
+        showToast('✅ Kiritilgan summa saqlandi!');
+        loadAdminExpenses(false);
+        loadAdminExpenses(true);
+      } catch (e) {
+        showToast('Tarmoq xatoligi');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '💾 Saqlash';
+        }
+      }
+    }
+
+    async function deleteAdminExpense(id) {
+      if (!id) return;
+      try {
+        const res = await fetch(`/api/webapp/admin/expenses/${encodeURIComponent(id)}?user_id=${encodeURIComponent(currentUser.telegramId)}`, {
+          method: 'DELETE',
+          headers: tgHeaders()
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          return showToast(data.error || 'O\'chirishda xatolik');
+        }
+        showToast('🗑 Yozuv o\'chirildi');
+        loadAdminExpenses(false);
+        loadAdminExpenses(true);
+      } catch (e) {
+        showToast('Tarmoq xatoligi');
       }
     }
 

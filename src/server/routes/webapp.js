@@ -1059,6 +1059,54 @@ router.get('/admin/referrals/:referrerId', async (req, res) => {
   }
 });
 
+/**
+ * Admin: Qo'lda kiritilgan xarajatlar / balans to'ldirishlar (Gram/TON, SeenSMS, AIVault, Boshqa)
+ */
+router.get('/admin/expenses', async (req, res) => {
+  try {
+    requireAdmin(req);
+    const category = String(req.query.category || 'all');
+    const period = String(req.query.period || 'all');
+    const data = await repo.getAdminExpenses({ category, period });
+    res.json({ success: true, ...data });
+  } catch (err) {
+    console.error('[WebApp Admin Expenses List Error]:', err);
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post('/admin/expenses', async (req, res) => {
+  try {
+    const adminId = requireAdmin(req);
+    const { category, amountUzs, note, spentAt } = req.body;
+    const item = await repo.addAdminExpense({
+      category,
+      amountUzs,
+      note,
+      spentAt,
+      createdBy: adminId
+    });
+    res.json({ success: true, item });
+  } catch (err) {
+    console.error('[WebApp Admin Expense Add Error]:', err);
+    res.status(err.status || 400).json({ error: err.message });
+  }
+});
+
+router.delete('/admin/expenses/:id', async (req, res) => {
+  try {
+    requireAdmin(req);
+    const deleted = await repo.deleteAdminExpense(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ error: 'Yozuv topilmadi' });
+    }
+    res.json({ success: true });
+  } catch (err) {
+    console.error('[WebApp Admin Expense Delete Error]:', err);
+    res.status(err.status || 400).json({ error: err.message });
+  }
+});
+
 router.post('/admin/deposit/confirm', async (req, res) => {
   try {
     requireAdmin(req);
