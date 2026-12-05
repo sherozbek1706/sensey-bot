@@ -7002,9 +7002,9 @@
       const aiLiveUzs = Number(live.aivault?.balanceUzs || 0);
       const aiRealProfit = (Number(ai.revenueUzs || 0) + aiLiveUzs) - Number(ai.investedUzs || 0);
 
-      function buildProviderCard({ title, badgeText, investedUzs, revenueUzs, marginUzs, cashDiffUzs, liveLine, realProfitUzs, highlight }) {
+      function buildProviderCard({ key, title, badgeText, investedUzs, revenueUzs, marginUzs, cashDiffUzs, liveLine, realProfitUzs, highlight }) {
         return `
-          <div class="star-pkg-card" style="cursor:default; flex-direction:column; align-items:stretch; gap:10px; ${highlight ? 'border:1.5px solid rgba(59,130,246,0.45); background:linear-gradient(135deg, rgba(59,130,246,0.06) 0%, var(--bg-card) 100%);' : ''}">
+          <div class="star-pkg-card" onclick="openAdminProviderDetail('${key}')" style="flex-direction:column; align-items:stretch; gap:10px; ${highlight ? 'border:1.5px solid rgba(59,130,246,0.45); background:linear-gradient(135deg, rgba(59,130,246,0.06) 0%, var(--bg-card) 100%);' : ''}">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <strong style="font-size:15px;">${title}</strong>
               <span class="badge platform" style="font-size:11px;">${badgeText}</span>
@@ -7036,6 +7036,12 @@
                 <span style="color:${realProfitUzs >= 0 ? 'var(--success)' : '#d97706'};">${formatSignedUzs(realProfitUzs)}</span>
               </div>
             ` : ''}
+
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="button" class="copy-btn" style="padding:7px 14px; border-radius:10px; font-size:12.5px; font-weight:700; color:var(--brand-blue);" onclick="event.stopPropagation(); openAdminProviderDetail('${key}')">
+                📋 Batafsil →
+              </button>
+            </div>
           </div>
         `;
       }
@@ -7044,6 +7050,7 @@
       if (providerCardsEl) {
         providerCardsEl.innerHTML = [
           buildProviderCard({
+            key: 'fragment',
             title: '💎 Gram / TON (Stars & Premium)',
             badgeText: `${f.ordersCount || 0} ta • ${Number(f.starsQty || 0).toLocaleString()} ⭐️ • ${f.premiumCount || 0} Prem`,
             investedUzs: f.investedUzs || 0,
@@ -7055,6 +7062,7 @@
             highlight: true
           }),
           buildProviderCard({
+            key: 'seensms',
             title: '🚀 SeenSMS (SMM Nakrutka)',
             badgeText: `${sn.ordersCount || 0} ta buyurtma`,
             investedUzs: sn.investedUzs || 0,
@@ -7066,6 +7074,7 @@
             highlight: false
           }),
           buildProviderCard({
+            key: 'aivault',
             title: '🤖 AIVault Hub (Obunalar)',
             badgeText: `${ai.ordersCount || 0} ta buyurtma`,
             investedUzs: ai.investedUzs || 0,
@@ -7166,6 +7175,108 @@
         loadAdminExpenses(true);
       } catch (e) {
         showToast('Tarmoq xatoligi');
+      }
+    }
+
+    async function openAdminProviderDetail(provider) {
+      try {
+        const params = new URLSearchParams({
+          user_id: currentUser.telegramId,
+          period: adminExpPeriod || 'all',
+          _t: Date.now()
+        });
+        const res = await fetch(`/api/webapp/admin/expenses/provider/${encodeURIComponent(provider)}?${params}`, {
+          cache: 'no-store',
+          headers: tgHeaders()
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          return showToast(data.error || 'Batafsil ma\'lumot yuklanmadi');
+        }
+
+        const meta = EXP_CAT_META[provider] || { label: provider };
+        const periodLabels = { all: 'Barchasi', today: 'Bugun', week: 'Oxirgi 7 kun', month: 'Oxirgi 30 kun' };
+        const exps = data.expenses || [];
+        const orders = data.orders || [];
+
+        const totalInv = exps.reduce((sum, e) => sum + Number(e.amount_uzs || 0), 0);
+        const totalRev = orders.reduce((sum, o) => sum + Number(o.total_uzs || 0), 0);
+        const totalProf = orders.reduce((sum, o) => sum + Number(o.profit_uzs || 0), 0);
+
+        const expHtml = exps.length === 0
+          ? '<div class="empty-state" style="padding:12px;">Kiritilgan pul yozuvlari yo\'q</div>'
+          : exps.map(e => `
+              <div style="background:var(--bg-subtle); border:1px solid var(--border-hairline); border-radius:12px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div>
+                  <div style="font-size:13.5px; font-weight:800;">${formatUzs(e.amount_uzs)}</div>
+                  <div style="font-size:11.5px; color:var(--text-secondary);">${escHtml(e.note || 'Izohsiz')}</div>
+                  <div style="font-size:11px; color:var(--text-muted);">${escHtml(String(e.spent_at || '').slice(0, 16).replace('T', ' '))}</div>
+                </div>
+                <span class="badge platform" style="font-size:10.5px;">Kiritildi</span>
+              </div>
+            `).join('');
+
+        const ordHtml = orders.length === 0
+          ? '<div class="empty-state" style="padding:12px;">Sotilgan tranzaksiyalar topilmadi</div>'
+          : orders.map(o => {
+              const dt = o.created_at ? String(o.created_at).slice(0, 16).replace('T', ' ') : '';
+              const who = o.username ? `@${o.username}` : (o.first_name || `ID: ${o.user_id || '-'}`);
+              return `
+                <div style="background:var(--bg-subtle); border:1px solid var(--border-hairline); border-radius:12px; padding:10px 12px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <strong style="font-size:13px;">${escHtml(o.service_name || '')}</strong>
+                    <span class="badge stock-ok" style="font-size:10px;">${escHtml(o.status || 'Done')}</span>
+                  </div>
+                  <div style="font-size:11.5px; color:var(--text-secondary); margin-top:3px;">
+                    👤 ${escHtml(who)} ${o.target_link ? '→ ' + escHtml(o.target_link) : ''}
+                  </div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px; padding-top:6px; border-top:1px solid var(--border-hairline); font-size:11.5px;">
+                    <span>💵 <b>${formatUzs(o.total_uzs)}</b> (tannarx: ${formatUzs(o.cost_uzs || 0)})</span>
+                    <strong style="color:var(--success);">+${formatUzs(o.profit_uzs || 0)}</strong>
+                  </div>
+                  <div style="font-size:10.5px; color:var(--text-muted); margin-top:3px;">🕒 ${escHtml(dt)} • #${escHtml(o.order_code || o.id)}</div>
+                </div>
+              `;
+            }).join('');
+
+        const html = `
+          <div class="sheet-handle"></div>
+          <div class="stars-hero-banner" style="min-height:auto; padding:16px; margin-bottom:14px; cursor:default;">
+            <div style="flex:1; min-width:0; position:relative; z-index:2;">
+              <span class="banner-badge" style="margin-bottom:5px;">${periodLabels[adminExpPeriod] || 'Barchasi'}</span>
+              <h3 class="sheet-title" style="color:#ffffff; font-size:16px; margin:0;">${meta.label}</h3>
+            </div>
+            <button class="close-btn" onclick="closeModal()" style="position:relative; z-index:2; background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.18); color:#ffffff;">✕</button>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:16px;">
+            <div class="admin-kpi-card" style="padding:10px;">
+              <span class="admin-kpi-label" style="font-size:10.5px;">💸 Kiritildi</span>
+              <span class="admin-kpi-val" style="font-size:13px;">${formatUzs(totalInv)}</span>
+            </div>
+            <div class="admin-kpi-card" style="padding:10px;">
+              <span class="admin-kpi-label" style="font-size:10.5px;">💵 Sotildi</span>
+              <span class="admin-kpi-val" style="font-size:13px;">${formatUzs(totalRev)}</span>
+            </div>
+            <div class="admin-kpi-card" style="padding:10px;">
+              <span class="admin-kpi-label" style="font-size:10.5px;">📈 Foyda</span>
+              <span class="admin-kpi-val" style="font-size:13px; color:var(--success);">+${formatUzs(totalProf)}</span>
+            </div>
+          </div>
+
+          <div style="font-size:13.5px; font-weight:800; margin-bottom:8px;">💸 Kiritilgan pullar (${exps.length} ta)</div>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;">
+            ${expHtml}
+          </div>
+
+          <div style="font-size:13.5px; font-weight:800; margin-bottom:8px;">📦 Sotilgan tranzaksiyalar (${orders.length} ta)</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            ${ordHtml}
+          </div>
+        `;
+        openModal(html);
+      } catch (e) {
+        showToast('Batafsil ma\'lumotlarni yuklashda xatolik');
       }
     }
 

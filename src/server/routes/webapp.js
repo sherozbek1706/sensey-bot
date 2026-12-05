@@ -1108,6 +1108,26 @@ router.get('/admin/expenses', async (req, res) => {
   }
 });
 
+router.get('/admin/expenses/provider/:provider', async (req, res) => {
+  try {
+    requireAdmin(req);
+    const provider = String(req.params.provider || '').trim();
+    const period = String(req.query.period || 'all');
+    const pkgData = await fragmentService.getAllPackages(false).catch(() => ({ usdToUzsRate: config.currency.usdToUzsRate }));
+    const usdRate = Number(pkgData?.usdToUzsRate || config.currency.usdToUzsRate || 13000);
+
+    const detail = await repo.getAdminProviderTransactions({
+      provider,
+      period,
+      usdToUzsRate: usdRate
+    });
+    res.json({ success: true, provider, period, ...detail });
+  } catch (err) {
+    console.error('[WebApp Admin Provider Detail Error]:', err);
+    res.status(err.status || 400).json({ error: err.message });
+  }
+});
+
 router.post('/admin/expenses', async (req, res) => {
   try {
     const adminId = requireAdmin(req);

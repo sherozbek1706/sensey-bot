@@ -640,6 +640,95 @@ class Repository {
   }
 
   /**
+   * Admin: Tanlangan yo'nalish (fragment, seensms, aivault) bo'yicha barcha kiritilgan pullar va sotilgan tranzaksiyalar
+   */
+  async getAdminProviderTransactions({ provider, period = 'all', usdToUzsRate = 13000, limit = 150 } = {}) {
+    if (!['fragment', 'seensms', 'aivault'].includes(provider)) {
+      throw new Error('Noto\'g\'ri yo\'nalish');
+    }
+
+    function buildPeriodClause(colName) {
+      if (period === 'today') {
+        return `(${colName} AT TIME ZONE 'Asia/Tashkent')::date = (NOW() AT TIME ZONE 'Asia/Tashkent')::date`;
+      }
+      if (period === 'week') return `${colName} >= NOW() - INTERVAL '7 days'`;
+      if (period === 'month') return `${colName} >= NOW() - INTERVAL '30 days'`;
+      return '';
+    }
+
+    const expPeriod = buildPeriodClause('spent_at');
+    const ordPeriod = buildPeriodClause('o.created_at');
+    const smmPeriod = buildPeriodClause('s.created_at');
+    const rowLimit = Math.min(300, Math.max(10, Number(limit) || 150));
+
+    const expensesQuery = db.query(`
+      SELECT id, category, amount_uzs, note, spent_at, created_at
+      FROM admin_expenses
+      WHERE category = $1 ${expPeriod ? 'AND ' + expPeriod : ''}
+      ORDER BY spent_at DESC, id DESC
+      LIMIT $2
+    `, [provider, rowLimit]);
+
+    let ordersQuery;
+    if (provider === 'fragment') {
+      ordersQuery = db.query(`
+        SELECT s.id, s.order_code, s.service_id, s.service_name, s.target_link, s.quantity,
+               s.total_uzs, s.cost_uzs, s.profit_uzs, s.status, s.created_at,
+               u.first_name, u.username, u.telegram_id AS user_id
+        FROM smm_orders s
+        LEFT JOIN users u ON u.telegram_id = s.user_id
+        WHERE s.service_id IN (88888, 99999)
+          AND COALESCE(s.status, '') NOT IN ('Cancelled', 'Canceled', 'Refunded')
+          ${smmPeriod ? 'AND ' + smmPeriod : ''}
+        ORDER BY s.created_at DESC
+        LIMIT $1
+      `, [rowLimit]);
+    } else if (provider === 'seensms') {
+      ordersQuery = db.query(`
+        SELECT s.id, s.order_code, s.service_id, s.service_name, s.target_link, s.quantity,
+               s.total_uzs, s.cost_uzs, s.profit_uzs, s.status, s.created_at,
+               u.first_name, u.username, u.telegram_id AS user_id
+        FROM smm_orders s
+        LEFT JOIN users u ON u.telegram_id = s.user_id
+        WHERE (s.service_id IS NULL OR s.service_id NOT IN (88888, 99999))
+          AND COALESCE(s.status, '') NOT IN ('Cancelled', 'Canceled', 'Refunded')
+          ${smmPeriod ? 'AND ' + smmPeriod : ''}
+        ORDER BY s.created_at DESC
+        LIMIT $1
+      `, [rowLimit]);
+    } else {
+      ordersQuery = db.query(`
+        SELECT o.id, o.order_code, o.service_id, o.service_name, o.quantity,
+               o.total_uzs, o.cost_usd, o.status, o.created_at,
+               u.first_name, u.username, u.telegram_id AS user_id
+        FROM orders o
+        LEFT JOIN users u ON u.telegram_id = o.user_id
+        ${ordPeriod ? 'WHERE ' + ordPeriod : ''}
+        ORDER BY o.created_at DESC
+        LIMIT $1
+      `, [rowLimit]);
+    }
+
+    const [expRes, ordRes] = await Promise.all([expensesQuery, ordersQuery]);
+    const orders = ordRes.rows.map(o => {
+      if (provider === 'aivault') {
+        const costUzs = Math.round(Number(o.cost_usd || 0) * Number(usdToUzsRate || 13000));
+        return {
+          ...o,
+          cost_uzs: costUzs,
+          profit_uzs: Number(o.total_uzs || 0) - costUzs
+        };
+      }
+      return o;
+    });
+
+    return {
+      expenses: expRes.rows,
+      orders
+    };
+  }
+
+  /**
    * Admin: Xarajat yozuvini o'chirish
    */
   async deleteAdminExpense(id) {
