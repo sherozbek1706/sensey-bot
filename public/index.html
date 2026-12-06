@@ -88,6 +88,112 @@
       padding: 0 16px;
     }
 
+    /* Intro Splash Loader */
+    #appSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #appSplash.is-hiding {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+
+    .splash-glow {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.18) 0%, rgba(245, 158, 11, 0.12) 45%, transparent 72%);
+      filter: blur(18px);
+      animation: splashPulseGlow 2.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .splash-logo-wrap {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      border-radius: 28px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 16px 38px -10px rgba(37, 99, 235, 0.25), 0 6px 16px rgba(15, 23, 42, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      animation: splashFloat 2s ease-in-out infinite;
+    }
+
+    .splash-logo-wrap img {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 14px rgba(245, 158, 11, 0.35));
+    }
+
+    .splash-title {
+      position: relative;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .splash-sub {
+      position: relative;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .splash-progress-track {
+      position: relative;
+      width: 132px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-hairline);
+      overflow: hidden;
+    }
+
+    .splash-progress-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 45%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--brand-blue), #6366f1, #f59e0b);
+      animation: splashProgressSlide 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes splashFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.03); }
+    }
+
+    @keyframes splashPulseGlow {
+      0%, 100% { transform: scale(0.95); opacity: 0.75; }
+      50% { transform: scale(1.1); opacity: 1; }
+    }
+
+    @keyframes splashProgressSlide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(260%); }
+    }
+
     /* Minimal Top Header */
     .top-bar {
       position: sticky;
@@ -2719,6 +2825,29 @@
   </style>
 </head>
 <body>
+  <script>
+    (function() {
+      try {
+        var savedTheme = localStorage.getItem('sensey_theme') || window.Telegram?.WebApp?.colorScheme || 'light';
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <div id="appSplash" aria-hidden="true">
+    <div class="splash-glow"></div>
+    <div class="splash-logo-wrap">
+      <img src="/favicon.webp" alt="SENSEY BOY" />
+    </div>
+    <div class="splash-title">SENSEY BOY</div>
+    <div class="splash-sub">Stars • Premium • AI</div>
+    <div class="splash-progress-track">
+      <div class="splash-progress-bar"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast">Xabar</div>
 
   <div class="app-shell">
@@ -4511,16 +4640,38 @@
       }
     }
 
+    function hideAppSplash() {
+      const splash = document.getElementById('appSplash');
+      if (!splash || splash.dataset.hidden === '1') return;
+      splash.dataset.hidden = '1';
+      splash.classList.add('is-hiding');
+      setTimeout(() => {
+        splash.style.display = 'none';
+      }, 430);
+    }
+
     // API Initialization
     async function initApp() {
       initTheme();
       applyLanguage();
       initHeroSlider();
       renderPendingMirpayBox();
-      await syncUserProfile();
+
+      const minSplashDelay = new Promise(r => setTimeout(r, 550));
+      const maxSplashTimeout = new Promise(r => setTimeout(r, 2400));
+      const initialLoad = Promise.allSettled([
+        syncUserProfile(),
+        loadStarsPackages()
+      ]);
+
+      await Promise.race([
+        Promise.all([minSplashDelay, initialLoad]),
+        maxSplashTimeout
+      ]);
+      hideAppSplash();
+
       await handleMirpayReturnUrl();
       loadAiCatalog();
-      loadStarsPackages();
       loadSmmServices();
       loadUserOrders();
 
