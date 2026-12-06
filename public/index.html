@@ -93,12 +93,11 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: var(--cloud-nav-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border-hairline);
-      padding: 14px 16px;
-      margin: 0 -16px 18px -16px;
+      background: color-mix(in srgb, var(--bg-canvas) 88%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 14px 0 10px 0;
+      margin: 0 0 8px 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -209,6 +208,7 @@
       align-items: center;
       gap: 8px;
       background: var(--bg-card);
+      color: var(--text-primary);
       border: 1px solid var(--border-hairline);
       box-shadow: var(--card-shadow);
       padding: 0 5px 0 12px;
@@ -241,6 +241,77 @@
       width: 13px;
       height: 13px;
       stroke-width: 2.6;
+    }
+
+    .sub-balance-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px 9px 12px;
+      margin: 0 0 14px 0;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--card-shadow);
+    }
+
+    .sub-balance-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .sub-balance-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(59, 130, 246, 0.14));
+      color: #10b981;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sub-balance-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .sub-balance-amount {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .sub-topup-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, var(--brand-blue), #4f46e5);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .sub-topup-btn:active {
+      transform: scale(0.96);
     }
 
     .theme-btn {
@@ -2105,6 +2176,45 @@
       font-size: 13px;
     }
 
+    .stars-seg-switcher {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid var(--border-hairline);
+      margin-bottom: 14px;
+    }
+
+    .stars-seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 10px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+    }
+
+    .stars-seg-btn:active {
+      transform: scale(0.97);
+    }
+
+    .stars-seg-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+    }
+
     .seg-switcher {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -2620,23 +2730,20 @@
           <span id="headerUserInitial">S</span>
         </div>
         <div style="min-width:0;">
-          <span class="brand-title" id="userGreeting">Salom, Mijoz</span>
+          <span class="brand-title" id="userGreeting">Mijoz</span>
           <span class="brand-sub" id="userWelcomeSub" data-i18n="welcomeSub">Xush kelibsiz</span>
         </div>
       </div>
 
       <div class="top-actions">
-        <div class="balance-chip" onclick="switchTab('profile')" title="Balans">
-          <span id="headerBalance">0 so'm</span>
-          <span class="balance-plus">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-          </span>
-        </div>
+        <button type="button" class="theme-btn" onclick="openSupportAdmin()" title="@senseyboy_admin" aria-label="Support (@senseyboy_admin)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="color:var(--brand-blue);">
+            <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+          </svg>
+        </button>
         <button class="lang-btn" id="langBtn" onclick="openLangModal()" aria-label="Tilni tanlash">
-          <span id="langFlag">🇺🇿</span>
+          <span id="langFlag" style="display:inline-flex; align-items:center; justify-content:center; line-height:0;"></span>
         </button>
         <button class="theme-btn" id="themeToggle" onclick="toggleTheme()" aria-label="Mavzuni o'zgartirish">
           <svg id="themeIcon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
@@ -2645,6 +2752,29 @@
         </button>
       </div>
     </header>
+
+    <!-- Slim Balance Strip Under Navbar -->
+    <div class="sub-balance-strip">
+      <div class="sub-balance-left">
+        <div class="sub-balance-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path>
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="sub-balance-label" data-i18n="subBalanceLabel">Hisobingiz</div>
+          <div class="sub-balance-amount" id="headerBalance">0 so'm</div>
+        </div>
+      </div>
+      <button type="button" class="sub-topup-btn" onclick="switchTab('profile')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span data-i18n="subTopupBtn">To'ldirish</span>
+      </button>
+    </div>
 
     <!-- TAB 1: Xizmatlar (Obunalar + Nakrutka alohida segmentlarda) -->
     <section id="tab-services" class="tab-view">
@@ -2835,11 +2965,22 @@
         </div>
       </div>
 
-      <div class="section-head" style="margin-top: 2px;">
-        <h1 class="section-title" style="font-size: 18px;">Telegram Stars</h1>
-        <span class="section-meta" id="starsCountMeta">Rasmiy • Avto</span>
+      <div class="stars-seg-switcher" role="tablist" aria-label="Stars, Gifts, Premium">
+        <button type="button" class="stars-seg-btn active" id="starsSegBtnStars" onclick="switchStarsPane('stars')">
+          <span>⭐️</span>
+          <span>Stars</span>
+        </button>
+        <!-- <button type="button" class="stars-seg-btn" id="starsSegBtnGifts" onclick="switchStarsPane('gifts')">
+          <span>🎁</span>
+          <span>Gifts</span>
+        </button> -->
+        <button type="button" class="stars-seg-btn" id="starsSegBtnPremium" onclick="switchStarsPane('premium')">
+          <span>💎</span>
+          <span>Premium</span>
+        </button>
       </div>
 
+      <div id="starsPaneStars">
       <div id="starsPackagesGrid" class="stars-grid">
         <div class="empty-state">Stars paketlari yuklanmoqda...</div>
       </div>
@@ -2860,7 +3001,26 @@
           <span class="preset-chip" onclick="setCustomStarsQty(1000)">1 000 ⭐️</span>
         </div>
       </div>
+      </div>
 
+      <div id="starsPaneGifts" style="display:none;">
+        <div class="wallet-card" style="padding: 24px 18px; text-align: center;">
+          <div style="width: 64px; height: 64px; border-radius: 20px; margin: 0 auto 14px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(236, 72, 153, 0.16)); display: flex; align-items: center; justify-content: center; font-size: 32px;">
+            🎁
+          </div>
+          <span class="badge star-badge-hot" style="margin-bottom: 10px; display: inline-flex;" data-i18n="giftsSoonBadge">TEZ KUNDA</span>
+          <h2 class="section-title" style="font-size: 18px; margin: 0 0 8px;" data-i18n="giftsTitle">Telegram Gifts</h2>
+          <p style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; margin: 0 0 18px;" data-i18n="giftsSoonDesc">
+            Telegram sovg'alari (NFT va kolleksiya giftlar) bo'limi tez orada ishga tushadi. Hozircha Stars olishingiz yoki admin orqali buyurtma berishingiz mumkin.
+          </p>
+          <div style="display: flex; gap: 10px;">
+            <button type="button" class="btn-primary" style="flex: 1;" onclick="switchStarsPane('stars')" data-i18n="giftsBackStarsBtn">⭐️ Stars olish</button>
+            <button type="button" class="copy-btn" style="flex: 1; padding: 12px 14px; border-radius: 14px; font-weight: 700;" onclick="openSupportAdmin()" data-i18n="giftsAdminBtn">💬 Admin bilan bog'lanish</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="starsPanePremium" style="display:none;">
       <div class="section-head">
         <h2 class="bonus-sec-title" style="font-size: 16.5px;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:#6366f1;">
@@ -2873,6 +3033,7 @@
 
       <div id="premiumPackagesList" class="prem-grid">
         <div class="empty-state">Premium narxlari yuklanmoqda...</div>
+      </div>
       </div>
     </section>
 
@@ -3598,8 +3759,9 @@
 
       <button class="nav-item" data-tab="profile" onclick="switchTab('profile')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-          <circle cx="12" cy="7" r="4"></circle>
+          <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+          <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+          <path d="M18 12a2 2 0 0 0 0 4h4v-4z"></path>
         </svg>
         <span class="nav-label" data-i18n="navProfile">Hisobim</span>
       </button>
@@ -3637,10 +3799,15 @@
       localStorage.setItem('sensey_uid', String(resolvedUid));
     }
 
+    function cleanUserHandle(u) {
+      const s = String(u || '').trim().replace(/^@+/, '');
+      return (!s || s.toLowerCase() === 'undefined' || s.toLowerCase() === 'null') ? '' : s;
+    }
+
     // State
     let currentUser = {
       telegramId: resolvedUid,
-      username: tg?.initDataUnsafe?.user?.username || urlParams.get('uname') || localStorage.getItem('sensey_uname') || '',
+      username: cleanUserHandle(tg?.initDataUnsafe?.user?.username || urlParams.get('uname') || localStorage.getItem('sensey_uname')),
       firstName: tg?.initDataUnsafe?.user?.first_name || urlParams.get('fname') || localStorage.getItem('sensey_fname') || 'Mijoz',
       balanceUzs: 0
     };
@@ -3695,6 +3862,20 @@
     }
 
     // Tab Navigation
+    function switchStarsPane(pane) {
+      const target = ['stars', 'gifts', 'premium'].includes(pane) ? pane : 'stars';
+      document.getElementById('starsSegBtnStars')?.classList.toggle('active', target === 'stars');
+      document.getElementById('starsSegBtnGifts')?.classList.toggle('active', target === 'gifts');
+      document.getElementById('starsSegBtnPremium')?.classList.toggle('active', target === 'premium');
+
+      const starsPane = document.getElementById('starsPaneStars');
+      const giftsPane = document.getElementById('starsPaneGifts');
+      const premPane = document.getElementById('starsPanePremium');
+      if (starsPane) starsPane.style.display = target === 'stars' ? 'block' : 'none';
+      if (giftsPane) giftsPane.style.display = target === 'gifts' ? 'block' : 'none';
+      if (premPane) premPane.style.display = target === 'premium' ? 'block' : 'none';
+    }
+
     function switchServicePane(pane) {
       const isAi = pane !== 'smm';
       document.getElementById('segBtnAi')?.classList.toggle('active', isAi);
@@ -3747,10 +3928,50 @@
     let currentLang = localStorage.getItem('sensey_lang') || 'uz';
     if (!['uz', 'ru', 'en'].includes(currentLang)) currentLang = 'uz';
 
+    function renderFlagSvg(code, width = 22) {
+      const height = Math.round(width * 0.72);
+      const id = 'flagClip_' + code + '_' + width;
+      let body = '';
+      if (code === 'ru') {
+        body = `
+          <rect width="28" height="6.7" y="0" fill="#FFFFFF"/>
+          <rect width="28" height="6.7" y="6.65" fill="#0039A6"/>
+          <rect width="28" height="6.7" y="13.3" fill="#D52B1E"/>
+        `;
+      } else if (code === 'en') {
+        body = `
+          <rect width="28" height="20" fill="#012169"/>
+          <path d="M0,0 L28,20 M28,0 L0,20" stroke="#FFFFFF" stroke-width="4"/>
+          <path d="M0,0 L28,20 M28,0 L0,20" stroke="#C8102E" stroke-width="2"/>
+          <path d="M14,0 V20 M0,10 H28" stroke="#FFFFFF" stroke-width="6"/>
+          <path d="M14,0 V20 M0,10 H28" stroke="#C8102E" stroke-width="3.6"/>
+        `;
+      } else {
+        body = `
+          <rect width="28" height="6.4" y="0" fill="#0099B5"/>
+          <rect width="28" height="0.9" y="6.4" fill="#CE1126"/>
+          <rect width="28" height="5.4" y="7.3" fill="#FFFFFF"/>
+          <rect width="28" height="0.9" y="12.7" fill="#CE1126"/>
+          <rect width="28" height="6.4" y="13.6" fill="#1EB53A"/>
+          <circle cx="5.2" cy="3.2" r="1.9" fill="#FFFFFF"/>
+          <circle cx="5.9" cy="3.2" r="1.55" fill="#0099B5"/>
+          <circle cx="8.6" cy="2.1" r="0.45" fill="#FFFFFF"/>
+          <circle cx="10.1" cy="2.1" r="0.45" fill="#FFFFFF"/>
+          <circle cx="8.6" cy="3.4" r="0.45" fill="#FFFFFF"/>
+          <circle cx="10.1" cy="3.4" r="0.45" fill="#FFFFFF"/>
+          <circle cx="11.6" cy="3.4" r="0.45" fill="#FFFFFF"/>
+          <circle cx="8.6" cy="4.7" r="0.45" fill="#FFFFFF"/>
+          <circle cx="10.1" cy="4.7" r="0.45" fill="#FFFFFF"/>
+          <circle cx="11.6" cy="4.7" r="0.45" fill="#FFFFFF"/>
+        `;
+      }
+      return `<svg width="${width}" height="${height}" viewBox="0 0 28 20" style="display:block; border-radius:4px; box-shadow:0 0 0 1px rgba(128,128,128,0.22); overflow:hidden; flex-shrink:0;" aria-hidden="true"><defs><clipPath id="${id}"><rect width="28" height="20" rx="3"/></clipPath></defs><g clip-path="url(#${id})">${body}</g></svg>`;
+    }
+
     const LANG_META = {
-      uz: { flag: '🇺🇿', name: "O'zbekcha", sub: "Asosiy til" },
-      ru: { flag: '🇷🇺', name: 'Русский', sub: 'Русский язык' },
-      en: { flag: '🇬🇧', name: 'English', sub: 'English language' }
+      uz: { name: "O'zbekcha", sub: "Asosiy til" },
+      ru: { name: 'Русский', sub: 'Русский язык' },
+      en: { name: 'English', sub: 'English language' }
     };
 
     const I18N = {
@@ -3811,6 +4032,14 @@
         navSmm: 'Nakrutka',
         navOrders: 'Xaridlar',
         navProfile: 'Hisobim',
+        supportBtn: 'Support',
+        subBalanceLabel: 'Hisobingiz',
+        subTopupBtn: "To'ldirish",
+        giftsSoonBadge: 'TEZ KUNDA',
+        giftsTitle: 'Telegram Gifts',
+        giftsSoonDesc: "Telegram sovg'alari (NFT va kolleksiya giftlar) bo'limi tez orada ishga tushadi. Hozircha Stars olishingiz yoki admin orqali buyurtma berishingiz mumkin.",
+        giftsBackStarsBtn: '⭐️ Stars olish',
+        giftsAdminBtn: "💬 Admin bilan bog'lanish",
         bonusHeroBadge: 'BONUS TIZIMI',
         bonusHeroTitle: "Do'stlaringizni taklif qiling va bonus oling!",
         bonusHeroDesc: "Shaxsiy referral havolangizni do'stlaringizga yuboring. Har bir haqiqiy taklif va birinchi Stars xaridi uchun avtomatik bonus balansingizga qo'shiladi.",
@@ -3897,6 +4126,14 @@
         navSmm: 'Накрутка',
         navOrders: 'Заказы',
         navProfile: 'Профиль',
+        supportBtn: 'Поддержка',
+        subBalanceLabel: 'Ваш баланс',
+        subTopupBtn: 'Пополнить',
+        giftsSoonBadge: 'СКОРО',
+        giftsTitle: 'Telegram Gifts',
+        giftsSoonDesc: 'Раздел подарков Telegram (NFT и коллекционные подарки) скоро заработает. Пока вы можете купить Stars или связаться с администратором.',
+        giftsBackStarsBtn: '⭐️ Купить Stars',
+        giftsAdminBtn: '💬 Написать админу',
         bonusHeroBadge: 'БОНУСНАЯ СИСТЕМА',
         bonusHeroTitle: 'Приглашайте друзей и получайте бонусы!',
         bonusHeroDesc: 'Отправьте персональную ссылку друзьям. За каждого нового друга и его первую покупку Stars начисляются бонусы.',
@@ -3983,6 +4220,14 @@
         navSmm: 'SMM',
         navOrders: 'Orders',
         navProfile: 'Profile',
+        supportBtn: 'Support',
+        subBalanceLabel: 'Your balance',
+        subTopupBtn: 'Top up',
+        giftsSoonBadge: 'COMING SOON',
+        giftsTitle: 'Telegram Gifts',
+        giftsSoonDesc: 'Telegram Gifts (NFT & collectible gifts) section is launching soon. Meanwhile, you can buy Stars or contact the admin.',
+        giftsBackStarsBtn: '⭐️ Buy Stars',
+        giftsAdminBtn: '💬 Contact Admin',
         bonusHeroBadge: 'REFERRAL PROGRAM',
         bonusHeroTitle: 'Invite friends and earn bonuses!',
         bonusHeroDesc: 'Share your personal link with friends. Earn automatic bonuses for every real signup and first Stars purchase.',
@@ -4020,7 +4265,7 @@
 
     function applyLanguage() {
       const flagEl = document.getElementById('langFlag');
-      if (flagEl) flagEl.textContent = (LANG_META[currentLang] || LANG_META.uz).flag;
+      if (flagEl) flagEl.innerHTML = renderFlagSvg(currentLang, 22);
 
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
@@ -4051,7 +4296,7 @@
         return `
           <div class="lang-option-card ${isActive ? 'active' : ''}" onclick="setLanguage('${code}')">
             <div style="display:flex; align-items:center; gap:12px;">
-              <span style="font-size:26px; line-height:1;">${meta.flag}</span>
+              <span style="display:inline-flex; align-items:center; justify-content:center;">${renderFlagSvg(code, 28)}</span>
               <div>
                 <div class="item-title" style="font-size:15px; margin-bottom:1px;">${meta.name}</div>
                 <div class="item-sub">${meta.sub}</div>
@@ -4085,7 +4330,7 @@
       const pInitEl = document.getElementById('profileCardInitial');
       const fname = currentUser.firstName || 'Mijoz';
       const initial = (fname.trim()[0] || 'S').toUpperCase();
-      if (greetEl) greetEl.textContent = `${t('greet')}, ${fname}`;
+      if (greetEl) greetEl.textContent = fname;
       if (initEl) initEl.textContent = initial;
       if (pNameEl) pNameEl.textContent = currentUser.username ? `${fname} (@${currentUser.username})` : fname;
       if (pInitEl) pInitEl.textContent = initial;
@@ -4150,9 +4395,9 @@
       try {
         const startParam = tg?.initDataUnsafe?.start_param || urlParams.get('start_param') || '';
         const params = new URLSearchParams({
-          user_id: currentUser.telegramId,
-          username: currentUser.username,
-          first_name: currentUser.firstName,
+          user_id: currentUser.telegramId || '',
+          username: cleanUserHandle(currentUser.username),
+          first_name: currentUser.firstName || '',
           start_param: startParam,
           _t: Date.now()
         });
@@ -4162,9 +4407,16 @@
         });
         const data = await res.json();
         if (data.success) {
-          currentUser = data.user;
+          currentUser = {
+            ...data.user,
+            username: cleanUserHandle(data.user?.username)
+          };
           localStorage.setItem('sensey_uid', String(currentUser.telegramId));
-          if (currentUser.username) localStorage.setItem('sensey_uname', currentUser.username);
+          if (currentUser.username) {
+            localStorage.setItem('sensey_uname', currentUser.username);
+          } else {
+            localStorage.removeItem('sensey_uname');
+          }
           if (currentUser.firstName) localStorage.setItem('sensey_fname', currentUser.firstName);
           updateBalanceUI(currentUser.balanceUzs);
           updateGreetingUI();
@@ -4297,11 +4549,22 @@
       }, 7000);
     }
 
+    function openSupportAdmin() {
+      const url = 'https://t.me/senseyboy_admin';
+      if (tg?.openTelegramLink) {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, '_blank');
+      }
+    }
+
     function updateBalanceUI(balance) {
       currentUser.balanceUzs = balance;
       const formatted = formatUzs(balance);
-      document.getElementById('headerBalance').textContent = formatted;
-      document.getElementById('profileBalance').textContent = formatted;
+      const hEl = document.getElementById('headerBalance');
+      if (hEl) hEl.textContent = formatted;
+      const pEl = document.getElementById('profileBalance');
+      if (pEl) pEl.textContent = formatted;
     }
 
     // 1. Load AI Subscriptions
@@ -4596,7 +4859,8 @@
     function renderStarsPackages() {
       const starsGrid = document.getElementById('starsPackagesGrid');
       const premList = document.getElementById('premiumPackagesList');
-      document.getElementById('starsCountMeta').textContent = `${starsPackages.length} ta tayyor paket`;
+      const metaEl = document.getElementById('starsCountMeta');
+      if (metaEl) metaEl.textContent = `${starsPackages.length} ta tayyor paket`;
 
       const banner200El = document.getElementById('banner200StarsPrice');
       if (banner200El) {
@@ -4706,12 +4970,13 @@
     }
 
     function fillMyUsernameInModal(type) {
-      if (!currentUser.username) {
+      const ownUname = cleanUserHandle(currentUser.username);
+      if (!ownUname) {
         return showToast('⚠️ Sizning Telegram profilingizda @username o\'rnatilmagan');
       }
       const inp = document.getElementById('modalStarsTargetUsername');
       if (inp) {
-        inp.value = '@' + currentUser.username;
+        inp.value = '@' + ownUname;
         checkModalRecipient(type, false);
       }
     }
@@ -4849,7 +5114,8 @@
 
       verifiedRecipient = null;
       activeModalMonths = isPrem ? Number(pkg.months) : 3;
-      const defaultTarget = currentUser.username ? '@' + currentUser.username : '';
+      const ownUsername = cleanUserHandle(currentUser.username);
+      const defaultTarget = '';
       const title = isPrem
         ? `Telegram Premium (${pkg.months === 12 ? '1 Yillik' : pkg.months + ' Oylik'})`
         : `${pkg.quantity.toLocaleString()} Telegram Stars`;
@@ -4907,9 +5173,9 @@
             </button>
           </div>
 
-          ${currentUser.username ? `
+          ${ownUsername ? `
             <div class="preset-chips" style="margin-top: 8px;">
-              <span class="preset-chip" onclick="fillMyUsernameInModal('${type}')">O'zimga (@${currentUser.username})</span>
+              <span class="preset-chip" onclick="fillMyUsernameInModal('${type}')">O'zimga (@${escHtml(ownUsername)})</span>
             </div>
           ` : ''}
 
