@@ -235,6 +235,7 @@ const keyboards = {
       [Markup.button.callback('⚠️ Chek soxta / ishonchsiz', `admin_rej_${txId}_fake`)],
       [Markup.button.callback('📉 Pul hisobimizga tushmadi', `admin_rej_${txId}_notreceived`)],
       [Markup.button.callback('🔢 Kiritilgan summa mos emas', `admin_rej_${txId}_wrongamount`)],
+      [Markup.button.callback('🔇 Xabarsiz rad etish (Dublikat)', `admin_rej_${txId}_silent`)],
       [Markup.button.callback('⬅️ Bekor qilish (Orqaga)', `admin_rej_cancel_${txId}`)]
     ]);
   },

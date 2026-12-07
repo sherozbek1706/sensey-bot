@@ -6845,7 +6845,7 @@
       ];
       const buttonsHtml = reasons.map(r => {
         const safeR = r.replace(/'/g, "\\'");
-        return `<button type="button" class="copy-btn" style="width:100%; padding:11px 12px; text-align:left; border-radius:12px; font-size:13px;" onclick="submitAdminReject(${txId}, '${safeR}')">❌ ${r}</button>`;
+        return `<button type="button" class="copy-btn" style="width:100%; padding:11px 12px; text-align:left; border-radius:12px; font-size:13px;" onclick="submitAdminReject(${txId}, '${safeR}', document.getElementById('adminRejectNotifyChk')?.checked !== false)">❌ ${r}</button>`;
       }).join('');
 
       const html = `
@@ -6858,6 +6858,15 @@
           <button class="close-btn" onclick="closeModal()" style="position:relative; z-index:2; background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.18); color:#ffffff;">✕</button>
         </div>
 
+        <button type="button" class="copy-btn" style="width:100%; padding:12px; text-align:left; border-radius:12px; font-size:13px; font-weight:700; margin-bottom:12px; background:rgba(148,163,184,0.12);" onclick="submitAdminReject(${txId}, 'Dublikat chek (xabarsiz rad etildi)', false)">
+          🔇 Xabarsiz rad etish (Dublikat chek)
+        </button>
+
+        <label style="display:flex; align-items:center; gap:9px; padding:10px 12px; border-radius:12px; border:1px solid var(--border-hairline); background:var(--bg-subtle); margin-bottom:12px; cursor:pointer; font-size:13px; font-weight:600; color:var(--text-primary);">
+          <input type="checkbox" id="adminRejectNotifyChk" checked style="width:17px; height:17px; accent-color:var(--brand-blue);" />
+          <span>Foydalanuvchiga Telegram xabari yuborish</span>
+        </label>
+
         <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
           ${buttonsHtml}
         </div>
@@ -6866,23 +6875,23 @@
           <label class="form-label">Yoki boshqa sabab yozing</label>
           <input type="text" id="adminRejectCustomReason" class="form-input" placeholder="Masalan: Chek raqami ko'rinmayapti" />
         </div>
-        <button type="button" class="btn-primary" onclick="submitAdminReject(${txId}, document.getElementById('adminRejectCustomReason').value)">❌ Rad etishni tasdiqlash</button>
+        <button type="button" class="btn-primary" onclick="submitAdminReject(${txId}, document.getElementById('adminRejectCustomReason').value, document.getElementById('adminRejectNotifyChk')?.checked !== false)">❌ Rad etishni tasdiqlash</button>
       `;
       openModal(html);
     }
 
-    async function submitAdminReject(txId, reason) {
-      const cleanReason = String(reason || '').trim() || 'Admin tomonidan rad etildi';
+    async function submitAdminReject(txId, reason, notifyUser = true) {
+      const cleanReason = String(reason || '').trim() || (notifyUser ? 'Admin tomonidan rad etildi' : 'Dublikat / xabarsiz rad etildi');
       try {
         const res = await fetch('/api/webapp/admin/deposit/reject', {
           method: 'POST',
           headers: tgHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ adminId: currentUser.telegramId, txId, reason: cleanReason })
+          body: JSON.stringify({ adminId: currentUser.telegramId, txId, reason: cleanReason, notifyUser: notifyUser !== false })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.success) return showToast(data.error || `Xatolik (${res.status})`);
         closeModal();
-        showToast(`❌ #TX${txId} rad etildi`);
+        showToast(notifyUser !== false ? `❌ #TX${txId} rad etildi (xabar yuborildi)` : `🔇 #TX${txId} xabarsiz rad etildi`);
         loadAdminDashboard();
       } catch (e) {
         showToast('Tarmoq xatoligi');

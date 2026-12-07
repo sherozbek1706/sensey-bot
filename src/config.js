@@ -17,6 +17,7 @@ module.exports = {
   botToken: process.env.BOT_TOKEN,
   disableBotPolling: process.env.DISABLE_BOT_POLLING === 'true',
   adminId: process.env.ADMIN_ID ? Number(process.env.ADMIN_ID) : 1118457274,
+  adminUsername: (process.env.ADMIN_USERNAME || 'senseyboy_admin').replace(/^@+/, ''),
   resellerApi: {
     baseUrl: process.env.AIVAULTHUB_BASE_URL || 'https://reseller.aivaulthub.store',
     apiKey: process.env.AIVAULTHUB_API_KEY || 'rsk_vgDZjLFNugRlRqNB0VBtneToMzUNlDTyvVAe4zeEtX0'

@@ -280,11 +280,12 @@ function registerAdminHandlers(bot) {
     } catch (e) {}
   });
 
-  // Admin: Sabab bilan rad etish
-  bot.action(/^admin_rej_([0-9]+)_(fake|notreceived|wrongamount)$/, async (ctx) => {
+  // Admin: Sabab bilan rad etish (yoki xabarsiz rad etish)
+  bot.action(/^admin_rej_([0-9]+)_(fake|notreceived|wrongamount|silent)$/, async (ctx) => {
     if (ctx.from.id !== config.adminId) return;
     const txId = Number(ctx.match[1]);
     const reasonKey = ctx.match[2];
+    const isSilent = reasonKey === 'silent';
 
     const reasons = {
       fake: {
@@ -298,6 +299,10 @@ function registerAdminHandlers(bot) {
       wrongamount: {
         title: 'Kiritilgan summa to\'langan summaga mos emas',
         userMsg: 'To\'langan summa botda so\'ralgan summa bilan mos kelmadi. Iltimos, to\'g\'ri summani ko\'rsatib qaytadan urinib ko\'ring.'
+      },
+      silent: {
+        title: 'Dublikat / xabarsiz rad etildi',
+        userMsg: ''
       }
     };
 
@@ -313,28 +318,32 @@ function registerAdminHandlers(bot) {
       }
 
       await repo.rejectDeposit(txId, reason.title);
-      await ctx.answerCbQuery('To\'lov rad etildi.');
+      await ctx.answerCbQuery(isSilent ? 'To\'lov xabarsiz rad etildi.' : 'To\'lov rad etildi.');
 
       // Admin xabarini yangilash
+      const statusLabel = isSilent ? '❌ <b>RAD ETILDI (xabarsiz):</b>' : '❌ <b>RAD ETILDI:</b>';
       const newCaption = `${ctx.callbackQuery.message.caption || ''}\n\n` +
-        `❌ <b>RAD ETILDI:</b> ${reason.title}`;
+        `${statusLabel} ${reason.title}`;
 
       try {
         await ctx.editMessageCaption(newCaption, { parse_mode: 'HTML' });
       } catch (e) {
-        await ctx.reply(`❌ #TX${txId} to'lovi rad etildi. Sababi: ${reason.title}`);
+        await ctx.reply(`❌ #TX${txId} to'lovi rad etildi${isSilent ? ' (xabarsiz)' : ''}. Sababi: ${reason.title}`);
       }
 
-      // Foydalanuvchiga xabar yuborish
-      try {
-        await bot.telegram.sendMessage(
-          tx.user_id,
-          `❌ <b>Kechirasiz, siz yuborgan to'lov cheki (#TX${txId}) rad etildi.</b>\n\n` +
-          `📌 <b>Sababi:</b> <i>${reason.userMsg}</i>\n\n` +
-          `<i>Qaytadan to'lash uchun «💳 Balansni to'ldirish» bo'limidan foydalanishingiz yoki adminga murojaat qilishingiz mumkin.</i>`,
-          { parse_mode: 'HTML' }
-        );
-      } catch (e) {}
+      // Foydalanuvchiga xabar yuborish (faqat xabarsiz rejim bo'lmasa)
+      if (!isSilent) {
+        const adminUname = config.adminUsername || 'senseyboy_admin';
+        try {
+          await bot.telegram.sendMessage(
+            tx.user_id,
+            `❌ <b>Kechirasiz, siz yuborgan to'lov cheki (#TX${txId}) rad etildi.</b>\n\n` +
+            `📌 <b>Sababi:</b> <i>${reason.userMsg}</i>\n\n` +
+            `💬 <i>Savol yoki e'tiroz bo'lsa, adminimiz bilan bog'lanishingiz mumkin: @${adminUname}</i>`,
+            { parse_mode: 'HTML' }
+          );
+        } catch (e) {}
+      }
 
     } catch (error) {
       console.error('[AdminRejectTx] xatolik:', error);

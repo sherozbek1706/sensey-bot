@@ -1236,22 +1236,26 @@ router.post('/admin/deposit/confirm', async (req, res) => {
 router.post('/admin/deposit/reject', async (req, res) => {
   try {
     requireAdmin(req);
-    const { txId, reason } = req.body;
-    const reasonText = String(reason || 'Admin tomonidan rad etildi').trim();
+    const { txId, reason, notifyUser } = req.body;
+    const shouldNotify = notifyUser !== false;
+    const reasonText = String(reason || (shouldNotify ? 'Admin tomonidan rad etildi' : 'Dublikat / xabarsiz rad etildi')).trim();
     const result = await repo.rejectDepositIdempotent(Number(txId), reasonText);
 
-    if (result.rejected && req.bot) {
+    if (result.rejected && req.bot && shouldNotify) {
+      const adminUname = config.adminUsername || 'senseyboy_admin';
+      const safeReason = reasonText.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       try {
         await req.bot.telegram.sendMessage(
           result.tx.user_id,
           `❌ <b>To'lov so'rovingiz rad etildi (#TX${result.tx.id})</b>\n\n` +
-          `📝 Sabab: <i>${reasonText}</i>`,
+          `📝 <b>Sababi:</b> <i>${safeReason}</i>\n\n` +
+          `💬 <i>Savol yoki e'tiroz bo'lsa, adminimiz bilan bog'lanishingiz mumkin: @${adminUname}</i>`,
           { parse_mode: 'HTML' }
         );
       } catch (e) {}
     }
 
-    res.json({ success: true, tx: result.tx });
+    res.json({ success: true, tx: result.tx, notified: Boolean(result.rejected && req.bot && shouldNotify) });
   } catch (err) {
     res.status(err.status || 400).json({ error: err.message });
   }
