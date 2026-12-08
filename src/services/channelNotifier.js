@@ -1,4 +1,5 @@
 const config = require('../config');
+const db = require('../db');
 const repo = require('../db/repository');
 const catalogService = require('./catalogService');
 const smmService = require('./smmService');
@@ -88,12 +89,35 @@ async function notifyAdminNewUser(bot, user) {
   try {
     const safeName = escapeHtml(user.first_name || 'Mijoz');
     const uname = user.username ? `@${escapeHtml(user.username)}` : 'yo\'q';
+
+    let referrerId = Number(user.referred_by || 0);
+    if (!referrerId) {
+      const refRow = await db.query(
+        'SELECT referrer_id FROM referrals WHERE referred_id = $1 LIMIT 1',
+        [Number(user.telegram_id)]
+      );
+      referrerId = Number(refRow.rows[0]?.referrer_id || 0);
+    }
+
+    let sourceLine = '🚶 <b>Manba:</b> O\'zi qo\'shilgan (taklifsiz)';
+    if (referrerId) {
+      const refUserRes = await db.query(
+        'SELECT telegram_id, username, first_name FROM users WHERE telegram_id = $1',
+        [referrerId]
+      );
+      const refUser = refUserRes.rows[0];
+      const refName = escapeHtml(refUser?.first_name || 'Mijoz');
+      const refUname = refUser?.username ? ` (@${escapeHtml(refUser.username)})` : '';
+      sourceLine = `🎁 <b>Manba:</b> Taklif orqali\n👥 <b>Taklif qilgan:</b> ${refName}${refUname} [<code>${referrerId}</code>]`;
+    }
+
     await bot.telegram.sendMessage(
       config.adminId,
       `🆕 <b>Yangi foydalanuvchi qo'shildi!</b>\n\n` +
       `👤 <b>Ism:</b> ${safeName}\n` +
       `🔗 <b>Username:</b> ${uname}\n` +
-      `🆔 <b>ID:</b> <code>${user.telegram_id}</code>`,
+      `🆔 <b>ID:</b> <code>${user.telegram_id}</code>\n` +
+      `${sourceLine}`,
       { parse_mode: 'HTML' }
     );
   } catch (err) {
