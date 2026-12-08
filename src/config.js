@@ -77,5 +77,13 @@ module.exports = {
     webhookSecretV3: (process.env.MIRPAY_WEBHOOK_SECRET || '').trim()
   },
   salesChannelId: process.env.SALES_CHANNEL_ID || '',
-  webappUrl: process.env.WEBAPP_URL || process.env.RENDER_EXTERNAL_URL || ''
+  instagramProfileUrl: (process.env.INSTAGRAM_PROFILE_URL || process.env.INSTAGRAM_PROMO_URL || 'https://www.instagram.com/reel/Dgmzg6kNdTH/?evlk=Y3E2ejhxa3p6c2Z4').trim(),
+  webappUrl: process.env.WEBAPP_URL || process.env.RENDER_EXTERNAL_URL || '',
+  wheel: {
+    instagramUrl: (process.env.INSTAGRAM_PROMO_URL || 'https://www.instagram.com/reel/Dgmzg6kNdTH/?evlk=Y3E2ejhxa3p6c2Z4').trim(),
+    prizePoolUzs: Number(process.env.WHEEL_PRIZE_POOL_UZS) || 100000,
+    ticketsPerStory: Number(process.env.WHEEL_TICKETS_PER_STORY) || 2,
+    reviewMinutes: Number(process.env.WHEEL_REVIEW_MINUTES) || 15,
+    maxStoryClaims: Number(process.env.WHEEL_MAX_STORY_CLAIMS) || 1
+  }
 };

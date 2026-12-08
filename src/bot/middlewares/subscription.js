@@ -1,6 +1,7 @@
 const { Markup } = require('telegraf');
 const config = require('../../config');
 const keyboards = require('../keyboards');
+const repo = require('../../db/repository');
 const referralService = require('../../services/referralService');
 const { notifyAdminNewUser } = require('../../services/channelNotifier');
 
@@ -27,18 +28,29 @@ async function isSubscribed(bot, channelId, userId) {
 /**
  * Obuna bo'lishni so'rovchi klaviatura va xabar
  */
-function getSubscriptionPrompt() {
+async function getSubscriptionPrompt() {
   const channelUsername = config.salesChannelId.replace('@', '');
   const channelUrl = `https://t.me/${channelUsername}`;
+  const igUrl = config.instagramProfileUrl || config.wheel?.instagramUrl || '';
+  const igEnabled = (await repo.getSetting('require_instagram_sub', 'true')) !== 'false';
 
-  const kb = Markup.inlineKeyboard([
-    [Markup.button.url('📢 Kanalga a\'zo bo\'lish', channelUrl)],
-    [Markup.button.callback('✅ Obunani tekshirish', 'check_subscription')]
-  ]);
+  const rows = [
+    [Markup.button.url('📢 Telegram kanalga a\'zo bo\'lish', channelUrl)]
+  ];
+  if (igEnabled && igUrl) {
+    rows.push([Markup.button.url('📸 Instagram sahifaga obuna bo\'lish', igUrl)]);
+  }
+  rows.push([Markup.button.callback('✅ Tasdiqlash (Tekshirish)', 'check_subscription')]);
 
-  const text = `⚠️ <b>Botdan foydalanish uchun kanalimizga a'zo bo'ling!</b>\n\n` +
-    `Kanalimizda har kungi jonli sotuvlar, chegirmalar va yangi aksiyalar e'lon qilib boriladi.\n\n` +
-    `👇 Kanalga a'zo bo'lib, pastdagi <b>«✅ Obunani tekshirish»</b> tugmasini bosing:`;
+  const kb = Markup.inlineKeyboard(rows);
+
+  const text = (igEnabled && igUrl)
+    ? `⚠️ <b>Botdan foydalanish uchun kanalimiz va Instagram sahifamizga obuna bo'ling!</b>\n\n` +
+      `Kanalimizda har kungi jonli sotuvlar, chegirmalar va 100 000 so'mlik aksiyalar e'lon qilib boriladi.\n\n` +
+      `👇 Ikkalasiga ham obuna bo'lgach, pastdagi <b>«✅ Tasdiqlash (Tekshirish)»</b> tugmasini bosing:`
+    : `⚠️ <b>Botdan foydalanish uchun kanalimizga a'zo bo'ling!</b>\n\n` +
+      `Kanalimizda har kungi jonli sotuvlar, chegirmalar va yangi aksiyalar e'lon qilib boriladi.\n\n` +
+      `👇 Kanalga a'zo bo'lib, pastdagi <b>«✅ Tasdiqlash (Tekshirish)»</b> tugmasini bosing:`;
 
   return { text, kb };
 }
@@ -76,7 +88,7 @@ function subscriptionMiddleware(bot) {
       await referralService.savePendingReferral(ctx.from.id, refId).catch(() => {});
     }
 
-    const { text, kb } = getSubscriptionPrompt();
+    const { text, kb } = await getSubscriptionPrompt();
 
     if (ctx.callbackQuery) {
       await ctx.answerCbQuery('⚠️ Iltimos, avval kanalimizga a\'zo bo\'ling!', { show_alert: true });

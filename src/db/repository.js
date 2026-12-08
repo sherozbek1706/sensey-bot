@@ -740,6 +740,30 @@ class Repository {
     );
     return rows.length > 0;
   }
+
+  /**
+   * Umumiy ilova sozlamasini o'qish
+   */
+  async getSetting(key, defaultValue = '') {
+    const { rows } = await db.query(
+      'SELECT value FROM app_settings WHERE key = $1',
+      [String(key)]
+    );
+    return rows.length > 0 ? rows[0].value : defaultValue;
+  }
+
+  /**
+   * Umumiy ilova sozlamasini saqlash
+   */
+  async setSetting(key, value) {
+    await db.query(
+      `INSERT INTO app_settings (key, value, updated_at)
+       VALUES ($1, $2, NOW())
+       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
+      [String(key), String(value)]
+    );
+    return String(value);
+  }
 }
 
 module.exports = new Repository();

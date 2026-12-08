@@ -6,6 +6,7 @@ const seenSmsApi = require('../../services/seenSmsApi');
 const fragmentService = require('../../services/fragmentService');
 const smmService = require('../../services/smmService');
 const catalogService = require('../../services/catalogService');
+const { wheelService } = require('../../services/wheelService');
 const config = require('../../config');
 const db = require('../../db');
 
@@ -253,6 +254,78 @@ function registerAdminHandlers(bot) {
     } catch (error) {
       console.error('[AdminConfirmTx] xatolik:', error);
       await ctx.reply(`Xatolik: ${error.message}`);
+    }
+  });
+
+  // Admin: Baraban Instagram story so'rovini tasdiqlash (+2 chipta)
+  bot.action(/^wheel_story_approve_([0-9]+)$/, async (ctx) => {
+    if (ctx.from.id !== config.adminId) return;
+    const subId = Number(ctx.match[1]);
+    try {
+      const res = await wheelService.approveStorySubmission({ submissionId: subId, bot });
+      if (!res.approved) {
+        return ctx.answerCbQuery('Bu story so\'rovi allaqachon ko\'rib chiqilgan.', { show_alert: true });
+      }
+      await ctx.answerCbQuery(`Tasdiqlandi! +${config.wheel.ticketsPerStory} chipta berildi.`);
+      const origText = ctx.callbackQuery.message?.text || '';
+      try {
+        await ctx.editMessageText(
+          `${origText}\n\n✅ <b>TASDIQLANDI (+${config.wheel.ticketsPerStory} ta chipta berildi)</b>`,
+          { parse_mode: 'HTML', disable_web_page_preview: true }
+        );
+      } catch (e) {}
+    } catch (error) {
+      await ctx.answerCbQuery(`Xatolik: ${error.message}`, { show_alert: true });
+    }
+  });
+
+  // Admin: Baraban Instagram story so'rovini rad etish (xabar bilan yoki xabarsiz)
+  bot.action(/^wheel_story_reject_(silent_)?([0-9]+)$/, async (ctx) => {
+    if (ctx.from.id !== config.adminId) return;
+    const isSilent = Boolean(ctx.match[1]);
+    const subId = Number(ctx.match[2]);
+    try {
+      const res = await wheelService.rejectStorySubmission({
+        submissionId: subId,
+        reason: isSilent ? 'Dublikat / xabarsiz rad etildi' : 'Story topilmadi yoki post storyga qo\'yilmagan',
+        notifyUser: !isSilent,
+        bot
+      });
+      if (!res.rejected) {
+        return ctx.answerCbQuery('Bu story so\'rovi allaqachon ko\'rib chiqilgan.', { show_alert: true });
+      }
+      await ctx.answerCbQuery(isSilent ? 'Xabarsiz rad etildi.' : 'Rad etildi va foydalanuvchiga xabar yuborildi.');
+      const origText = ctx.callbackQuery.message?.text || '';
+      try {
+        await ctx.editMessageText(
+          `${origText}\n\n❌ <b>RAD ETILDI${isSilent ? ' (xabarsiz)' : ''}</b>`,
+          { parse_mode: 'HTML', disable_web_page_preview: true }
+        );
+      } catch (e) {}
+    } catch (error) {
+      await ctx.answerCbQuery(`Xatolik: ${error.message}`, { show_alert: true });
+    }
+  });
+
+  // Admin: Qo'lda yuboriladigan Baraban Stars sovrinini "Yuborildi" deb belgilash
+  bot.action(/^wheel_prize_delivered_([0-9]+)$/, async (ctx) => {
+    if (ctx.from.id !== config.adminId) return;
+    const spinId = Number(ctx.match[1]);
+    try {
+      const res = await wheelService.markStarsPrizeDelivered({ spinId, bot });
+      if (!res.updated) {
+        return ctx.answerCbQuery('Bu sovrin allaqachon yetkazilgan.', { show_alert: true });
+      }
+      await ctx.answerCbQuery('Stars yetkazildi deb belgilandi!');
+      const origText = ctx.callbackQuery.message?.text || '';
+      try {
+        await ctx.editMessageText(
+          `${origText}\n\n✅ <b>YETKAZILDI (Foydalanuvchiga xabar yuborildi)</b>`,
+          { parse_mode: 'HTML' }
+        );
+      } catch (e) {}
+    } catch (error) {
+      await ctx.answerCbQuery(`Xatolik: ${error.message}`, { show_alert: true });
     }
   });
 

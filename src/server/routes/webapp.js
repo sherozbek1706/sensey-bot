@@ -10,6 +10,7 @@ const mirpayService = require('../../services/mirpayService');
 const { createMirpayDeposit, checkAndSyncMirpayDeposit } = require('../../services/mirpayDeposit');
 const { notifySalesChannel, notifyAdminNewUser } = require('../../services/channelNotifier');
 const referralService = require('../../services/referralService');
+const { wheelService } = require('../../services/wheelService');
 const { resolveWebAppUser } = require('../middlewares/telegramAuth');
 const keyboards = require('../../bot/keyboards');
 const config = require('../../config');
@@ -1298,6 +1299,162 @@ router.post('/admin/user/balance', async (req, res) => {
     res.json({ success: true, user: updated });
   } catch (err) {
     res.status(400).json({ error: err.message });
+  }
+});
+
+// ============================================================================
+// 🎡 OMAD BARABANI (100 000 SO'M SOVRIN AKSIYASI) API YO'NALISHLARI
+// ============================================================================
+
+router.get('/wheel/state', async (req, res) => {
+  try {
+    const authUser = resolveWebAppUser(req, { requireVerified: true });
+    const userId = authUser.userId || (authUser.isLocal ? config.adminId : 0);
+    if (!userId) return res.status(400).json({ error: 'user_id talab qilinadi' });
+
+    const state = await wheelService.getUserState(userId);
+    res.json({ success: true, ...state });
+  } catch (err) {
+    res.status(err.status || 400).json({ error: err.message });
+  }
+});
+
+router.post('/wheel/submit-story', async (req, res) => {
+  try {
+    const authUser = resolveWebAppUser(req, { requireVerified: true });
+    const userId = authUser.userId || (authUser.isLocal ? config.adminId : 0);
+    if (!userId) return res.status(400).json({ error: 'user_id talab qilinadi' });
+
+    const { storyUrl } = req.body;
+    const submission = await wheelService.submitStory({
+      userId,
+      storyUrl,
+      bot: req.bot
+    });
+    const state = await wheelService.getUserState(userId);
+    res.json({ success: true, submission, ...state });
+  } catch (err) {
+    res.status(err.status || 400).json({ error: err.message });
+  }
+});
+
+router.post('/wheel/spin', async (req, res) => {
+  try {
+    const authUser = resolveWebAppUser(req, { requireVerified: true });
+    const userId = authUser.userId || (authUser.isLocal ? config.adminId : 0);
+    if (!userId) return res.status(400).json({ error: 'user_id talab qilinadi' });
+
+    const wheelType = req.body?.wheelType === 'big' ? 'big' : 'regular';
+    const adminTestMode = Boolean(req.body?.adminTestMode);
+    const result = await wheelService.spinWheel({
+      userId,
+      wheelType,
+      adminTestMode,
+      bot: req.bot
+    });
+    const state = await wheelService.getUserState(userId);
+    res.json({
+      success: true,
+      testMode: Boolean(result.testMode),
+      spin: result.spin,
+      prize: result.prize,
+      prizeIndex: result.prizeIndex,
+      ...state
+    });
+  } catch (err) {
+    res.status(err.status || 400).json({ error: err.message });
+  }
+});
+
+router.post('/wheel/claim-stars', async (req, res) => {
+  try {
+    const authUser = resolveWebAppUser(req, { requireVerified: true });
+    const userId = authUser.userId || (authUser.isLocal ? config.adminId : 0);
+    if (!userId) return res.status(400).json({ error: 'user_id talab qilinadi' });
+
+    const { spinId, targetUsername } = req.body;
+    const claimRes = await wheelService.claimStarsPrize({
+      userId,
+      spinId,
+      targetUsername,
+      bot: req.bot
+    });
+    const state = await wheelService.getUserState(userId);
+    res.json({
+      success: true,
+      deliveredAuto: claimRes.deliveredAuto,
+      message: claimRes.message,
+      spin: claimRes.spin,
+      ...state
+    });
+  } catch (err) {
+    res.status(err.status || 400).json({ error: err.message });
+  }
+});
+
+router.get('/admin/wheel/overview', async (req, res) => {
+  try {
+    requireAdmin(req);
+    const [data, igSetting] = await Promise.all([
+      wheelService.getAdminOverview(),
+      repo.getSetting('require_instagram_sub', 'true')
+    ]);
+    res.json({
+      success: true,
+      requireInstagramSub: igSetting !== 'false',
+      ...data
+    });
+  } catch (err) {
+    res.status(err.status || 400).json({ error: err.message });
+  }
+});
+
+router.post('/admin/settings/instagram-sub', async (req, res) => {
+  try {
+    requireAdmin(req);
+    const enabled = Boolean(req.body?.enabled);
+    await repo.setSetting('require_instagram_sub', enabled ? 'true' : 'false');
+    res.json({ success: true, requireInstagramSub: enabled });
+  } catch (err) {
+    res.status(err.status || 400).json({ error: err.message });
+  }
+});
+
+router.post('/admin/wheel/story/approve', async (req, res) => {
+  try {
+    requireAdmin(req);
+    const { submissionId } = req.body;
+    const outcome = await wheelService.approveStorySubmission({ submissionId, bot: req.bot });
+    res.json({ success: true, ...outcome });
+  } catch (err) {
+    res.status(err.status || 400).json({ error: err.message });
+  }
+});
+
+router.post('/admin/wheel/story/reject', async (req, res) => {
+  try {
+    requireAdmin(req);
+    const { submissionId, reason, notifyUser } = req.body;
+    const outcome = await wheelService.rejectStorySubmission({
+      submissionId,
+      reason,
+      notifyUser: notifyUser !== false,
+      bot: req.bot
+    });
+    res.json({ success: true, ...outcome });
+  } catch (err) {
+    res.status(err.status || 400).json({ error: err.message });
+  }
+});
+
+router.post('/admin/wheel/prize/deliver', async (req, res) => {
+  try {
+    requireAdmin(req);
+    const { spinId } = req.body;
+    const outcome = await wheelService.markStarsPrizeDelivered({ spinId, bot: req.bot });
+    res.json({ success: true, ...outcome });
+  } catch (err) {
+    res.status(err.status || 400).json({ error: err.message });
   }
 });
 

@@ -241,6 +241,28 @@ const keyboards = {
   },
 
   /**
+   * Admin uchun Instagram story so'rovini tasdiqlash/rad etish tugmalari
+   */
+  adminWheelStoryAction(submissionId, ticketsCount = 2) {
+    return Markup.inlineKeyboard([
+      [Markup.button.callback(`✅ Tasdiqlash (+${ticketsCount} chipta)`, `wheel_story_approve_${submissionId}`)],
+      [
+        Markup.button.callback('❌ Rad etish', `wheel_story_reject_${submissionId}`),
+        Markup.button.callback('🔇 Xabarsiz rad etish', `wheel_story_reject_silent_${submissionId}`)
+      ]
+    ]);
+  },
+
+  /**
+   * Admin uchun qo'lda yuboriladigan Stars yutug'ini tasdiqlash tugmasi
+   */
+  adminWheelPrizeAction(spinId) {
+    return Markup.inlineKeyboard([
+      [Markup.button.callback('✅ Stars yuborildi (Tasdiqlash)', `wheel_prize_delivered_${spinId}`)]
+    ]);
+  },
+
+  /**
    * Admin boshqaruv menyusi
    */
   adminMenu() {

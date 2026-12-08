@@ -161,6 +161,49 @@ async function initDatabase() {
 
     CREATE INDEX IF NOT EXISTS idx_admin_expenses_spent_at ON admin_expenses(spent_at DESC);
     CREATE INDEX IF NOT EXISTS idx_admin_expenses_category ON admin_expenses(category);
+
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS wheel_tickets INTEGER DEFAULT 0;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS big_wheel_tickets INTEGER DEFAULT 0;
+
+    CREATE TABLE IF NOT EXISTS wheel_story_submissions (
+      id SERIAL PRIMARY KEY,
+      user_id BIGINT NOT NULL REFERENCES users(telegram_id),
+      story_url TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending',
+      tickets_awarded INTEGER DEFAULT 0,
+      admin_note TEXT DEFAULT '',
+      review_deadline_at TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '15 minutes'),
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      reviewed_at TIMESTAMPTZ
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_wheel_story_user ON wheel_story_submissions(user_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_wheel_story_status ON wheel_story_submissions(status, created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS wheel_spins (
+      id SERIAL PRIMARY KEY,
+      user_id BIGINT NOT NULL REFERENCES users(telegram_id),
+      wheel_type TEXT NOT NULL DEFAULT 'regular',
+      prize_key TEXT NOT NULL,
+      prize_label TEXT NOT NULL,
+      prize_type TEXT NOT NULL,
+      amount_uzs BIGINT DEFAULT 0,
+      stars_qty INTEGER DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'completed',
+      target_username TEXT DEFAULT '',
+      tx_ref TEXT DEFAULT '',
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      claimed_at TIMESTAMPTZ
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_wheel_spins_user ON wheel_spins(user_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_wheel_spins_status ON wheel_spins(status, created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS app_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL DEFAULT '',
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    );
   `);
 
   initialized = true;

@@ -2321,6 +2321,309 @@
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
     }
 
+    /* Super Yangilik — 100 000 so'm Omad Barabani Banner */
+    .wheel-promo-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 15px;
+      margin-bottom: 14px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 48%, #b45309 100%);
+      color: #ffffff;
+      cursor: pointer;
+      overflow: hidden;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      box-shadow: 0 12px 28px -10px rgba(124, 58, 237, 0.45);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .wheel-promo-card:active {
+      transform: scale(0.985);
+    }
+
+    .wheel-promo-glow {
+      position: absolute;
+      top: -30px;
+      right: -20px;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.45) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .wheel-promo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.22);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      color: #fde68a;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .wheel-promo-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 3px;
+    }
+
+    .wheel-promo-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.86);
+      line-height: 1.35;
+    }
+
+    .wheel-promo-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 8px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #3b0764;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .wheel-promo-emblem {
+      position: relative;
+      z-index: 2;
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      flex-shrink: 0;
+      animation: wheelSlowSpin 12s linear infinite;
+    }
+
+    @keyframes wheelSlowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Omad Barabani Section */
+    .wheel-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .wheel-ticket-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .wheel-ticket-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      box-shadow: var(--card-shadow);
+    }
+
+    .wheel-ticket-pill.big {
+      background: linear-gradient(135deg, #f59e0b, #7c3aed);
+      border-color: rgba(251, 191, 36, 0.6);
+      color: #ffffff;
+    }
+
+    .wheel-stage-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 22px;
+      padding: 16px 8px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--card-shadow);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .wheel-stage-card.big-mode {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: linear-gradient(180deg, rgba(124, 58, 237, 0.08) 0%, var(--bg-card) 55%);
+    }
+
+    .wheel-mode-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 14px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+    }
+
+    .wheel-mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 8px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .wheel-mode-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .wheel-mode-btn.big.active {
+      background: linear-gradient(135deg, #7c3aed, #d97706);
+      color: #ffffff;
+    }
+
+    .wheel-canvas-wrap {
+      position: relative;
+      width: min(368px, calc(100vw - 44px));
+      height: min(368px, calc(100vw - 44px));
+      margin: 8px auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%) rotate(0deg);
+      transform-origin: 50% 14px;
+      transition: transform 0.055s ease-out;
+      z-index: 12;
+      width: 36px;
+      height: 44px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.42));
+      pointer-events: none;
+    }
+
+    .wheel-rotor {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 5px solid rgba(251, 191, 36, 0.8);
+      box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.14), 0 16px 36px rgba(15, 23, 42, 0.32);
+      will-change: transform;
+      overflow: hidden;
+    }
+
+    .wheel-center-btn {
+      position: absolute;
+      z-index: 10;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 4px solid #fde047;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .wheel-center-btn:active {
+      transform: scale(0.94);
+    }
+
+    .wheel-center-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .wheel-timer-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px dashed rgba(245, 158, 11, 0.55);
+      text-align: center;
+    }
+
+    .wheel-timer-digits {
+      font-size: 28px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      color: #d97706;
+      line-height: 1.1;
+    }
+
+    .wheel-prize-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .wheel-prize-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 11px;
+      border-radius: 13px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .wheel-prize-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
     .seg-switcher {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -2966,6 +3269,28 @@
     <section id="tab-stars" class="tab-view active">
       <div class="hero-slider-wrap" id="heroSliderWrap">
         <div class="hero-slider-track" id="heroSliderTrack">
+          <!-- [HOZIRCHA YOPILGAN] Slayd 0: Super Yangilik — 100 000 so'm Omad Barabani
+          <div class="hero-slide" style="background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 52%, #b45309 100%);" onclick="onHeroSlideTap(0)">
+            <div class="hero-slide-orb"></div>
+            <div class="hero-slide-orb-2"></div>
+            <div style="flex:1; min-width:0; position:relative; z-index:2;">
+              <span class="hero-slide-badge" style="background:rgba(251,191,36,0.22); border-color:rgba(253,224,71,0.45); color:#fde68a;">
+                <span data-i18n="wheelPromoBadge">🔥 SUPER YANGILIK</span>
+              </span>
+              <div class="hero-slide-main" style="margin-top:6px;">
+                <span class="hero-slide-price" style="font-size:20px;" data-i18n="wheelPromoTitle">Sovrin: 100 000 so'm</span>
+              </div>
+              <span class="hero-slide-cta" style="margin-top:10px;">
+                <span data-i18n="wheelPromoCta">🎡 Aylantirish →</span>
+              </span>
+            </div>
+            <div class="hero-slide-art">
+              <div class="banner-star-glow" style="background: radial-gradient(circle, rgba(251, 191, 36, 0.5) 0%, rgba(251, 191, 36, 0) 70%);"></div>
+              <div class="wheel-promo-emblem" style="width:74px; height:74px; font-size:40px; border-radius:22px;" aria-hidden="true">🎡</div>
+            </div>
+          </div>
+          -->
+
           <!-- Slayd 1: 200 Stars -->
           <div class="hero-slide hero-slide--200" onclick="onHeroSlideTap(0)">
             <div class="hero-slide-orb"></div>
@@ -3060,6 +3385,7 @@
           <button type="button" class="hero-dot active" aria-label="Slide 1" onclick="goToHeroSlide(0, true)"></button>
           <button type="button" class="hero-dot" aria-label="Slide 2" onclick="goToHeroSlide(1, true)"></button>
           <button type="button" class="hero-dot" aria-label="Slide 3" onclick="goToHeroSlide(2, true)"></button>
+          <!-- <button type="button" class="hero-dot" aria-label="Slide 4" onclick="goToHeroSlide(3, true)"></button> -->
         </div>
       </div>
 
@@ -3163,6 +3489,127 @@
       <div id="premiumPackagesList" class="prem-grid">
         <div class="empty-state">Premium narxlari yuklanmoqda...</div>
       </div>
+      </div>
+    </section>
+
+    <!-- TAB: OMAD BARABANI (100 000 so'm Aksiya) -->
+    <section id="tab-wheel" class="tab-view">
+      <div class="wheel-top-bar">
+        <button type="button" class="copy-btn" style="padding:7px 12px; font-size:12.5px; font-weight:700; border-radius:11px;" onclick="switchTab('stars')" data-i18n="wheelBackBtn">⬅️ Orqaga</button>
+        <div class="wheel-ticket-pills">
+          <span class="wheel-ticket-pill">🎟 <span id="wheelRegularTicketsVal">0</span> <span data-i18n="wheelTicketWord">chipta</span></span>
+          <span class="wheel-ticket-pill big" id="wheelBigTicketsPill" style="display:none;">👑 <span id="wheelBigTicketsVal">0</span> <span data-i18n="wheelBigWord">katta</span></span>
+        </div>
+      </div>
+
+      <div class="stars-hero-banner" style="min-height:auto; padding:15px 16px; margin-bottom:14px; cursor:default; background:linear-gradient(135deg, #1e1b4b 0%, #581c87 55%, #b45309 100%);">
+        <div style="flex:1; min-width:0; position:relative; z-index:2;">
+          <span class="banner-badge" style="margin-bottom:5px;" data-i18n="wheelHeroBadge">🔥 SUPER YANGILIK</span>
+          <h1 class="sheet-title" style="color:#ffffff; font-size:18px; margin:0 0 3px;" data-i18n="wheelHeroTitle">Omad Barabani — 100 000 so'm</h1>
+          <div style="font-size:12px; color:rgba(255,255,255,0.86);" data-i18n="wheelHeroDesc">Har bir chipta = 1 marta aylantirish. Pul darhol balansga, Stars esa @username ga tushadi!</div>
+        </div>
+      </div>
+
+      <div class="stars-seg-switcher" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 14px;">
+        <button type="button" class="stars-seg-btn active" id="wheelSubBtnPlay" onclick="switchWheelSubTab('play')" data-i18n="wheelSubTabPlay">🎡 Baraban</button>
+        <button type="button" class="stars-seg-btn" id="wheelSubBtnPrizes" onclick="switchWheelSubTab('prizes')" data-i18n="wheelSubTabPrizes">🎁 Sovrinlar</button>
+        <button type="button" class="stars-seg-btn" id="wheelSubBtnWins" onclick="switchWheelSubTab('wins')" data-i18n="wheelSubTabWins">🏆 Yutuqlarim</button>
+      </div>
+
+      <!-- SUB-TAB 1: BARABAN + INSTAGRAM STORY -->
+      <div id="wheelSubPanePlay">
+        <div class="wheel-stage-card" id="wheelStageCard">
+          <div class="wheel-mode-pills">
+            <button type="button" class="wheel-mode-btn active" id="wheelModeRegularBtn" onclick="selectWheelMode('regular')">
+              <span data-i18n="wheelModeRegLabel">🎡 Oddiy</span> (<span id="wheelModeRegCount">0</span>)
+            </button>
+            <button type="button" class="wheel-mode-btn big" id="wheelModeBigBtn" onclick="selectWheelMode('big')">
+              <span data-i18n="wheelModeBigLabel">👑 Katta</span> (<span id="wheelModeBigCount">0</span>)
+            </button>
+          </div>
+
+          <div id="wheelAdminModeBox" style="display:none; margin-bottom:12px; padding:6px; border-radius:12px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.35);">
+            <div style="font-size:11px; font-weight:800; color:#d97706; margin-bottom:5px;" data-i18n="wheelAdminBarTitle">👑 Admin aylantirish rejimi:</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+              <button type="button" class="wheel-mode-btn active" id="wheelAdminTestBtn" onclick="setWheelAdminTestMode(true)" data-i18n="wheelAdminNoPrize">🧪 Sovg'asiz (Test)</button>
+              <button type="button" class="wheel-mode-btn" id="wheelAdminRealBtn" onclick="setWheelAdminTestMode(false)" data-i18n="wheelAdminWithPrize">🎁 Sovg'ali</button>
+            </div>
+          </div>
+
+          <div class="wheel-canvas-wrap">
+            <div class="wheel-pointer" id="wheelPointer" aria-hidden="true">
+              <svg width="36" height="44" viewBox="0 0 36 44" fill="none">
+                <defs>
+                  <linearGradient id="wheelPtrGrad" x1="18" y1="2" x2="18" y2="42" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#fde047"/>
+                    <stop offset="55%" stop-color="#f59e0b"/>
+                    <stop offset="100%" stop-color="#b45309"/>
+                  </linearGradient>
+                </defs>
+                <path d="M18 42C18 42 33 25.5 33 15.5C33 7.49 26.28 1 18 1C9.72 1 3 7.49 3 15.5C3 25.5 18 42 18 42Z" fill="url(#wheelPtrGrad)" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+                <circle cx="18" cy="15.5" r="6" fill="#0f172a" stroke="#fde68a" stroke-width="1.6"/>
+              </svg>
+            </div>
+            <div class="wheel-rotor" id="wheelRotor"></div>
+            <button type="button" class="wheel-center-btn" id="wheelCenterSpinBtn" onclick="spinActiveWheel()">
+              <span style="font-size:17px; line-height:1;">🎯</span>
+              <span style="margin-top:2px;">SPIN</span>
+            </button>
+          </div>
+
+          <button type="button" class="btn-primary" id="wheelSpinMainBtn" onclick="spinActiveWheel()" style="padding:14px 16px; font-size:14.5px; font-weight:800;">
+            🎡 Barabanni aylantirish (1 chipta)
+          </button>
+          <div id="wheelSpinHint" style="margin-top:8px; font-size:12px; color:var(--text-muted); font-weight:600;">
+            Chiptangiz 0 ta — pastdan Instagram story havolasini yuborib +2 chipta oling!
+          </div>
+        </div>
+
+        <!-- Instagram Story orqali +2 chipta olish bloki -->
+        <div class="wallet-card" id="wheelStoryCard" style="padding:16px; margin-bottom:16px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+            <div style="font-size:15px; font-weight:800; color:var(--text-primary);" data-i18n="wheelStoryTitle">📸 +2 ta chipta olish</div>
+            <span class="badge stock-ok" style="font-size:11px;" data-i18n="wheelStoryTimeBadge">15 daqiqa</span>
+          </div>
+
+          <div id="wheelStoryStepsText" style="font-size:12.5px; color:var(--text-secondary); line-height:1.55; margin-bottom:12px; white-space:pre-line;" data-i18n="wheelStorySteps">
+            1. Instagram sahifamizga kiring va aksiya postini story'ingizga qo'ying. 2. Qo'ygan Instagram story havolasini pastga kiriting. 3. Adminimiz 15 daqiqa ichida tasdiqlaydi va sizga +2 ta chipta beriladi!
+          </div>
+
+          <button type="button" class="copy-btn" id="wheelOpenInstagramBtn" onclick="openPromoInstagram()" style="width:100%; padding:11px 12px; border-radius:12px; font-weight:700; margin-bottom:12px; display:flex; align-items:center; justify-content:center; gap:7px;">
+            <span data-i18n="wheelOpenIgBtn">📸 Instagram postni ochish</span>
+          </button>
+
+          <div id="wheelStoryBody">
+            <div class="empty-state" data-i18n="wheelLoading">Yuklanmoqda...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 2: BATAFSIL SOVRINLAR RO'YXATI -->
+      <div id="wheelSubPanePrizes" style="display:none;">
+        <div class="section-head" style="margin-top:2px;">
+          <h2 class="section-title" style="font-size:16px;" data-i18n="wheelRegPrizesTitle">🎡 Oddiy baraban sovrinlari</h2>
+          <span class="section-meta" data-i18n="wheelRegPrizesCount">14 ta sovrin</span>
+        </div>
+        <div id="wheelRegularPrizesList" class="wheel-prize-grid"></div>
+
+        <div class="section-head" style="margin-top:6px;">
+          <h2 class="section-title" style="font-size:16px;" data-i18n="wheelBigPrizesTitle">👑 Katta baraban sovrinlari</h2>
+          <span class="section-meta" data-i18n="wheelBigPrizesCount">7 ta yirik sovrin</span>
+        </div>
+        <div id="wheelBigPrizesList" class="wheel-prize-grid"></div>
+      </div>
+
+      <!-- SUB-TAB 3: MENING YUTUQLARIM -->
+      <div id="wheelSubPaneWins" style="display:none;">
+        <div class="section-head" style="margin-top:2px;">
+          <h2 class="section-title" style="font-size:16px;" data-i18n="wheelWinsTitle">🏆 Mening yutuqlarim</h2>
+          <button type="button" class="copy-btn" style="padding:5px 10px; font-size:11.5px; border-radius:9px;" onclick="loadWheelState(true)" data-i18n="refreshBtn">🔄 Yangilash</button>
+        </div>
+        <div id="wheelMyWinningsList" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="empty-state" data-i18n="wheelWinsEmpty">Hali yutuqlaringiz yo'q. Barabanni aylantiring!</div>
+        </div>
       </div>
     </section>
 
@@ -3660,6 +4107,17 @@
             <div class="item-sub" style="margin-top:3px; font-size:12px;" id="adminMenuExpSub">Gram, SeenSMS va sarflar</div>
           </div>
         </div>
+
+        <div class="ai-card" onclick="switchAdminModule('wheel')">
+          <div>
+            <div class="ai-card-top">
+              <div class="ai-logo-box" style="width:44px; height:44px; font-size:22px;">🎡</div>
+              <span class="badge star-badge-hot" id="adminMenuWheelBadge" style="padding:3px 8px; font-size:10.5px;">0 kutilmoqda</span>
+            </div>
+            <div class="ai-card-title" style="margin-top:12px; font-size:15px;">Omad Barabani</div>
+            <div class="item-sub" style="margin-top:3px; font-size:12px;" id="adminMenuWheelSub">Story tasdiqlash va yutuqlar</div>
+          </div>
+        </div>
       </div>
 
       <!-- ICHKI MODUL ORQAGA QAYTISH PANELI -->
@@ -3852,6 +4310,35 @@
 
         <div id="adminExpensesList" class="stars-grid"></div>
       </div>
+
+      <!-- ADMIN MODUL 7: OMAD BARABANI (STORY & YUTUQLAR) -->
+      <div id="adminModWheel" style="display:none;">
+        <div id="adminIgSubSettingCard" class="star-pkg-card" style="justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+          <div style="min-width:0;">
+            <div style="font-size:14px; font-weight:800; color:var(--text-primary);">📸 /start da Instagram obuna</div>
+            <div id="adminIgSubStatusSub" style="font-size:12px; color:var(--text-muted); margin-top:2px;">Yuklanmoqda...</div>
+          </div>
+          <button type="button" id="adminIgSubToggleBtn" class="copy-btn" style="padding:8px 13px; font-size:12.5px; font-weight:700; border-radius:11px; flex-shrink:0;" onclick="toggleAdminInstagramSub()">...</button>
+        </div>
+
+        <div id="adminWheelStatsGrid" class="admin-kpi-grid" style="margin-bottom:14px;"></div>
+
+        <div class="section-head" style="margin-top:4px;">
+          <h3 class="section-title" style="font-size:15px;">📸 Kutilayotgan Instagram story'lar</h3>
+          <button type="button" class="copy-btn" style="padding:5px 10px; font-size:11.5px; border-radius:9px;" onclick="loadAdminWheel(false)">🔄 Yangilash</button>
+        </div>
+        <div id="adminWheelPendingStories" style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;"></div>
+
+        <div class="section-head">
+          <h3 class="section-title" style="font-size:15px;">⭐️ Qo'lda yuboriladigan Stars yutuqlari</h3>
+        </div>
+        <div id="adminWheelPendingStars" style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;"></div>
+
+        <div class="section-head">
+          <h3 class="section-title" style="font-size:15px;">🎰 Oxirgi yutuqlar tarixi</h3>
+        </div>
+        <div id="adminWheelRecentSpins" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
     </section>
   </div>
 
@@ -4033,13 +4520,15 @@
       const targetView = document.getElementById(`tab-${resolvedTab}`);
       if (targetView) targetView.classList.add('active');
 
-      const targetNav = document.querySelector(`.nav-item[data-tab="${resolvedTab}"]`);
+      const targetNav = document.querySelector(`.nav-item[data-tab="${resolvedTab === 'wheel' ? 'stars' : resolvedTab}"]`);
       if (targetNav) targetNav.classList.add('active');
 
       if (resolvedTab === 'profile') {
         loadUserOrders();
       } else if (resolvedTab === 'bonus') {
         loadBonusData();
+      } else if (resolvedTab === 'wheel') {
+        loadWheelState(true);
       } else if (resolvedTab === 'admin') {
         loadAdminDashboard();
       }
@@ -4196,7 +4685,94 @@
         langModalBadge: '🌐 Til sozlamalari',
         langModalTitle: 'Ilova tilini tanlang',
         langChanged: '✅ Til O\'zbekchaga o\'zgartirildi',
-        popularBadge: '🔥 Mashhur'
+        popularBadge: '🔥 Mashhur',
+        wheelCurrency: "so'm",
+        wheelPromoBadge: '🔥 SUPER YANGILIK',
+        wheelPromoTitle: "Sovrin: 100 000 so'm",
+        wheelPromoCta: '🎡 Aylantirish →',
+        wheelBackBtn: '⬅️ Orqaga',
+        wheelTicketWord: 'chipta',
+        wheelBigWord: 'katta',
+        wheelHeroBadge: '🔥 SUPER YANGILIK',
+        wheelHeroTitle: "Omad Barabani — 100 000 so'm",
+        wheelHeroDesc: "Har bir chipta = 1 marta aylantirish. Pul darhol balansga, Stars esa @username ga tushadi!",
+        wheelSubTabPlay: '🎡 Baraban',
+        wheelSubTabPrizes: '🎁 Sovrinlar',
+        wheelSubTabWins: '🏆 Yutuqlarim',
+        wheelModeRegLabel: '🎡 Oddiy',
+        wheelModeBigLabel: '👑 Katta',
+        wheelStoryTitle: '📸 +2 ta chipta olish',
+        wheelStoryTimeBadge: '15 daqiqa',
+        wheelStorySteps: "1. Instagram sahifamizga kiring va postni story'ingizga qo'ying.\n2. Qo'ygan Instagram story havolasini pastga kiriting.\n3. Adminimiz 15 daqiqa ichida tasdiqlaydi va +2 ta chipta beriladi!",
+        wheelOpenIgBtn: '📸 Instagram postni ochish',
+        wheelLoading: 'Yuklanmoqda...',
+        wheelRegPrizesTitle: '🎡 Oddiy baraban sovrinlari',
+        wheelRegPrizesCount: '14 ta sovrin',
+        wheelBigPrizesTitle: '👑 Katta baraban sovrinlari',
+        wheelBigPrizesCount: '7 ta yirik sovrin',
+        wheelWinsTitle: '🏆 Mening yutuqlarim',
+        wheelWinsEmpty: "Hali yutuqlaringiz yo'q. Barabanni aylantiring!",
+        wheelRespinFull: 'Qayta aylantirish',
+        wheelRespinShort: '🔄 Yana',
+        wheelBigFull: 'Katta baraban',
+        wheelBigShort: '👑 Katta',
+        wheelTierSuper: '🔥 Super',
+        wheelTierRare: '💎 Noyob',
+        wheelTierBonus: 'Bonus',
+        wheelBtnSpinBig: '👑 Katta barabanni aylantirish ({n} ta)',
+        wheelBtnNeedBig: '👑 Katta baraban (Oddiy barabandan yuting)',
+        wheelBtnSpinReg: '🎡 Barabanni aylantirish ({n} ta chipta)',
+        wheelBtnNeedReg: '🎟 Chipta olish uchun pastga tushing ↓',
+        wheelSpinningBtn: '🎡 Aylanmoqda...',
+        wheelHintBigOk: "👑 Katta barabanda minimal yutuq 3 000 so'm yoki 20 ⭐️ dan boshlanadi!",
+        wheelHintBigEmpty: 'Oddiy barabanda «Katta baraban» sektorini yutib, shu yerni oching!',
+        wheelHintRegOk: 'Sizda {n} ta chipta bor — har bir aylantirish 1 chipta sarflaydi!',
+        wheelHintRegEmpty: "Boshlang'ich chiptangiz 0 ta — pastdan Instagram story havolasini yuborib +2 chipta oling!",
+        wheelTimerTitle: '⏳ Admin tekshirish taymeri',
+        wheelTimerDesc: "So'rovingiz yuborildi! Admin tasdiqlasa sizga xabar beramiz va +{n} ta chipta darhol qo'shiladi.",
+        wheelCheckStatusBtn: '🔄 Holatni tekshirish',
+        wheelStoryApproved: "✅ Instagram story'ngiz tasdiqlangan va chiptalar berilgan!",
+        wheelStoryRejectedPrefix: "❌ Oldingi so'rov rad etildi:",
+        wheelStoryRejectedSuffix: "Qaytadan to'g'ri havola yuborishingiz mumkin.",
+        wheelStoryInputLabel: 'Instagram story havolasi',
+        wheelStorySubmitBtn: '🎟 Story havolasini yuborish (+{n} chipta)',
+        wheelSending: 'Yuborilmoqda...',
+        wheelNetErr: 'Tarmoq xatoligi',
+        wheelNeedUrlErr: '⚠️ Instagram story havolasini kiriting',
+        wheelStorySentOk: '✅ Yuborildi! Admin 15 daqiqa ichida tasdiqlaydi.',
+        wheelNoBigToast: "👑 Katta baraban chiptasi yo'q! Oddiy barabandan yuting.",
+        wheelNoRegToast: "🎟 Chipta yo'q! Pastdan Instagram story havolasini yuboring.",
+        wheelCongrats: 'TABRIKLAYMIZ!',
+        wheelGreatBtn: 'Ajoyib!',
+        wheelMoneyDesc: '<b>{label}</b> darhol asosiy balansingizga tushirildi!',
+        wheelRespinDesc: 'Omadingiz chopdi! Sizga <b>+1 ta bepul qayta aylantirish</b> chiptasi berildi!',
+        wheelBigUnlockDesc: '<b>KATTA BARABAN OCHILDI!</b> Endi yirik sovrinli Katta barabanni aylantirishingiz mumkin!',
+        wheelGoBigBtn: "👑 Katta barabanga o'tish",
+        wheelWonStarsTitle: 'Siz {qty} ⭐️ yutib oldingiz!',
+        wheelClaimLabel: 'Stars qaysi Telegram @username ga yuborilsin?',
+        wheelClaimPh: '@username kiriting...',
+        wheelCheckBtn: 'Tekshirish',
+        wheelForMe: "O'zimga (@{u})",
+        wheelClaimSendBtn: '⚡️ {qty} ⭐️ ni yuborish',
+        wheelClaimLaterNote: 'Keyinroq olmoqchi bo\'lsangiz, «🏆 Yutuqlarim» bo\'limida saqlanib turadi.',
+        wheelMinUserErr: '⚠️ Kamida 3 ta belgili @username kiriting',
+        wheelUserFound: '✓ Topildi:',
+        wheelUserNotFound: 'Bunday Telegram @username topilmadi',
+        wheelMoneyCredited: '✅ Balansga tushdi',
+        wheelRespinCredited: '🔄 +1 chipta',
+        wheelBigUnlockedBadge: '👑 Katta baraban',
+        wheelDeliveredTo: '✅ @{u} ga yuborildi',
+        wheelSendingTo: '⏳ @{u} — Yuborilmoqda',
+        wheelClaimBtnShort: '⭐️ Olish',
+        wheelAdminBarTitle: '👑 Admin aylantirish rejimi:',
+        wheelAdminNoPrize: "🧪 Sovg'asiz (Test)",
+        wheelAdminWithPrize: "🎁 Sovg'ali",
+        wheelAdminTestSpinBtn: "🧪 Test aylantirish ({mode})",
+        wheelAdminRealSpinBtn: "🎁 Sovg'ali aylantirish ({mode})",
+        wheelAdminTestHint: "Admin rejimi: chiptasiz cheksiz aylantirish (sovg'a berilmaydi).",
+        wheelAdminRealHint: "Admin rejimi: chiptasiz aylantirish (sovg'a haqiqiy beriladi).",
+        wheelAdminTestBadge: "🧪 ADMIN TEST (Sovg'a berilmadi)",
+        wheelAdminTestDesc: "Test rejimida aylantirildi — balans va Stars yuborilmadi."
       },
       ru: {
         greet: 'Привет',
@@ -4290,7 +4866,94 @@
         langModalBadge: '🌐 Язык приложения',
         langModalTitle: 'Выберите язык',
         langChanged: '✅ Язык изменён на Русский',
-        popularBadge: '🔥 Популярно'
+        popularBadge: '🔥 Популярно',
+        wheelCurrency: 'сум',
+        wheelPromoBadge: '🔥 СУПЕР НОВОСТЬ',
+        wheelPromoTitle: 'Приз: 100 000 сум',
+        wheelPromoCta: '🎡 Крутить →',
+        wheelBackBtn: '⬅️ Назад',
+        wheelTicketWord: 'билет(а)',
+        wheelBigWord: 'больших',
+        wheelHeroBadge: '🔥 СУПЕР НОВОСТЬ',
+        wheelHeroTitle: 'Колесо Удачи — 100 000 сум',
+        wheelHeroDesc: '1 билет = 1 вращение. Деньги сразу на баланс, а Stars отправляются на @username!',
+        wheelSubTabPlay: '🎡 Колесо',
+        wheelSubTabPrizes: '🎁 Призы',
+        wheelSubTabWins: '🏆 Мои призы',
+        wheelModeRegLabel: '🎡 Обычное',
+        wheelModeBigLabel: '👑 Большое',
+        wheelStoryTitle: '📸 Получить +2 билета',
+        wheelStoryTimeBadge: '15 минут',
+        wheelStorySteps: '1. Перейдите в наш Instagram и выложите пост в свою Story.\n2. Вставьте ссылку на вашу Instagram Story ниже.\n3. Админ проверит за 15 минут и начислит +2 билета!',
+        wheelOpenIgBtn: '📸 Открыть пост в Instagram',
+        wheelLoading: 'Загрузка...',
+        wheelRegPrizesTitle: '🎡 Призы обычного колеса',
+        wheelRegPrizesCount: '14 призов',
+        wheelBigPrizesTitle: '👑 Призы большого колеса',
+        wheelBigPrizesCount: '7 крупных призов',
+        wheelWinsTitle: '🏆 Мои выигрыши',
+        wheelWinsEmpty: 'Пока нет выигрышей. Крутите колесо!',
+        wheelRespinFull: 'Крутить ещё раз',
+        wheelRespinShort: '🔄 Ещё',
+        wheelBigFull: 'Большое колесо',
+        wheelBigShort: '👑 Мега',
+        wheelTierSuper: '🔥 Супер',
+        wheelTierRare: '💎 Редкий',
+        wheelTierBonus: 'Бонус',
+        wheelBtnSpinBig: '👑 Крутить Большое колесо ({n})',
+        wheelBtnNeedBig: '👑 Большое колесо (выиграйте в обычном)',
+        wheelBtnSpinReg: '🎡 Крутить колесо (билетов: {n})',
+        wheelBtnNeedReg: '🎟 Чтобы получить билеты, перейдите ниже ↓',
+        wheelSpinningBtn: '🎡 Вращается...',
+        wheelHintBigOk: '👑 В Большом колесе минимальный приз — от 3 000 сум или 20 ⭐️!',
+        wheelHintBigEmpty: 'Выиграйте сектор «Большое колесо» в обычном колесе!',
+        wheelHintRegOk: 'У вас {n} билет(а) — каждое вращение тратит 1 билет!',
+        wheelHintRegEmpty: 'У вас 0 билетов — отправьте ссылку на Instagram Story ниже и получите +2 билета!',
+        wheelTimerTitle: '⏳ Таймер проверки админом',
+        wheelTimerDesc: 'Заявка отправлена! Как только админ подтвердит, мы сообщим вам и сразу начислим +{n} билета.',
+        wheelCheckStatusBtn: '🔄 Проверить статус',
+        wheelStoryApproved: '✅ Ваша Instagram Story подтверждена, билеты начислены!',
+        wheelStoryRejectedPrefix: '❌ Предыдущая заявка отклонена:',
+        wheelStoryRejectedSuffix: 'Вы можете отправить правильную ссылку повторно.',
+        wheelStoryInputLabel: 'Ссылка на Instagram Story',
+        wheelStorySubmitBtn: '🎟 Отправить ссылку на Story (+{n} билета)',
+        wheelSending: 'Отправка...',
+        wheelNetErr: 'Ошибка сети',
+        wheelNeedUrlErr: '⚠️ Введите ссылку на Instagram Story',
+        wheelStorySentOk: '✅ Отправлено! Админ проверит в течение 15 минут.',
+        wheelNoBigToast: '👑 Нет билета Большого колеса! Выиграйте его в обычном.',
+        wheelNoRegToast: '🎟 Нет билетов! Отправьте ссылку на Instagram Story ниже.',
+        wheelCongrats: 'ПОЗДРАВЛЯЕМ!',
+        wheelGreatBtn: 'Отлично!',
+        wheelMoneyDesc: '<b>{label}</b> мгновенно зачислены на ваш баланс!',
+        wheelRespinDesc: 'Удача на вашей стороне! Вы получили <b>+1 бесплатное вращение</b>!',
+        wheelBigUnlockDesc: '<b>БОЛЬШОЕ КОЛЕСО ОТКРЫТО!</b> Теперь вы можете крутить колесо с крупными призами!',
+        wheelGoBigBtn: '👑 Перейти в Большое колесо',
+        wheelWonStarsTitle: 'Вы выиграли {qty} ⭐️!',
+        wheelClaimLabel: 'На какой Telegram @username отправить Stars?',
+        wheelClaimPh: 'Введите @username...',
+        wheelCheckBtn: 'Проверить',
+        wheelForMe: 'Себе (@{u})',
+        wheelClaimSendBtn: '⚡️ Отправить {qty} ⭐️',
+        wheelClaimLaterNote: 'Вы также можете забрать приз позже в разделе «🏆 Мои призы».',
+        wheelMinUserErr: '⚠️ Введите @username (минимум 3 символа)',
+        wheelUserFound: '✓ Найдено:',
+        wheelUserNotFound: 'Такой Telegram @username не найден',
+        wheelMoneyCredited: '✅ Зачислено на баланс',
+        wheelRespinCredited: '🔄 +1 билет',
+        wheelBigUnlockedBadge: '👑 Большое колесо',
+        wheelDeliveredTo: '✅ Отправлено @{u}',
+        wheelSendingTo: '⏳ @{u} — Отправляется',
+        wheelClaimBtnShort: '⭐️ Забрать',
+        wheelAdminBarTitle: '👑 Режим админа:',
+        wheelAdminNoPrize: '🧪 Без приза (Тест)',
+        wheelAdminWithPrize: '🎁 С призом',
+        wheelAdminTestSpinBtn: '🧪 Тест вращение ({mode})',
+        wheelAdminRealSpinBtn: '🎁 Крутить с призом ({mode})',
+        wheelAdminTestHint: 'Режим админа: безлимитно без билетов (приз не выдаётся).',
+        wheelAdminRealHint: 'Режим админа: без билетов (приз выдаётся реально).',
+        wheelAdminTestBadge: '🧪 АДМИН ТЕСТ (Приз не выдан)',
+        wheelAdminTestDesc: 'Тестовое вращение — баланс и Stars не начислены.'
       },
       en: {
         greet: 'Hello',
@@ -4384,7 +5047,94 @@
         langModalBadge: '🌐 App Language',
         langModalTitle: 'Choose language',
         langChanged: '✅ Language changed to English',
-        popularBadge: '🔥 Popular'
+        popularBadge: '🔥 Popular',
+        wheelCurrency: 'UZS',
+        wheelPromoBadge: '🔥 SUPER NEWS',
+        wheelPromoTitle: 'Prize: 100,000 UZS',
+        wheelPromoCta: '🎡 Spin now →',
+        wheelBackBtn: '⬅️ Back',
+        wheelTicketWord: 'tickets',
+        wheelBigWord: 'mega',
+        wheelHeroBadge: '🔥 SUPER NEWS',
+        wheelHeroTitle: 'Lucky Wheel — 100,000 UZS',
+        wheelHeroDesc: '1 ticket = 1 spin. Cash goes straight to balance, Stars are sent to @username!',
+        wheelSubTabPlay: '🎡 Wheel',
+        wheelSubTabPrizes: '🎁 Prizes',
+        wheelSubTabWins: '🏆 My Wins',
+        wheelModeRegLabel: '🎡 Regular',
+        wheelModeBigLabel: '👑 Mega',
+        wheelStoryTitle: '📸 Get +2 Tickets',
+        wheelStoryTimeBadge: '15 mins',
+        wheelStorySteps: '1. Visit our Instagram page and share the post to your Story.\n2. Paste your Instagram Story link below.\n3. Our admin reviews within 15 minutes and awards +2 tickets!',
+        wheelOpenIgBtn: '📸 Open Instagram Post',
+        wheelLoading: 'Loading...',
+        wheelRegPrizesTitle: '🎡 Regular Wheel Prizes',
+        wheelRegPrizesCount: '14 prizes',
+        wheelBigPrizesTitle: '👑 Mega Wheel Prizes',
+        wheelBigPrizesCount: '7 mega prizes',
+        wheelWinsTitle: '🏆 My Winnings',
+        wheelWinsEmpty: 'No winnings yet. Spin the wheel!',
+        wheelRespinFull: 'Spin again',
+        wheelRespinShort: '🔄 Spin',
+        wheelBigFull: 'Mega Wheel',
+        wheelBigShort: '👑 Mega',
+        wheelTierSuper: '🔥 Super',
+        wheelTierRare: '💎 Rare',
+        wheelTierBonus: 'Bonus',
+        wheelBtnSpinBig: '👑 Spin Mega Wheel ({n} left)',
+        wheelBtnNeedBig: '👑 Mega Wheel (win in Regular)',
+        wheelBtnSpinReg: '🎡 Spin the Wheel ({n} tickets)',
+        wheelBtnNeedReg: '🎟 Scroll down to get tickets ↓',
+        wheelSpinningBtn: '🎡 Spinning...',
+        wheelHintBigOk: '👑 Mega Wheel guarantees at least 3,000 UZS or 20 ⭐️!',
+        wheelHintBigEmpty: 'Win the «Mega Wheel» slice on the Regular wheel to unlock!',
+        wheelHintRegOk: 'You have {n} ticket(s) — each spin uses 1 ticket!',
+        wheelHintRegEmpty: 'You start with 0 tickets — submit your Instagram Story link below to get +2 tickets!',
+        wheelTimerTitle: '⏳ Admin review timer',
+        wheelTimerDesc: 'Request submitted! Once admin approves, we will notify you and immediately add +{n} tickets.',
+        wheelCheckStatusBtn: '🔄 Check status',
+        wheelStoryApproved: '✅ Your Instagram Story was approved and tickets were added!',
+        wheelStoryRejectedPrefix: '❌ Previous request rejected:',
+        wheelStoryRejectedSuffix: 'You can submit a valid link again.',
+        wheelStoryInputLabel: 'Instagram Story link',
+        wheelStorySubmitBtn: '🎟 Submit Story link (+{n} tickets)',
+        wheelSending: 'Sending...',
+        wheelNetErr: 'Network error',
+        wheelNeedUrlErr: '⚠️ Enter your Instagram Story link',
+        wheelStorySentOk: '✅ Submitted! Admin will review within 15 minutes.',
+        wheelNoBigToast: '👑 No Mega Wheel ticket! Win one on the Regular wheel.',
+        wheelNoRegToast: '🎟 No tickets! Submit your Instagram Story link below.',
+        wheelCongrats: 'CONGRATULATIONS!',
+        wheelGreatBtn: 'Awesome!',
+        wheelMoneyDesc: '<b>{label}</b> has been instantly credited to your balance!',
+        wheelRespinDesc: 'Lucky you! You won <b>+1 free extra spin</b> ticket!',
+        wheelBigUnlockDesc: '<b>MEGA WHEEL UNLOCKED!</b> Now you can spin the Mega Wheel for bigger rewards!',
+        wheelGoBigBtn: '👑 Go to Mega Wheel',
+        wheelWonStarsTitle: 'You won {qty} ⭐️!',
+        wheelClaimLabel: 'Which Telegram @username should receive the Stars?',
+        wheelClaimPh: 'Enter @username...',
+        wheelCheckBtn: 'Verify',
+        wheelForMe: 'For me (@{u})',
+        wheelClaimSendBtn: '⚡️ Send {qty} ⭐️',
+        wheelClaimLaterNote: 'You can also claim this anytime in «🏆 My Wins».',
+        wheelMinUserErr: '⚠️ Enter a valid @username (min 3 chars)',
+        wheelUserFound: '✓ Found:',
+        wheelUserNotFound: 'Telegram @username not found',
+        wheelMoneyCredited: '✅ Added to balance',
+        wheelRespinCredited: '🔄 +1 ticket',
+        wheelBigUnlockedBadge: '👑 Mega Wheel',
+        wheelDeliveredTo: '✅ Sent to @{u}',
+        wheelSendingTo: '⏳ @{u} — Sending',
+        wheelClaimBtnShort: '⭐️ Claim',
+        wheelAdminBarTitle: '👑 Admin spin mode:',
+        wheelAdminNoPrize: '🧪 No prize (Test)',
+        wheelAdminWithPrize: '🎁 With prize',
+        wheelAdminTestSpinBtn: '🧪 Test spin ({mode})',
+        wheelAdminRealSpinBtn: '🎁 Spin with prize ({mode})',
+        wheelAdminTestHint: 'Admin mode: unlimited free spins (no prize awarded).',
+        wheelAdminRealHint: 'Admin mode: unlimited spins (real prize awarded).',
+        wheelAdminTestBadge: '🧪 ADMIN TEST (No prize awarded)',
+        wheelAdminTestDesc: 'Spun in test mode — no balance or Stars were awarded.'
       }
     };
 
@@ -4408,6 +5158,7 @@
 
       updateGreetingUI();
       if (starsPackages.length > 0) renderStarsPackages();
+      if (typeof wheelState !== 'undefined' && wheelState) renderWheelAll();
     }
 
     function setLanguage(lang) {
@@ -4568,7 +5319,7 @@
       }
     }
 
-    // Main 3-Slide Hero Carousel
+    // Main 3-Slide Hero Carousel (Omad Barabani hozircha yopilgan)
     let heroSlideIndex = 0;
     const HERO_SLIDE_COUNT = 3;
     let heroSlideTimer = null;
@@ -4591,13 +5342,16 @@
     }
 
     function startHeroSlider() {
-      if (heroSlideTimer) clearInterval(heroSlideTimer);
-      heroSlideTimer = setInterval(() => {
+      if (heroSlideTimer) clearTimeout(heroSlideTimer);
+      const delay = heroSlideIndex === 0 ? 10000 : 4500;
+      heroSlideTimer = setTimeout(() => {
         const starsActive = document.getElementById('tab-stars')?.classList.contains('active');
         if (document.visibilityState === 'visible' && starsActive) {
-          goToHeroSlide(heroSlideIndex + 1, false);
+          goToHeroSlide(heroSlideIndex + 1, true);
+        } else {
+          startHeroSlider();
         }
-      }, 4800);
+      }, delay);
     }
 
     function initHeroSlider() {
@@ -4676,7 +5430,7 @@
       loadUserOrders();
 
       const initialTab = urlParams.get('tab');
-      if (initialTab && ['stars', 'bonus', 'services', 'profile', 'admin'].includes(initialTab)) {
+      if (initialTab && ['stars', 'bonus', 'services', 'profile', 'wheel', 'admin'].includes(initialTab)) {
         if (initialTab !== 'admin' || currentUser.isAdmin) {
           switchTab(initialTab);
         }
@@ -4688,6 +5442,9 @@
           syncUserProfile();
           checkPendingMirpayStatus(false);
           loadUserOrders();
+          if (document.getElementById('tab-wheel')?.classList.contains('active') && !wheelIsSpinning) {
+            loadWheelState(true);
+          }
         }
       });
 
@@ -4696,6 +5453,9 @@
         if (document.visibilityState === 'visible') {
           syncUserProfile();
           checkPendingMirpayStatus(false);
+          if (document.getElementById('tab-wheel')?.classList.contains('active') && !wheelIsSpinning) {
+            loadWheelState(true);
+          }
         }
       }, 7000);
     }
@@ -6311,7 +7071,8 @@
         users: '👥 Foydalanuvchilar',
         orders: '📦 Savdolar tarixi',
         referrals: '🎁 Referral / Bonus',
-        expenses: '💸 Kiritilgan pul (Xarajatlar)'
+        expenses: '💸 Kiritilgan pul (Xarajatlar)',
+        wheel: '🎡 Omad Barabani'
       };
 
       document.getElementById('adminModMenu').style.display = isMenu ? 'grid' : 'none';
@@ -6326,10 +7087,14 @@
       document.getElementById('adminModOrders').style.display = activeAdminModule === 'orders' ? 'block' : 'none';
       document.getElementById('adminModReferrals').style.display = activeAdminModule === 'referrals' ? 'block' : 'none';
       document.getElementById('adminModExpenses').style.display = activeAdminModule === 'expenses' ? 'block' : 'none';
+      const wheelModEl = document.getElementById('adminModWheel');
+      if (wheelModEl) wheelModEl.style.display = activeAdminModule === 'wheel' ? 'block' : 'none';
       if (activeAdminModule === 'referrals') {
         loadAdminReferrals(1);
       } else if (activeAdminModule === 'expenses') {
         loadAdminExpenses(false);
+      } else if (activeAdminModule === 'wheel') {
+        loadAdminWheel(false);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -6368,6 +7133,7 @@
         renderAdminOrders();
         loadAdminReferrals(adminRefPage || 1, true);
         loadAdminExpenses(true);
+        loadAdminWheel(true);
       } catch (e) {
         showToast('Dashboard xatoligi');
       }
@@ -7762,6 +8528,979 @@
 
     function onBackdropClick(e) {
       if (e.target.id === 'modalBackdrop') closeModal();
+    }
+
+    // =========================================================================
+    // 🎡 OMAD BARABANI (100 000 SO'M SOVRIN AKSIYASI)
+    // =========================================================================
+    let wheelState = null;
+    let activeWheelMode = 'regular';
+    let wheelCurrentDeg = 0;
+    let wheelIsSpinning = false;
+    let wheelCountdownInterval = null;
+    let wheelClaimCheckTimer = null;
+    let wheelAdminTestMode = true;
+    let wheelAudioCtx = null;
+    let wheelTickRafId = null;
+    let wheelPointerResetTimer = null;
+
+    function ensureWheelAudio() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!wheelAudioCtx) {
+          wheelAudioCtx = new AudioCtx();
+        }
+        if (wheelAudioCtx.state === 'suspended') {
+          wheelAudioCtx.resume().catch(() => {});
+        }
+        return wheelAudioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playWheelTick() {
+      const ctx = ensureWheelAudio();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(920, now);
+        osc.frequency.exponentialRampToValueAtTime(260, now + 0.035);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.045);
+      } catch (e) {}
+    }
+
+    function playWheelWinChime() {
+      const ctx = ensureWheelAudio();
+      if (!ctx) return;
+      try {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        const base = ctx.currentTime;
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const t0 = base + idx * 0.08;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t0);
+          gain.gain.setValueAtTime(0.001, t0);
+          gain.gain.linearRampToValueAtTime(0.14, t0 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.34);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function flickWheelPointer() {
+      const ptr = document.getElementById('wheelPointer');
+      if (!ptr) return;
+      ptr.style.transform = 'translateX(-50%) rotate(-20deg)';
+      if (wheelPointerResetTimer) clearTimeout(wheelPointerResetTimer);
+      wheelPointerResetTimer = setTimeout(() => {
+        ptr.style.transform = 'translateX(-50%) rotate(0deg)';
+      }, 55);
+    }
+
+    function getRotorAngleDeg(rotor) {
+      try {
+        const st = window.getComputedStyle(rotor).transform;
+        if (!st || st === 'none') return 0;
+        const m = new DOMMatrix(st);
+        const rad = Math.atan2(m.b, m.a);
+        const deg = (rad * 180) / Math.PI;
+        return deg < 0 ? deg + 360 : deg;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function stopWheelTickTracker() {
+      if (wheelTickRafId) {
+        cancelAnimationFrame(wheelTickRafId);
+        wheelTickRafId = null;
+      }
+      const ptr = document.getElementById('wheelPointer');
+      if (ptr) ptr.style.transform = 'translateX(-50%) rotate(0deg)';
+    }
+
+    function startWheelTickTracker(sliceDeg) {
+      stopWheelTickTracker();
+      const rotor = document.getElementById('wheelRotor');
+      if (!rotor || !sliceDeg) return;
+      let lastSector = Math.floor(getRotorAngleDeg(rotor) / sliceDeg);
+      let lastSoundAt = 0;
+
+      const step = () => {
+        if (!wheelIsSpinning) {
+          stopWheelTickTracker();
+          return;
+        }
+        const curAngle = getRotorAngleDeg(rotor);
+        const curSector = Math.floor(curAngle / sliceDeg);
+        if (curSector !== lastSector) {
+          lastSector = curSector;
+          flickWheelPointer();
+          const nowMs = performance.now();
+          if (nowMs - lastSoundAt >= 36) {
+            lastSoundAt = nowMs;
+            playWheelTick();
+          }
+        }
+        wheelTickRafId = requestAnimationFrame(step);
+      };
+      wheelTickRafId = requestAnimationFrame(step);
+    }
+
+    function setWheelAdminTestMode(isTest) {
+      wheelAdminTestMode = Boolean(isTest);
+      renderWheelStage();
+    }
+
+    function openWheelTab() {
+      switchTab('wheel');
+    }
+
+    function switchWheelSubTab(sub) {
+      const target = ['play', 'prizes', 'wins'].includes(sub) ? sub : 'play';
+      document.getElementById('wheelSubBtnPlay')?.classList.toggle('active', target === 'play');
+      document.getElementById('wheelSubBtnPrizes')?.classList.toggle('active', target === 'prizes');
+      document.getElementById('wheelSubBtnWins')?.classList.toggle('active', target === 'wins');
+      const pPlay = document.getElementById('wheelSubPanePlay');
+      const pPrizes = document.getElementById('wheelSubPanePrizes');
+      const pWins = document.getElementById('wheelSubPaneWins');
+      if (pPlay) pPlay.style.display = target === 'play' ? 'block' : 'none';
+      if (pPrizes) pPrizes.style.display = target === 'prizes' ? 'block' : 'none';
+      if (pWins) pWins.style.display = target === 'wins' ? 'block' : 'none';
+      if (target === 'wins') loadWheelState(true);
+    }
+
+    function selectWheelMode(mode) {
+      if (wheelIsSpinning) return;
+      activeWheelMode = mode === 'big' ? 'big' : 'regular';
+      wheelCurrentDeg = 0;
+      renderWheelStage();
+    }
+
+    function openPromoInstagram() {
+      const url = wheelState?.config?.instagramUrl || 'https://www.instagram.com/reel/Dgmzg6kNdTH/?evlk=Y3E2ejhxa3p6c2Z4';
+      if (tg?.openLink) {
+        tg.openLink(url);
+      } else {
+        window.open(url, '_blank');
+      }
+    }
+
+    async function loadWheelState(silent = false) {
+      if (!currentUser?.telegramId) return;
+      try {
+        const qs = new URLSearchParams({ user_id: currentUser.telegramId, _t: Date.now() });
+        const res = await fetch(`/api/webapp/wheel/state?${qs.toString()}`, {
+          cache: 'no-store',
+          headers: tgHeaders()
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          if (!silent) showToast(data.error || 'Baraban ma\'lumotlarini yuklashda xatolik');
+          return;
+        }
+        wheelState = data;
+        if (typeof data.balanceUzs === 'number') {
+          updateBalanceUI(data.balanceUzs);
+        }
+        renderWheelAll();
+      } catch (e) {
+        if (!silent) showToast('Tarmoq xatoligi');
+      }
+    }
+
+    function renderWheelAll() {
+      if (!wheelState) return;
+      const regTickets = Number(wheelState.tickets || 0);
+      const bigTickets = Number(wheelState.bigTickets || 0);
+
+      const regEl = document.getElementById('wheelRegularTicketsVal');
+      const bigEl = document.getElementById('wheelBigTicketsVal');
+      const bigPill = document.getElementById('wheelBigTicketsPill');
+      if (regEl) regEl.textContent = regTickets;
+      if (bigEl) bigEl.textContent = bigTickets;
+      if (bigPill) bigPill.style.display = bigTickets > 0 ? 'inline-flex' : 'none';
+
+      const mReg = document.getElementById('wheelModeRegCount');
+      const mBig = document.getElementById('wheelModeBigCount');
+      if (mReg) mReg.textContent = regTickets;
+      if (mBig) mBig.textContent = bigTickets;
+
+      if (activeWheelMode === 'big' && bigTickets === 0 && regTickets > 0 && !wheelIsSpinning && !currentUser?.isAdmin) {
+        activeWheelMode = 'regular';
+      }
+
+      renderWheelStage();
+      renderWheelStoryCard();
+      renderWheelPrizeCatalog();
+      renderWheelMyWinnings();
+    }
+
+    function localizeWheelPrize(p, isShort = false) {
+      if (!p) return '';
+      const type = p.type || p.prize_type;
+      if (type === 'respin') return t(isShort ? 'wheelRespinShort' : 'wheelRespinFull');
+      if (type === 'big_wheel') return t(isShort ? 'wheelBigShort' : 'wheelBigFull');
+      if (type === 'money') {
+        const amt = Number(p.amountUzs !== undefined ? p.amountUzs : p.amount_uzs || 0);
+        const formattedAmt = amt.toLocaleString('ru-RU').replace(/,/g, ' ');
+        return isShort ? formattedAmt : `${formattedAmt} ${t('wheelCurrency')}`;
+      }
+      if (type === 'stars') {
+        const qty = Number(p.starsQty !== undefined ? p.starsQty : p.stars_qty || 0);
+        return `${qty} ⭐️`;
+      }
+      return isShort ? (p.shortLabel || p.label || '') : (p.label || p.prize_label || '');
+    }
+
+    function buildWheelSvg(prizes) {
+      const n = prizes.length;
+      if (!n) return '';
+      const cx = 180, cy = 180, r = 180;
+      const sliceDeg = 360 / n;
+
+      const slices = prizes.map((p, i) => {
+        const startRad = ((-90 + i * sliceDeg) * Math.PI) / 180;
+        const endRad = ((-90 + (i + 1) * sliceDeg) * Math.PI) / 180;
+        const x1 = cx + r * Math.cos(startRad);
+        const y1 = cy + r * Math.sin(startRad);
+        const x2 = cx + r * Math.cos(endRad);
+        const y2 = cy + r * Math.sin(endRad);
+        const largeArc = sliceDeg > 180 ? 1 : 0;
+
+        const midDeg = -90 + (i + 0.5) * sliceDeg;
+        const midRad = (midDeg * Math.PI) / 180;
+        const textR = 118;
+        const tx = cx + textR * Math.cos(midRad);
+        const ty = cy + textR * Math.sin(midRad);
+        const fontSize = n > 10 ? 13 : 15.5;
+        const displayShort = localizeWheelPrize(p, true);
+
+        return `
+          <path d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z"
+            fill="${p.color}" stroke="rgba(255,255,255,0.2)" stroke-width="1.4" />
+          <text x="${tx.toFixed(2)}" y="${ty.toFixed(2)}"
+            fill="#ffffff"
+            font-size="${fontSize}"
+            font-weight="800"
+            font-family="Plus Jakarta Sans, sans-serif"
+            text-anchor="middle"
+            dominant-baseline="middle"
+            transform="rotate(${midDeg.toFixed(2)} ${tx.toFixed(2)} ${ty.toFixed(2)})"
+            style="text-shadow: 0 1px 3px rgba(0,0,0,0.45);">${escHtml(displayShort)}</text>
+        `;
+      }).join('');
+
+      return `<svg viewBox="0 0 360 360" width="100%" height="100%" style="display:block;">${slices}</svg>`;
+    }
+
+    function renderWheelStage() {
+      if (!wheelState) return;
+      const isBig = activeWheelMode === 'big';
+      const prizes = isBig ? (wheelState.config?.bigPrizes || []) : (wheelState.config?.regularPrizes || []);
+      const avail = isBig ? Number(wheelState.bigTickets || 0) : Number(wheelState.tickets || 0);
+
+      document.getElementById('wheelModeRegularBtn')?.classList.toggle('active', !isBig);
+      document.getElementById('wheelModeBigBtn')?.classList.toggle('active', isBig);
+      document.getElementById('wheelStageCard')?.classList.toggle('big-mode', isBig);
+
+      const rotor = document.getElementById('wheelRotor');
+      if (rotor && !wheelIsSpinning) {
+        rotor.style.transition = 'none';
+        rotor.style.transform = `rotate(${wheelCurrentDeg}deg)`;
+        rotor.innerHTML = buildWheelSvg(prizes);
+      }
+
+      const mainBtn = document.getElementById('wheelSpinMainBtn');
+      const centerBtn = document.getElementById('wheelCenterSpinBtn');
+      const hintEl = document.getElementById('wheelSpinHint');
+      const adminBox = document.getElementById('wheelAdminModeBox');
+      const isAdm = Boolean(currentUser?.isAdmin);
+      if (adminBox) {
+        adminBox.style.display = isAdm ? 'block' : 'none';
+        document.getElementById('wheelAdminTestBtn')?.classList.toggle('active', wheelAdminTestMode);
+        document.getElementById('wheelAdminRealBtn')?.classList.toggle('active', !wheelAdminTestMode);
+      }
+
+      if (mainBtn) {
+        mainBtn.disabled = wheelIsSpinning;
+        if (isAdm) {
+          const modeLbl = isBig ? t('wheelModeBigLabel') : t('wheelModeRegLabel');
+          mainBtn.textContent = wheelAdminTestMode
+            ? t('wheelAdminTestSpinBtn').replace('{mode}', modeLbl)
+            : t('wheelAdminRealSpinBtn').replace('{mode}', modeLbl);
+        } else {
+          mainBtn.textContent = isBig
+            ? (avail > 0 ? t('wheelBtnSpinBig').replace('{n}', avail) : t('wheelBtnNeedBig'))
+            : (avail > 0 ? t('wheelBtnSpinReg').replace('{n}', avail) : t('wheelBtnNeedReg'));
+        }
+      }
+      if (centerBtn) centerBtn.disabled = wheelIsSpinning;
+      if (hintEl) {
+        if (isAdm) {
+          hintEl.textContent = wheelAdminTestMode ? t('wheelAdminTestHint') : t('wheelAdminRealHint');
+        } else if (isBig) {
+          hintEl.textContent = avail > 0 ? t('wheelHintBigOk') : t('wheelHintBigEmpty');
+        } else {
+          hintEl.textContent = avail > 0
+            ? t('wheelHintRegOk').replace('{n}', avail)
+            : t('wheelHintRegEmpty');
+        }
+      }
+    }
+
+    function stopWheelCountdown() {
+      if (wheelCountdownInterval) {
+        clearInterval(wheelCountdownInterval);
+        wheelCountdownInterval = null;
+      }
+    }
+
+    function startWheelCountdown(deadlineIso) {
+      stopWheelCountdown();
+      const targetMs = new Date(deadlineIso).getTime();
+      const tick = () => {
+        const el = document.getElementById('wheelStoryTimerDigits');
+        if (!el) return stopWheelCountdown();
+        const diffSec = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
+        const mm = String(Math.floor(diffSec / 60)).padStart(2, '0');
+        const ss = String(diffSec % 60).padStart(2, '0');
+        el.textContent = `${mm}:${ss}`;
+        if (diffSec === 0) {
+          stopWheelCountdown();
+        }
+      };
+      tick();
+      wheelCountdownInterval = setInterval(tick, 1000);
+    }
+
+    function renderWheelStoryCard() {
+      const container = document.getElementById('wheelStoryBody');
+      if (!container || !wheelState) return;
+      const sub = wheelState.latestSubmission;
+      const ticketsCount = wheelState.config?.ticketsPerStory || 2;
+      stopWheelCountdown();
+
+      if (sub && sub.status === 'pending') {
+        container.innerHTML = `
+          <div class="wheel-timer-box">
+            <div style="font-size:12px; font-weight:700; color:var(--text-secondary);">${escHtml(t('wheelTimerTitle'))}</div>
+            <div class="wheel-timer-digits" id="wheelStoryTimerDigits">15:00</div>
+            <div style="font-size:12.5px; color:var(--text-primary); font-weight:600; line-height:1.45;">
+              ${escHtml(t('wheelTimerDesc')).replace(`+${ticketsCount}`, `<b>+${ticketsCount}</b>`)}
+            </div>
+            <div style="font-size:11.5px; color:var(--text-muted); word-break:break-all; margin-top:2px;">
+              🔗 ${escHtml(sub.story_url)}
+            </div>
+            <button type="button" class="copy-btn" style="margin-top:6px; padding:7px 14px; font-size:12px; border-radius:10px;" onclick="loadWheelState(false)">${escHtml(t('wheelCheckStatusBtn'))}</button>
+          </div>
+        `;
+        startWheelCountdown(sub.review_deadline_at);
+        return;
+      }
+
+      if (!wheelState.canSubmitStory) {
+        container.innerHTML = `
+          <div style="padding:12px 14px; border-radius:14px; background:var(--success-soft); border:1px solid rgba(16,185,129,0.3); font-size:13px; font-weight:700; color:var(--success); text-align:center;">
+            ${escHtml(t('wheelStoryApproved'))}
+          </div>
+        `;
+        return;
+      }
+
+      const rejectedBanner = (sub && sub.status === 'rejected')
+        ? `<div style="padding:10px 12px; border-radius:12px; background:var(--danger-soft); color:var(--danger); font-size:12px; font-weight:600; margin-bottom:10px;">
+             ${escHtml(t('wheelStoryRejectedPrefix'))} ${escHtml(sub.admin_note || '')}. ${escHtml(t('wheelStoryRejectedSuffix'))}
+           </div>`
+        : '';
+
+      container.innerHTML = `
+        ${rejectedBanner}
+        <label class="form-label" style="margin-bottom:6px;">${escHtml(t('wheelStoryInputLabel'))}</label>
+        <input type="url" id="wheelStoryUrlInput" class="form-input" placeholder="https://instagram.com/stories/..." autocomplete="off" style="margin-bottom:10px;" />
+        <button type="button" class="btn-primary" id="wheelSubmitStoryBtn" onclick="submitWheelStory()" style="padding:13px 16px; font-size:14px; font-weight:800;">
+          ${escHtml(t('wheelStorySubmitBtn').replace('{n}', ticketsCount))}
+        </button>
+      `;
+    }
+
+    async function submitWheelStory() {
+      const inp = document.getElementById('wheelStoryUrlInput');
+      const btn = document.getElementById('wheelSubmitStoryBtn');
+      const storyUrl = String(inp?.value || '').trim();
+      if (!storyUrl) {
+        return showToast(t('wheelNeedUrlErr'));
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = t('wheelSending');
+      }
+      try {
+        const res = await fetch('/api/webapp/wheel/submit-story', {
+          method: 'POST',
+          headers: tgHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ userId: currentUser.telegramId, storyUrl })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          showToast('❌ ' + (data.error || t('wheelNetErr')));
+          return;
+        }
+        wheelState = data;
+        renderWheelAll();
+        showToast(t('wheelStorySentOk'));
+      } catch (e) {
+        showToast(t('wheelNetErr'));
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = t('wheelStorySubmitBtn').replace('{n}', wheelState?.config?.ticketsPerStory || 2);
+        }
+      }
+    }
+
+    async function spinActiveWheel() {
+      if (wheelIsSpinning) return;
+      if (!wheelState) {
+        await loadWheelState(false);
+        if (!wheelState) return;
+      }
+
+      const isBig = activeWheelMode === 'big';
+      const avail = isBig ? Number(wheelState.bigTickets || 0) : Number(wheelState.tickets || 0);
+      if (!currentUser?.isAdmin && avail < 1) {
+        if (isBig) {
+          showToast(t('wheelNoBigToast'));
+        } else {
+          showToast(t('wheelNoRegToast'));
+          document.getElementById('wheelStoryCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return;
+      }
+
+      ensureWheelAudio();
+      wheelIsSpinning = true;
+      const mainBtn = document.getElementById('wheelSpinMainBtn');
+      const centerBtn = document.getElementById('wheelCenterSpinBtn');
+      if (mainBtn) {
+        mainBtn.disabled = true;
+        mainBtn.textContent = t('wheelSpinningBtn');
+      }
+      if (centerBtn) centerBtn.disabled = true;
+
+      try {
+        const res = await fetch('/api/webapp/wheel/spin', {
+          method: 'POST',
+          headers: tgHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({
+            userId: currentUser.telegramId,
+            wheelType: activeWheelMode,
+            adminTestMode: Boolean(currentUser?.isAdmin && wheelAdminTestMode)
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          wheelIsSpinning = false;
+          renderWheelStage();
+          return showToast('❌ ' + (data.error || 'Aylantirishda xatolik'));
+        }
+
+        const prizes = isBig ? (data.config?.bigPrizes || []) : (data.config?.regularPrizes || []);
+        const n = prizes.length || 1;
+        const sliceDeg = 360 / n;
+        const centerOffset = (data.prizeIndex + 0.5) * sliceDeg;
+        const targetMod = (360 - (centerOffset % 360)) % 360;
+        const curMod = ((wheelCurrentDeg % 360) + 360) % 360;
+        let delta = targetMod - curMod;
+        if (delta < 0) delta += 360;
+        const jitter = (Math.random() - 0.5) * (sliceDeg * 0.34);
+        wheelCurrentDeg = wheelCurrentDeg + 12 * 360 + delta + jitter;
+
+        const rotor = document.getElementById('wheelRotor');
+        if (rotor) {
+          void rotor.offsetWidth;
+          rotor.style.transition = 'transform 7.2s cubic-bezier(0.08, 0.9, 0.14, 1)';
+          rotor.style.transform = `rotate(${wheelCurrentDeg}deg)`;
+          startWheelTickTracker(sliceDeg);
+        }
+
+        setTimeout(() => {
+          wheelIsSpinning = false;
+          stopWheelTickTracker();
+          playWheelWinChime();
+          try { tg?.HapticFeedback?.notificationOccurred?.('success'); } catch (e) {}
+          wheelState = data;
+          if (typeof data.balanceUzs === 'number') {
+            updateBalanceUI(data.balanceUzs);
+          }
+          renderWheelAll();
+          showWheelWinModal(data.spin, data.prize, Boolean(data.testMode));
+        }, 7800);
+      } catch (e) {
+        wheelIsSpinning = false;
+        renderWheelStage();
+        showToast('Tarmoq xatoligi');
+      }
+    }
+
+    function showWheelWinModal(spin, prize, isTestMode = false) {
+      if (!spin || !prize) return;
+      if (isTestMode) {
+        const locLabel = localizeWheelPrize(prize, false);
+        const html = `
+          <div class="sheet-handle"></div>
+          <div style="text-align:center; padding:10px 6px 4px;">
+            <div style="font-size:48px; line-height:1; margin-bottom:10px;">🧪</div>
+            <span class="badge star-badge-hot" style="margin-bottom:8px; display:inline-flex;">${escHtml(t('wheelAdminTestBadge'))}</span>
+            <h3 class="sheet-title" style="font-size:22px; margin:0 0 8px;">${escHtml(locLabel)}</h3>
+            <p style="font-size:13.5px; color:var(--text-secondary); line-height:1.5; margin:0 0 18px;">${escHtml(t('wheelAdminTestDesc'))}</p>
+            <button type="button" class="btn-primary" onclick="closeModal()">${escHtml(t('wheelGreatBtn'))}</button>
+          </div>
+        `;
+        openModal(html);
+        return;
+      }
+      if (prize.type === 'stars') {
+        openWheelStarsClaimModal(spin.id, spin.stars_qty);
+        return;
+      }
+
+      const locLabel = localizeWheelPrize(prize, false);
+      let emoji = '🎉';
+      let desc = '';
+      let actionHtml = `<button type="button" class="btn-primary" onclick="closeModal()">${escHtml(t('wheelGreatBtn'))}</button>`;
+
+      if (prize.type === 'money') {
+        emoji = '💰';
+        desc = t('wheelMoneyDesc').replace('{label}', escHtml(locLabel));
+      } else if (prize.type === 'respin') {
+        emoji = '🔄';
+        desc = t('wheelRespinDesc');
+      } else if (prize.type === 'big_wheel') {
+        emoji = '👑';
+        desc = t('wheelBigUnlockDesc');
+        actionHtml = `<button type="button" class="btn-primary" onclick="closeModal(); selectWheelMode('big');">${escHtml(t('wheelGoBigBtn'))}</button>`;
+      }
+
+      const html = `
+        <div class="sheet-handle"></div>
+        <div style="text-align:center; padding:10px 6px 4px;">
+          <div style="font-size:52px; line-height:1; margin-bottom:10px;">${emoji}</div>
+          <span class="badge stock-ok" style="margin-bottom:8px; display:inline-flex;">${escHtml(t('wheelCongrats'))}</span>
+          <h3 class="sheet-title" style="font-size:22px; margin:0 0 8px;">${escHtml(locLabel)}</h3>
+          <p style="font-size:13.5px; color:var(--text-secondary); line-height:1.5; margin:0 0 18px;">${desc}</p>
+          ${actionHtml}
+        </div>
+      `;
+      openModal(html);
+    }
+
+    function openWheelStarsClaimModal(spinId, qty) {
+      const ownUsername = cleanUserHandle(currentUser.username);
+      const html = `
+        <div class="sheet-handle"></div>
+        <div class="stars-hero-banner" style="min-height:auto; padding:16px; margin-bottom:16px; cursor:default;">
+          <div style="flex:1; min-width:0; position:relative; z-index:2;">
+            <span class="banner-badge" style="margin-bottom:5px;">🎉 ${escHtml(t('wheelCongrats'))}</span>
+            <h3 class="sheet-title" style="color:#ffffff; font-size:18px; margin:0;">${escHtml(t('wheelWonStarsTitle').replace('{qty}', qty))}</h3>
+          </div>
+          <button class="close-btn" onclick="closeModal()" style="position:relative; z-index:2; background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.18); color:#ffffff;">✕</button>
+        </div>
+
+        <div class="form-group" style="margin-bottom:12px;">
+          <label class="form-label">${escHtml(t('wheelClaimLabel'))}</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="wheelClaimUsernameInput" class="form-input" value="" placeholder="${escHtml(t('wheelClaimPh'))}" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="onWheelClaimUserInput()" />
+            <button type="button" id="wheelClaimCheckBtn" class="copy-btn" style="padding:0 14px; flex-shrink:0; border-radius:12px;" onclick="verifyWheelClaimUser(false)">${escHtml(t('wheelCheckBtn'))}</button>
+          </div>
+          ${ownUsername ? `
+            <div class="preset-chips" style="margin-top:8px;">
+              <span class="preset-chip" onclick="fillWheelClaimOwnUser()">${escHtml(t('wheelForMe').replace('{u}', ownUsername))}</span>
+            </div>
+          ` : ''}
+          <div id="wheelClaimPreview" style="display:none; margin-top:8px; padding:10px 12px; border-radius:12px; background:var(--success-soft); border:1px solid rgba(16,185,129,0.35); font-size:13px; font-weight:700; color:var(--success);"></div>
+          <div id="wheelClaimError" style="display:none; margin-top:8px; font-size:12.5px; color:var(--danger); font-weight:600;"></div>
+        </div>
+
+        <button type="button" class="btn-primary" id="wheelClaimSubmitBtn" onclick="submitWheelStarsClaim(${spinId})" style="padding:14px 16px; font-size:14.5px; font-weight:800;">
+          ${escHtml(t('wheelClaimSendBtn').replace('{qty}', qty))}
+        </button>
+        <div style="margin-top:8px; font-size:11.5px; color:var(--text-muted); text-align:center;">
+          ${escHtml(t('wheelClaimLaterNote'))}
+        </div>
+      `;
+      openModal(html);
+      setTimeout(() => document.getElementById('wheelClaimUsernameInput')?.focus(), 120);
+    }
+
+    function fillWheelClaimOwnUser() {
+      const own = cleanUserHandle(currentUser.username);
+      if (!own) return;
+      const inp = document.getElementById('wheelClaimUsernameInput');
+      if (inp) {
+        inp.value = '@' + own;
+        verifyWheelClaimUser(false);
+      }
+    }
+
+    function onWheelClaimUserInput() {
+      const pEl = document.getElementById('wheelClaimPreview');
+      const eEl = document.getElementById('wheelClaimError');
+      if (pEl) pEl.style.display = 'none';
+      if (eEl) eEl.style.display = 'none';
+      if (wheelClaimCheckTimer) clearTimeout(wheelClaimCheckTimer);
+      const raw = cleanModalUsername(document.getElementById('wheelClaimUsernameInput')?.value || '');
+      if (raw.length >= 3) {
+        wheelClaimCheckTimer = setTimeout(() => verifyWheelClaimUser(true), 500);
+      }
+    }
+
+    async function verifyWheelClaimUser(silent = false) {
+      const raw = cleanModalUsername(document.getElementById('wheelClaimUsernameInput')?.value || '');
+      const pEl = document.getElementById('wheelClaimPreview');
+      const eEl = document.getElementById('wheelClaimError');
+      if (!raw || raw.length < 3) {
+        if (!silent) showToast(t('wheelMinUserErr'));
+        return;
+      }
+      try {
+        const res = await fetch(`/api/webapp/stars/check-user?username=${encodeURIComponent(raw)}&type=stars`);
+        const data = await res.json();
+        if (data.found) {
+          if (pEl) {
+            pEl.textContent = `${t('wheelUserFound')} ${data.name || raw} (@${data.username || raw})`;
+            pEl.style.display = 'block';
+          }
+          if (eEl) eEl.style.display = 'none';
+        } else {
+          if (pEl) pEl.style.display = 'none';
+          if (eEl) {
+            eEl.textContent = '❌ ' + (data.error || t('wheelUserNotFound'));
+            eEl.style.display = 'block';
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function submitWheelStarsClaim(spinId) {
+      const inp = document.getElementById('wheelClaimUsernameInput');
+      const btn = document.getElementById('wheelClaimSubmitBtn');
+      const raw = cleanModalUsername(inp?.value || '');
+      if (!raw || raw.length < 3) {
+        return showToast(t('wheelMinUserErr'));
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = t('wheelSending');
+      }
+      try {
+        const res = await fetch('/api/webapp/wheel/claim-stars', {
+          method: 'POST',
+          headers: tgHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({
+            userId: currentUser.telegramId,
+            spinId,
+            targetUsername: raw
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          showToast('❌ ' + (data.error || t('wheelNetErr')));
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = t('wheelCheckBtn');
+          }
+          return;
+        }
+        wheelState = data;
+        renderWheelAll();
+        closeModal();
+        showToast(data.message || '✅ Stars!');
+      } catch (e) {
+        showToast(t('wheelNetErr'));
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = t('wheelCheckBtn');
+        }
+      }
+    }
+
+    function renderWheelPrizeCatalog() {
+      if (!wheelState?.config) return;
+      const tierTag = (tierKey) => {
+        if (tierKey === 'legendary' || tierKey === 'jackpot') return `<span class="badge star-badge-hot" style="font-size:9.5px; padding:2px 6px;">${escHtml(t('wheelTierSuper'))}</span>`;
+        if (tierKey === 'epic') return `<span class="badge platform" style="font-size:9.5px; padding:2px 6px;">${escHtml(t('wheelTierRare'))}</span>`;
+        if (tierKey === 'special') return `<span class="badge stock-ok" style="font-size:9.5px; padding:2px 6px;">${escHtml(t('wheelTierBonus'))}</span>`;
+        return '';
+      };
+
+      const renderList = (list) => list.map(p => `
+        <div class="wheel-prize-item">
+          <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+            <span class="wheel-prize-dot" style="background:${p.color};"></span>
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escHtml(localizeWheelPrize(p, false))}</span>
+          </div>
+          ${tierTag(p.tier)}
+        </div>
+      `).join('');
+
+      const regEl = document.getElementById('wheelRegularPrizesList');
+      const bigEl = document.getElementById('wheelBigPrizesList');
+      if (regEl) regEl.innerHTML = renderList(wheelState.config.regularPrizes || []);
+      if (bigEl) bigEl.innerHTML = renderList(wheelState.config.bigPrizes || []);
+    }
+
+    function renderWheelMyWinnings() {
+      const container = document.getElementById('wheelMyWinningsList');
+      if (!container || !wheelState) return;
+      const list = wheelState.winnings || [];
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-state">${escHtml(t('wheelWinsEmpty'))}</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(w => {
+        const dt = (w.created_at || '').slice(0, 16).replace('T', ' ');
+        const wheelBadge = w.wheel_type === 'big'
+          ? `<span class="badge star-badge-hot" style="padding:2px 7px; font-size:10px;">${escHtml(t('wheelModeBigLabel'))}</span>`
+          : `<span class="badge platform" style="padding:2px 7px; font-size:10px;">${escHtml(t('wheelModeRegLabel'))}</span>`;
+
+        let statusHtml = '';
+        if (w.prize_type === 'money') {
+          statusHtml = `<span class="badge stock-ok" style="font-size:10.5px;">${escHtml(t('wheelMoneyCredited'))}</span>`;
+        } else if (w.prize_type === 'respin') {
+          statusHtml = `<span class="badge platform" style="font-size:10.5px;">${escHtml(t('wheelRespinCredited'))}</span>`;
+        } else if (w.prize_type === 'big_wheel') {
+          statusHtml = `<span class="badge star-badge-hot" style="font-size:10.5px;">${escHtml(t('wheelBigUnlockedBadge'))}</span>`;
+        } else if (w.prize_type === 'stars') {
+          if (w.status === 'delivered') {
+            statusHtml = `<span class="badge stock-ok" style="font-size:10.5px;">${escHtml(t('wheelDeliveredTo').replace('{u}', w.target_username))}</span>`;
+          } else if (w.status === 'pending_manual') {
+            statusHtml = `<span class="badge star-badge-hot" style="font-size:10.5px;">${escHtml(t('wheelSendingTo').replace('{u}', w.target_username))}</span>`;
+          } else {
+            statusHtml = `<button type="button" class="btn-primary" style="width:auto; padding:7px 12px; font-size:12px;" onclick="openWheelStarsClaimModal(${w.id}, ${w.stars_qty})">${escHtml(t('wheelClaimBtnShort'))}</button>`;
+          }
+        }
+
+        return `
+          <div class="star-pkg-card" style="justify-content:space-between; align-items:center; gap:10px;">
+            <div style="min-width:0;">
+              <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
+                ${wheelBadge}
+                <span style="font-size:11px; color:var(--text-muted);">${dt}</span>
+              </div>
+              <div style="font-size:15px; font-weight:800; color:var(--text-primary);">${escHtml(localizeWheelPrize(w, false))}</div>
+            </div>
+            <div style="flex-shrink:0;">${statusHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 👑 ADMIN PANEL: OMAD BARABANI BOSHQARUVI
+    // =========================================================================
+    async function loadAdminWheel(badgeOnly = false) {
+      if (!currentUser?.isAdmin) return;
+      try {
+        const res = await fetch(`/api/webapp/admin/wheel/overview?adminId=${currentUser.telegramId}&_t=${Date.now()}`, {
+          cache: 'no-store',
+          headers: tgHeaders()
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) return;
+
+        const sum = data.summary || {};
+        const pendTotal = Number(sum.pending_stories || 0) + Number(sum.pending_manual_stars || 0);
+        const badgeEl = document.getElementById('adminMenuWheelBadge');
+        if (badgeEl) badgeEl.textContent = `${pendTotal} kutilmoqda`;
+        const subEl = document.getElementById('adminMenuWheelSub');
+        if (subEl) subEl.textContent = `${sum.total_spins || 0} aylantirish • ${sum.approved_stories || 0} story`;
+
+        if (badgeOnly) return;
+
+        renderAdminIgSubCard(data.requireInstagramSub !== false);
+
+        const statsEl = document.getElementById('adminWheelStatsGrid');
+        if (statsEl) {
+          statsEl.innerHTML = `
+            <div class="admin-kpi-card">
+              <div class="admin-kpi-label">Kutilayotgan story</div>
+              <div class="admin-kpi-val">${sum.pending_stories || 0} ta</div>
+              <div class="admin-kpi-sub">Tasdiqlangan: ${sum.approved_stories || 0}</div>
+            </div>
+            <div class="admin-kpi-card">
+              <div class="admin-kpi-label">Jami aylantirish</div>
+              <div class="admin-kpi-val">${sum.total_spins || 0}</div>
+              <div class="admin-kpi-sub">Pul: ${formatUzs(sum.total_money_uzs || 0)}</div>
+            </div>
+            <div class="admin-kpi-card">
+              <div class="admin-kpi-label">Yutilgan Stars</div>
+              <div class="admin-kpi-val">${sum.total_stars_qty || 0} ⭐️</div>
+              <div class="admin-kpi-sub">Qo'lda kutilmoqda: ${sum.pending_manual_stars || 0}</div>
+            </div>
+          `;
+        }
+
+        const storiesEl = document.getElementById('adminWheelPendingStories');
+        const pendingStories = data.pendingStories || [];
+        if (storiesEl) {
+          storiesEl.innerHTML = pendingStories.length === 0
+            ? '<div class="empty-state">Kutilayotgan Instagram story so\'rovi yo\'q</div>'
+            : pendingStories.map(s => `
+                <div class="star-pkg-card" style="flex-direction:column; align-items:stretch; gap:8px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div style="font-size:14px; font-weight:700;">#ST${s.id} • ${escHtml(s.first_name || 'Mijoz')} ${s.username ? '<span style="color:var(--brand-blue);">@' + escHtml(s.username) + '</span>' : ''}</div>
+                    <span class="badge star-badge-hot" style="font-size:10.5px;">ID: ${s.user_id}</span>
+                  </div>
+                  <a href="${escHtml(s.story_url)}" target="_blank" rel="noopener noreferrer" style="font-size:12.5px; color:var(--brand-blue); word-break:break-all; font-weight:600;">🔗 ${escHtml(s.story_url)}</a>
+                  <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+                    <button type="button" class="copy-btn" style="padding:8px 6px; font-size:12px; background:var(--success-soft); color:var(--success); border-color:var(--success);" onclick="adminApproveWheelStory(${s.id})">✅ +2 chipta</button>
+                    <button type="button" class="copy-btn" style="padding:8px 6px; font-size:12px;" onclick="adminRejectWheelStory(${s.id}, true)">❌ Rad etish</button>
+                    <button type="button" class="copy-btn" style="padding:8px 6px; font-size:12px;" onclick="adminRejectWheelStory(${s.id}, false)">🔇 Xabarsiz</button>
+                  </div>
+                </div>
+              `).join('');
+        }
+
+        const starsEl = document.getElementById('adminWheelPendingStars');
+        const pendingStars = data.pendingManualStars || [];
+        if (starsEl) {
+          starsEl.innerHTML = pendingStars.length === 0
+            ? '<div class="empty-state">Qo\'lda yuboriladigan Stars yo\'q</div>'
+            : pendingStars.map(w => `
+                <div class="star-pkg-card" style="justify-content:space-between; align-items:center; gap:10px;">
+                  <div style="min-width:0;">
+                    <div style="font-size:14px; font-weight:800;">#W${w.id} • ${w.stars_qty} ⭐️ → <span style="color:var(--brand-blue);">@${escHtml(w.target_username)}</span></div>
+                    <div style="font-size:12px; color:var(--text-muted);">${escHtml(w.first_name || 'Mijoz')} (ID: ${w.user_id})</div>
+                  </div>
+                  <button type="button" class="copy-btn" style="padding:8px 10px; font-size:12px; background:var(--success-soft); color:var(--success); border-color:var(--success); flex-shrink:0;" onclick="adminDeliverWheelPrize(${w.id})">✅ Yuborildi</button>
+                </div>
+              `).join('');
+        }
+
+        const spinsEl = document.getElementById('adminWheelRecentSpins');
+        const recentSpins = data.recentSpins || [];
+        if (spinsEl) {
+          spinsEl.innerHTML = recentSpins.length === 0
+            ? '<div class="empty-state">Hali aylantirishlar yo\'q</div>'
+            : recentSpins.slice(0, 25).map(w => `
+                <div class="star-pkg-card" style="justify-content:space-between; align-items:center; gap:8px; padding:10px 12px;">
+                  <div style="min-width:0;">
+                    <div style="font-size:13.5px; font-weight:700;">${escHtml(w.first_name || 'Mijoz')} ${w.username ? '(@' + escHtml(w.username) + ')' : ''}</div>
+                    <div style="font-size:11.5px; color:var(--text-muted);">${w.wheel_type === 'big' ? '👑 Katta' : '🎡 Oddiy'} • ${(w.created_at || '').slice(0, 16).replace('T', ' ')}</div>
+                  </div>
+                  <strong style="font-size:13.5px; color:var(--text-primary); flex-shrink:0;">${escHtml(w.prize_label)}</strong>
+                </div>
+              `).join('');
+        }
+      } catch (e) {}
+    }
+
+    let adminIgSubEnabled = true;
+
+    function renderAdminIgSubCard(enabled) {
+      adminIgSubEnabled = Boolean(enabled);
+      const subEl = document.getElementById('adminIgSubStatusSub');
+      const btnEl = document.getElementById('adminIgSubToggleBtn');
+      if (subEl) {
+        subEl.textContent = adminIgSubEnabled
+          ? '✅ Yoqilgan (/start da Instagram tugmasi chiqadi)'
+          : '⏸ O\'chirilgan (faqat Telegram kanal chiqadi)';
+      }
+      if (btnEl) {
+        btnEl.textContent = adminIgSubEnabled ? '⏸ O\'chirish' : '✅ Yoqish';
+        btnEl.style.background = adminIgSubEnabled ? 'var(--danger-soft)' : 'var(--success-soft)';
+        btnEl.style.color = adminIgSubEnabled ? 'var(--danger)' : 'var(--success)';
+        btnEl.style.borderColor = adminIgSubEnabled ? 'var(--danger)' : 'var(--success)';
+      }
+    }
+
+    async function toggleAdminInstagramSub() {
+      const nextVal = !adminIgSubEnabled;
+      try {
+        const res = await fetch('/api/webapp/admin/settings/instagram-sub', {
+          method: 'POST',
+          headers: tgHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ adminId: currentUser.telegramId, enabled: nextVal })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) return showToast(data.error || 'Xatolik');
+        renderAdminIgSubCard(data.requireInstagramSub);
+        showToast(data.requireInstagramSub ? '✅ /start da Instagram obunasi yoqildi' : '⏸ /start da Instagram obunasi o\'chirildi');
+      } catch (e) {
+        showToast('Tarmoq xatoligi');
+      }
+    }
+
+    async function adminApproveWheelStory(submissionId) {
+      try {
+        const res = await fetch('/api/webapp/admin/wheel/story/approve', {
+          method: 'POST',
+          headers: tgHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ adminId: currentUser.telegramId, submissionId })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) return showToast(data.error || 'Xatolik');
+        showToast('✅ Tasdiqlandi! +2 ta chipta berildi.');
+        loadAdminWheel(false);
+      } catch (e) {
+        showToast('Tarmoq xatoligi');
+      }
+    }
+
+    async function adminRejectWheelStory(submissionId, notifyUser = true) {
+      try {
+        const res = await fetch('/api/webapp/admin/wheel/story/reject', {
+          method: 'POST',
+          headers: tgHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({
+            adminId: currentUser.telegramId,
+            submissionId,
+            reason: notifyUser ? 'Story topilmadi yoki talablarga mos kelmadi' : 'Dublikat / xabarsiz rad etildi',
+            notifyUser
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) return showToast(data.error || 'Xatolik');
+        showToast(notifyUser ? '❌ Rad etildi (xabar yuborildi)' : '🔇 Xabarsiz rad etildi');
+        loadAdminWheel(false);
+      } catch (e) {
+        showToast('Tarmoq xatoligi');
+      }
+    }
+
+    async function adminDeliverWheelPrize(spinId) {
+      try {
+        const res = await fetch('/api/webapp/admin/wheel/prize/deliver', {
+          method: 'POST',
+          headers: tgHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ adminId: currentUser.telegramId, spinId })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) return showToast(data.error || 'Xatolik');
+        showToast('✅ Stars yetkazildi deb belgilandi!');
+        loadAdminWheel(false);
+      } catch (e) {
+        showToast('Tarmoq xatoligi');
+      }
     }
 
     initApp();
