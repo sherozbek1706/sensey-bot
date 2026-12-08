@@ -3680,18 +3680,7 @@
 
           <!-- To'lov usulini tanlash -->
           <div class="pay-method-grid">
-            <button type="button" class="pay-method-btn active" id="depTabMirpay" onclick="switchDepositMethod('mirpay')">
-              <div class="pay-method-head">
-                <span class="pay-method-icon">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                </span>
-                <span class="badge stock-ok" style="padding:2px 7px; font-size:10px;" data-i18n="depBadgeFast">Avto</span>
-              </div>
-              <div style="font-size:14px; font-weight:800;" data-i18n="depMethodMirpay">MirPay</div>
-              <div style="font-size:11.5px; color:var(--text-muted);" data-i18n="depMirpaySub">1 soniyada tushadi</div>
-            </button>
-
-            <button type="button" class="pay-method-btn" id="depTabManual" onclick="switchDepositMethod('manual')">
+            <button type="button" class="pay-method-btn active" id="depTabManual" onclick="switchDepositMethod('manual')">
               <div class="pay-method-head">
                 <span class="pay-method-icon">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
@@ -3700,6 +3689,17 @@
               </div>
               <div style="font-size:14px; font-weight:800;" data-i18n="depMethodCard">Karta orqali</div>
               <div style="font-size:11.5px; color:var(--text-muted);" data-i18n="depCardSub">Chek yuklash</div>
+            </button>
+
+            <button type="button" class="pay-method-btn" id="depTabMirpay" onclick="switchDepositMethod('mirpay')">
+              <div class="pay-method-head">
+                <span class="pay-method-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                </span>
+                <span class="badge stock-ok" style="padding:2px 7px; font-size:10px;" data-i18n="depBadgeFast">Avto</span>
+              </div>
+              <div style="font-size:14px; font-weight:800;" data-i18n="depMethodMirpay">MirPay</div>
+              <div style="font-size:11.5px; color:var(--text-muted);" data-i18n="depMirpaySub">1 soniyada tushadi</div>
             </button>
           </div>
 
@@ -3718,7 +3718,7 @@
           </div>
 
           <!-- MirPay avtomatik to'lov bo'limi -->
-          <div id="mirpayDepositPane">
+          <div id="mirpayDepositPane" style="display:none;">
             <div class="pay-note-strip">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--success); flex-shrink:0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
               <span data-i18n="mirpayShortDesc">Uzcard / Humo kartalari orqali darhol hisobingizga tushadi (Min: 1 000 so'm).</span>
@@ -3751,7 +3751,7 @@
           </div>
 
           <!-- Qo'lda karta orqali chek yuborish bo'limi -->
-          <div id="manualDepositPane" style="display:none;">
+          <div id="manualDepositPane">
             <div class="bank-card-visual" id="bankCardVisual" onclick="copyCardNumber()" title="Karta raqamini nusxalash">
               <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
                 <span style="font-size:11.5px; color:rgba(255,255,255,0.7); font-weight:600;" data-i18n="depStep2">Karta raqamini bosib nusxa oling</span>
@@ -6723,7 +6723,7 @@
     }
 
     // 4. Deposit & Wallet
-    let activeDepositMethod = 'mirpay';
+    let activeDepositMethod = 'manual';
 
     function switchDepositMethod(method) {
       activeDepositMethod = method === 'manual' ? 'manual' : 'mirpay';
