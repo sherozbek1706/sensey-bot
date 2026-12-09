@@ -337,6 +337,47 @@ async function run() {
     referrerDb = await repo.getUser(TEST_REFERRER_ID);
     assert.strictEqual(referrerDb.balance_uzs, 600, 'Reversal must deduct 400 UZS back');
 
+    console.log('8) Testing 12-friend paid referral cap & unlimited unpaid invites...');
+    const extraIds = [];
+    try {
+      const beforeCap = await referralService.getUserReferralSummary(TEST_REFERRER_ID);
+      assert.strictEqual(beforeCap.stats.limitReached, false, 'limitReached must be false before 12 paid referrals');
+
+      for (let i = 2; i <= 13; i++) {
+        const fid = 990000100 + i;
+        extraIds.push(fid);
+        await db.query('DELETE FROM bonus_transactions WHERE referred_id = $1', [fid]);
+        await db.query('DELETE FROM referrals WHERE referred_id = $1', [fid]);
+        await db.query('DELETE FROM users WHERE telegram_id = $1', [fid]);
+
+        const r = await referralService.registerUserWithReferral({
+          telegramId: fid,
+          username: `capfriend${i}`,
+          firstName: `Cap${i}`,
+          startPayload: `ref_${TEST_REFERRER_ID}`,
+          bot: mockBot
+        });
+        assert.strictEqual(r.referralCreated, true, `Friend #${i} referral must still be recorded`);
+        if (i <= 12) {
+          assert.strictEqual(r.signupBonusPaid, true, `Friend #${i} must pay +600 signup bonus`);
+        } else {
+          assert.strictEqual(r.signupBonusPaid, false, '13th friend must NOT pay signup bonus');
+          assert.strictEqual(r.limitReached, true, '13th friend must flag limitReached');
+        }
+      }
+
+      const afterCap = await referralService.getUserReferralSummary(TEST_REFERRER_ID);
+      assert.strictEqual(afterCap.stats.invitedCount, 13, 'All 13 invited friends must be counted');
+      assert.strictEqual(afterCap.stats.paidReferralsCount, 12, 'Only 12 referrals should be paid');
+      assert.strictEqual(afterCap.stats.limitReached, true, 'limitReached must become true at 12 paid referrals');
+    } finally {
+      for (const fid of extraIds) {
+        await db.query('DELETE FROM bonus_transactions WHERE referred_id = $1', [fid]);
+        await db.query('DELETE FROM referrals WHERE referred_id = $1', [fid]);
+        await db.query('DELETE FROM users WHERE telegram_id = $1', [fid]);
+      }
+    }
+
     console.log('\nALL REFERRAL & BONUS TESTS PASSED!');
   } finally {
     if (server) {

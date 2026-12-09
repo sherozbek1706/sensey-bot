@@ -3,6 +3,7 @@ const catalogService = require('./catalogService');
 
 const SIGNUP_BONUS_UZS = 600;
 const FIRST_STARS_BONUS_UZS = 400;
+const MAX_PAID_REFERRALS = 12;
 
 function escapeHtml(str) {
   return String(str || '')
@@ -36,7 +37,8 @@ class ReferralService {
   getRewardsConfig() {
     return {
       signupUzs: SIGNUP_BONUS_UZS,
-      firstStarsUzs: FIRST_STARS_BONUS_UZS
+      firstStarsUzs: FIRST_STARS_BONUS_UZS,
+      maxPaidReferrals: MAX_PAID_REFERRALS
     };
   }
 
@@ -103,7 +105,7 @@ class ReferralService {
 
       let validReferrerId = null;
       if (candidateReferrerId && candidateReferrerId !== uid) {
-        const refUserRes = await client.query('SELECT telegram_id FROM users WHERE telegram_id = $1', [candidateReferrerId]);
+        const refUserRes = await client.query('SELECT telegram_id FROM users WHERE telegram_id = $1 FOR UPDATE', [candidateReferrerId]);
         if (refUserRes.rows.length > 0) {
           validReferrerId = candidateReferrerId;
         }
@@ -147,6 +149,29 @@ class ReferralService {
       }
 
       const referral = refIns.rows[0];
+      const paidCntRes = await client.query(
+        `SELECT COUNT(*)::int AS cnt FROM referrals WHERE referrer_id = $1 AND signup_bonus_status = 'paid'`,
+        [validReferrerId]
+      );
+      const isUnderPaidCap = (paidCntRes.rows[0]?.cnt || 0) < MAX_PAID_REFERRALS;
+
+      if (!isUnderPaidCap) {
+        await client.query(
+          `UPDATE referrals SET signup_bonus_status = 'limit_reached', stars_bonus_status = 'limit_reached' WHERE id = $1`,
+          [referral.id]
+        );
+        return {
+          user,
+          isNew: true,
+          referralCreated: true,
+          signupBonusPaid: false,
+          limitReached: true,
+          referrerId: validReferrerId,
+          referral,
+          bonusTx: null
+        };
+      }
+
       const uniqueKey = `ref_signup_${uid}`;
       const bonusIns = await client.query(
         `INSERT INTO bonus_transactions (unique_key, user_id, referred_id, referral_id, bonus_type, amount_uzs, reason, status)
@@ -236,7 +261,7 @@ class ReferralService {
       }
 
       const referral = refRes.rows[0];
-      if (referral.stars_bonus_status !== 'pending') {
+      if (referral.stars_bonus_status !== 'pending' || referral.signup_bonus_status === 'limit_reached') {
         return { awarded: false, reason: 'already_processed' };
       }
 
@@ -387,8 +412,9 @@ class ReferralService {
 
     const user = userRes.rows[0] || null;
     // JOIN tufayli ikkilangan yozuvlardan saqlanish uchun to'g'ridan-to'g'ri alohida agregatsiya
-    const [refCountRes, bonusSumRes] = await Promise.all([
+    const [refCountRes, paidCountRes, bonusSumRes] = await Promise.all([
       db.query('SELECT COUNT(*)::int AS cnt FROM referrals WHERE referrer_id = $1', [uid]),
+      db.query("SELECT COUNT(*)::int AS cnt FROM referrals WHERE referrer_id = $1 AND signup_bonus_status = 'paid'", [uid]),
       db.query(`
         SELECT
           COALESCE(SUM(CASE WHEN bonus_type = 'referral_signup' AND status = 'completed' THEN amount_uzs ELSE 0 END), 0) AS signup_uzs,
@@ -400,6 +426,7 @@ class ReferralService {
     ]);
 
     const bSum = bonusSumRes.rows[0] || {};
+    const paidReferralsCount = paidCountRes.rows[0]?.cnt || 0;
     const referralLink = `https://t.me/${cleanBotUser}?start=ref_${uid}`;
 
     const invitedFriends = friendsRes.rows.map(f => ({
@@ -419,6 +446,9 @@ class ReferralService {
       rewards: this.getRewardsConfig(),
       stats: {
         invitedCount: refCountRes.rows[0]?.cnt || 0,
+        paidReferralsCount,
+        maxPaidReferrals: MAX_PAID_REFERRALS,
+        limitReached: paidReferralsCount >= MAX_PAID_REFERRALS,
         signupBonusTotalUzs: Number(bSum.signup_uzs || 0),
         starsBonusTotalUzs: Number(bSum.stars_uzs || 0),
         totalBonusUzs: Number(bSum.total_uzs || 0),

@@ -3978,6 +3978,9 @@
           <span data-i18n="refreshPlainBtn">Yangilash</span>
         </button>
       </div>
+      <div id="bonusLimitBanner" style="display:none; padding:12px 14px; border-radius:16px; background:rgba(245, 158, 11, 0.12); border:1px solid rgba(245, 158, 11, 0.4); color:#d97706; font-size:12.5px; font-weight:700; line-height:1.45; margin-bottom:14px;" data-i18n="bonusLimitNotice">
+        🎉 Siz maksimal 12 ta do'st uchun bonus oldingiz! Yangi do'stlaringizni taklif qilishda davom etishingiz mumkin, lekin bonus to'lovi 12 ta do'stgacha beriladi.
+      </div>
       <div class="admin-kpi-grid" id="bonusStatsGrid">
         <div class="admin-kpi-card">
           <span class="admin-kpi-label" data-i18n="bonusStatInvited">Taklif qilingan do'stlar</span>
@@ -4772,7 +4775,10 @@
         wheelAdminTestHint: "Admin rejimi: chiptasiz cheksiz aylantirish (sovg'a berilmaydi).",
         wheelAdminRealHint: "Admin rejimi: chiptasiz aylantirish (sovg'a haqiqiy beriladi).",
         wheelAdminTestBadge: "🧪 ADMIN TEST (Sovg'a berilmadi)",
-        wheelAdminTestDesc: "Test rejimida aylantirildi — balans va Stars yuborilmadi."
+        wheelAdminTestDesc: "Test rejimida aylantirildi — balans va Stars yuborilmadi.",
+        bonusLimitNotice: "🎉 Siz maksimal 12 ta do'st uchun bonus oldingiz! Yangi do'stlaringizni taklif qilishda davom etishingiz mumkin, lekin bonus to'lovi 12 ta do'stgacha beriladi.",
+        bonusLimitFriendBadge: "12 ta limitdan keyin",
+        bonusLimitFriendZero: "0 so'm"
       },
       ru: {
         greet: 'Привет',
@@ -4953,7 +4959,10 @@
         wheelAdminTestHint: 'Режим админа: безлимитно без билетов (приз не выдаётся).',
         wheelAdminRealHint: 'Режим админа: без билетов (приз выдаётся реально).',
         wheelAdminTestBadge: '🧪 АДМИН ТЕСТ (Приз не выдан)',
-        wheelAdminTestDesc: 'Тестовое вращение — баланс и Stars не начислены.'
+        wheelAdminTestDesc: 'Тестовое вращение — баланс и Stars не начислены.',
+        bonusLimitNotice: '🎉 Вы получили бонусы за максимум 12 друзей! Вы можете продолжать приглашать друзей, но бонусы начисляются только за первых 12.',
+        bonusLimitFriendBadge: 'Сверх лимита 12',
+        bonusLimitFriendZero: '0 сум'
       },
       en: {
         greet: 'Hello',
@@ -5134,7 +5143,10 @@
         wheelAdminTestHint: 'Admin mode: unlimited free spins (no prize awarded).',
         wheelAdminRealHint: 'Admin mode: unlimited spins (real prize awarded).',
         wheelAdminTestBadge: '🧪 ADMIN TEST (No prize awarded)',
-        wheelAdminTestDesc: 'Spun in test mode — no balance or Stars were awarded.'
+        wheelAdminTestDesc: 'Spun in test mode — no balance or Stars were awarded.',
+        bonusLimitNotice: '🎉 You earned bonuses for the maximum 12 friends! You can keep inviting friends, though cash bonuses apply only to the first 12.',
+        bonusLimitFriendBadge: 'Over 12 limit',
+        bonusLimitFriendZero: '0 UZS'
       }
     };
 
@@ -7708,6 +7720,11 @@
       document.getElementById('referralLinkDisplay').textContent = data.referralLink || '';
       document.getElementById('bonusFriendsCountBadge').textContent = `${friends.length} ta`;
 
+      const limitBanner = document.getElementById('bonusLimitBanner');
+      if (limitBanner) {
+        limitBanner.style.display = stats.limitReached ? 'block' : 'none';
+      }
+
       updateBonusJarUI(
         Number(stats.totalBonusUzs || 0),
         Number(stats.signupBonusTotalUzs || 0),
@@ -7721,12 +7738,17 @@
       } else {
         friendsEl.innerHTML = friends.map(f => {
           const joined = f.joinedAt ? String(f.joinedAt).slice(0, 10) : '-';
-          const starsBadge = f.starsBought
-            ? `<span class="badge stock-ok" style="padding:3px 8px; font-size:11.5px; display:inline-flex; align-items:center; gap:4px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> Stars olgan</span>`
-            : `<span class="badge platform" style="padding:3px 8px; font-size:11.5px; display:inline-flex; align-items:center; gap:4px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Stars kutilmoqda</span>`;
-          const statusLabel = f.earnedUzs > 0
-            ? `<span style="font-size:14px; font-weight:800; color:var(--success);">+${formatUzs(f.earnedUzs)}</span>`
-            : `<span style="font-size:12px; color:var(--text-muted);">Kutilmoqda</span>`;
+          const isOverCap = f.signupBonusStatus === 'limit_reached';
+          const starsBadge = isOverCap
+            ? `<span class="badge platform" style="padding:3px 8px; font-size:11.5px; display:inline-flex; align-items:center; gap:4px;">${escHtml(t('bonusLimitFriendBadge'))}</span>`
+            : f.starsBought
+              ? `<span class="badge stock-ok" style="padding:3px 8px; font-size:11.5px; display:inline-flex; align-items:center; gap:4px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> Stars olgan</span>`
+              : `<span class="badge platform" style="padding:3px 8px; font-size:11.5px; display:inline-flex; align-items:center; gap:4px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Stars kutilmoqda</span>`;
+          const statusLabel = isOverCap
+            ? `<span style="font-size:12px; color:var(--text-muted);">${escHtml(t('bonusLimitFriendZero'))}</span>`
+            : f.earnedUzs > 0
+              ? `<span style="font-size:14px; font-weight:800; color:var(--success);">+${formatUzs(f.earnedUzs)}</span>`
+              : `<span style="font-size:12px; color:var(--text-muted);">Kutilmoqda</span>`;
           return `
             <div class="star-pkg-card" style="cursor:default;">
               <div class="item-info">
