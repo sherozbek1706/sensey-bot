@@ -39,7 +39,9 @@ class CatalogService {
     }
 
     const raw = await resellerApi.getProducts();
-    const products = (raw.products || []).map(p => {
+    const products = (raw.products || [])
+      .filter(p => !`${p.name || ''} ${p.service_id || ''}`.toLowerCase().includes('gemini'))
+      .map(p => {
       const wholesaleUsd = (p.pricing_tiers && p.pricing_tiers.length > 0)
         ? p.pricing_tiers[0].price
         : 1.0;

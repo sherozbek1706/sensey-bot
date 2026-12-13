@@ -27,7 +27,7 @@ function registerStartHandlers(bot) {
         `✨ <b>Ilova orqali:</b>\n` +
         `• ⭐️ <b>Telegram Stars & Premium:</b> <i>Eng arzon narxda va avto-yetkazish</i>\n` +
         `• 🚀 <b>1 600+ SMM xizmatlar:</b> <i>Telegram, Instagram, YouTube, TikTok</i>\n` +
-        `• 🤖 <b>AI & Obunalar:</b> <i>Gemini Plus, Duolingo Super, Adobe Express, CapCut Pro</i>\n` +
+        `• 🤖 <b>AI & Obunalar:</b> <i>ChatGPT Plus, Duolingo Super, Adobe Express, CapCut Pro</i>\n` +
         `• 💳 <b>Hisobni to'ldirish va buyurtmalar tarixi</b>\n\n` +
         `👇 Do'konni ochish uchun pastdagi tugmani bosing:`;
 
