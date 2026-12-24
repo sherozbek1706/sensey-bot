@@ -2321,202 +2321,155 @@
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
     }
 
-    /* Super Yangilik — 100 000 so'm Omad Barabani Banner */
-    .wheel-promo-card {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 15px;
-      margin-bottom: 14px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 48%, #b45309 100%);
-      color: #ffffff;
-      cursor: pointer;
-      overflow: hidden;
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      box-shadow: 0 12px 28px -10px rgba(124, 58, 237, 0.45);
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
-    }
-
-    .wheel-promo-card:active {
-      transform: scale(0.985);
-    }
-
-    .wheel-promo-glow {
-      position: absolute;
-      top: -30px;
-      right: -20px;
-      width: 130px;
-      height: 130px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(251, 191, 36, 0.45) 0%, transparent 70%);
-      pointer-events: none;
-    }
-
-    .wheel-promo-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(251, 191, 36, 0.22);
-      border: 1px solid rgba(253, 224, 71, 0.45);
-      color: #fde68a;
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      margin-bottom: 6px;
-    }
-
-    .wheel-promo-title {
-      font-size: 16.5px;
-      font-weight: 800;
-      line-height: 1.22;
-      letter-spacing: -0.02em;
-      color: #ffffff;
-      margin-bottom: 3px;
-    }
-
-    .wheel-promo-sub {
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.86);
-      line-height: 1.35;
-    }
-
-    .wheel-promo-cta {
-      display: inline-flex;
-      align-items: center;
+    .hero-slide.wheel-ad {
+      background: radial-gradient(circle at 84% 46%, #a855f7, transparent 39%),
+                  linear-gradient(115deg, #140d36, #451891 75%, #301060);
       gap: 4px;
-      margin-top: 8px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: #ffffff;
-      color: #3b0764;
-      font-size: 11.5px;
-      font-weight: 800;
     }
-
+    .wheel-ad .hero-slide-cta {
+      background: linear-gradient(#fff4af, #ffbd39);
+      color: #321448;
+      box-shadow: 0 4px 16px #faad2938;
+    }
+    .wheel-ad strong {
+      display: block;
+      font-size: clamp(21px, 7vw, 34px);
+      letter-spacing: -.045em;
+      color: #ffe48c;
+      line-height: 1.2;
+    }
+    .wheel-ad .hero-slide-art {
+      width: 36%;
+      height: auto;
+      aspect-ratio: 1;
+      max-width: 144px;
+    }
     .wheel-promo-emblem {
-      position: relative;
-      z-index: 2;
-      width: 62px;
-      height: 62px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 32px;
-      flex-shrink: 0;
-      animation: wheelSlowSpin 12s linear infinite;
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff9cc 5%, #fcaf24 6% 14%, #fff2ae 15% 18%, #361660 19% 21%, transparent 22% 60%, #fff6bb 61%, #f59e0b 67%, #fff1b3 70%, transparent 71%),
+                  repeating-conic-gradient(#7436df 0 30deg, #ffb325 30deg 60deg, #321072 60deg 90deg, #ec4087 90deg 120deg);
+      box-shadow: 0 8px 22px #18083299, 0 0 26px #ffc85966;
+      animation: wheelTurn 9s linear infinite;
     }
-
-    @keyframes wheelSlowSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+    .wheel-ad .hero-slide-art::after {
+      content: '';
+      position: absolute;
+      top: -5%;
+      width: 17%;
+      height: 23%;
+      background: linear-gradient(110deg, #fffbd0, #ffb826);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+    @keyframes wheelTurn { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .wheel-promo-emblem { animation: none; }
     }
 
     /* Omad Barabani Section */
     .wheel-top-bar {
-      display: flex;
+      display: grid;
+      grid-template-columns: 40px 1fr 40px;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .wheel-ticket-pills {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
-    .wheel-ticket-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 6px 11px;
-      border-radius: 999px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-hairline);
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--text-primary);
-      box-shadow: var(--card-shadow);
-    }
-
-    .wheel-ticket-pill.big {
-      background: linear-gradient(135deg, #f59e0b, #7c3aed);
-      border-color: rgba(251, 191, 36, 0.6);
-      color: #ffffff;
-    }
-
-    .wheel-stage-card {
-      position: relative;
-      background: var(--bg-card);
-      border: 1px solid var(--border-hairline);
-      border-radius: 22px;
-      padding: 16px 8px 16px;
-      margin-bottom: 14px;
-      box-shadow: var(--card-shadow);
       text-align: center;
-      overflow: hidden;
     }
-
-    .wheel-stage-card.big-mode {
-      border-color: rgba(245, 158, 11, 0.55);
-      background: linear-gradient(180deg, rgba(124, 58, 237, 0.08) 0%, var(--bg-card) 55%);
+    .wheel-top-bar h1 { font-size: 20px; letter-spacing: -.6px; margin: 0; color: var(--text-primary); }
+    .wheel-top-bar button {
+      border-radius: 50%;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      height: 40px;
+      cursor: pointer;
     }
-
+    .wheel-nav {
+      display: flex;
+      margin: 6px 0 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .wheel-nav button {
+      flex: 1;
+      padding: 12px 0;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .wheel-nav .active { color: var(--text-primary); box-shadow: inset 0 -3px #14b8a6; }
+    .wheel-stage-card {
+      --accent: #63f5d3;
+      --halo: #116764;
+      --ink: #071b24;
+      background: radial-gradient(ellipse at 50% 43%, var(--halo), transparent 65%), #091927;
+      padding: 14px 14px 17px;
+      margin-bottom: 16px;
+      border-radius: 26px;
+      text-align: center;
+      box-shadow: inset 0 1px 0 #ffffff26, 0 9px 22px #071b241c;
+    }
+    .wheel-stage-card.big-mode { --accent: #ffd38a; --halo: #855032; }
     .wheel-mode-pills {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      margin-bottom: 14px;
       padding: 4px;
-      border-radius: 14px;
-      background: var(--bg-subtle);
+      margin-bottom: 12px;
+      background: #020d17a6;
+      border: 1px solid #ffffff1c;
+      border-radius: 16px;
     }
-
     .wheel-mode-btn {
-      border: none;
       background: transparent;
-      color: var(--text-secondary);
+      color: #c6d8e5;
+      border: 0;
       font-family: inherit;
-      font-size: 12.5px;
       font-weight: 700;
-      padding: 9px 8px;
-      border-radius: 11px;
+      padding: 10px 4px;
+      border-radius: 12px;
       cursor: pointer;
-      transition: all 0.16s ease;
     }
-
-    .wheel-mode-btn.active {
-      background: var(--bg-card);
-      color: var(--text-primary);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    .wheel-mode-btn.active { color: var(--ink); background: var(--accent); }
+    .wheel-mode-btn b {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 2px 9px;
+      border-radius: 8px;
+      background: #ffffff20;
     }
-
-    .wheel-mode-btn.big.active {
-      background: linear-gradient(135deg, #7c3aed, #d97706);
-      color: #ffffff;
-    }
-
+    .wheel-mode-btn.active b { background: #09192722; }
     .wheel-canvas-wrap {
       position: relative;
-      width: min(368px, calc(100vw - 44px));
-      height: min(368px, calc(100vw - 44px));
-      margin: 8px auto 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: min(354px, 94%, 48vh);
+      aspect-ratio: 1;
+      margin: 30px auto 24px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      padding: 5px;
+      background: linear-gradient(160deg, white, var(--accent) 25%, #183044 54%, var(--accent));
+      box-shadow: 0 8px 0 #031421, 0 14px 26px #0007;
     }
-
+    .wheel-canvas-wrap.spinning { box-shadow: 0 0 24px var(--accent); }
+    .wheel-rotor .winner { fill: #ffd274; stroke: white; stroke-width: 4; }
+    .wheel-rotor .winner + text { fill: #091927; }
+    #wheelSpinMainBtn {
+      background: var(--accent);
+      color: var(--ink);
+      width: 100%;
+      border-radius: 16px;
+      box-shadow: inset 0 -3px 0 #0002;
+      min-height: 51px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    #wheelSpinHint { color: #bfd4de; font-size: 12px; margin: 11px auto 0; line-height: 1.5; }
+    #wheelStoryCard { border-radius: 22px; border-top: 3px solid #19b99f; }
+    #wheelSubPanePrizes .wheel-prize-grid { grid-template-columns: repeat(auto-fit, minmax(min(180px,100%),1fr)); }
+    #wheelSubPanePrizes .wheel-prize-item { padding: 13px; }
     .wheel-pointer {
       position: absolute;
       top: -15px;
@@ -2534,12 +2487,18 @@
       pointer-events: none;
     }
 
+    .wheel-mask {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      overflow: hidden;
+    }
+
     .wheel-rotor {
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      border: 5px solid rgba(251, 191, 36, 0.8);
-      box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.14), 0 16px 36px rgba(15, 23, 42, 0.32);
+      background: #0a2234;
       will-change: transform;
       overflow: hidden;
     }
@@ -2547,16 +2506,12 @@
     .wheel-center-btn {
       position: absolute;
       z-index: 10;
-      width: 72px;
-      height: 72px;
+      width: 22%;
+      aspect-ratio: 1;
       border-radius: 50%;
-      border: 4px solid #fde047;
-      background: linear-gradient(135deg, #0f172a, #1e293b);
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.03em;
+      border: 4px solid #102c40;
+      background: linear-gradient(145deg, white, var(--accent) 65%);
+      color: var(--ink);
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -3269,24 +3224,19 @@
     <section id="tab-stars" class="tab-view active">
       <div class="hero-slider-wrap" id="heroSliderWrap">
         <div class="hero-slider-track" id="heroSliderTrack">
-          <!-- Slayd 0: Super Yangilik — 100 000 so'm Omad Barabani -->
-          <div class="hero-slide" style="background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 52%, #b45309 100%);" onclick="onHeroSlideTap(0)">
+          <div class="hero-slide wheel-ad" onclick="onHeroSlideTap(0)">
             <div class="hero-slide-orb"></div>
             <div class="hero-slide-orb-2"></div>
             <div style="flex:1; min-width:0; position:relative; z-index:2;">
               <span class="hero-slide-badge" style="background:rgba(251,191,36,0.22); border-color:rgba(253,224,71,0.45); color:#fde68a;">
-                <span data-i18n="wheelPromoBadge">🔥 SUPER YANGILIK</span>
+                <span data-i18n="wheelPromoBadge">✦ OMAD BARABANI</span>
               </span>
-              <div class="hero-slide-main" style="margin-top:6px;">
-                <span class="hero-slide-price" style="font-size:20px;" data-i18n="wheelPromoTitle">Sovrin: 100 000 so'm</span>
-              </div>
-              <span class="hero-slide-cta" style="margin-top:10px;">
-                <span data-i18n="wheelPromoCta">🎡 Aylantirish →</span>
-              </span>
+              <strong data-i18n="wheelPromoTitle">20 000 so'm</strong>
+              <div style="font-size:12px;margin-top:3px" data-i18n="wheelPromoSub">va boshqa sovrinlar</div>
+              <span class="hero-slide-cta" style="margin-top:10px" data-i18n="wheelPromoCta">Aylantirish →</span>
             </div>
-            <div class="hero-slide-art">
-              <div class="banner-star-glow" style="background: radial-gradient(circle, rgba(251, 191, 36, 0.5) 0%, rgba(251, 191, 36, 0) 70%);"></div>
-              <div class="wheel-promo-emblem" style="width:74px; height:74px; font-size:40px; border-radius:22px;" aria-hidden="true">🎡</div>
+            <div class="hero-slide-art" aria-hidden="true">
+              <div class="wheel-promo-emblem"></div>
             </div>
           </div>
 
@@ -3491,28 +3441,19 @@
       </div>
     </section>
 
-    <!-- TAB: OMAD BARABANI (100 000 so'm Aksiya) -->
+    <!-- TAB: OMAD BARABANI -->
     <section id="tab-wheel" class="tab-view">
       <div class="wheel-top-bar">
-        <button type="button" class="copy-btn" style="padding:7px 12px; font-size:12.5px; font-weight:700; border-radius:11px;" onclick="switchTab('stars')" data-i18n="wheelBackBtn">⬅️ Orqaga</button>
-        <div class="wheel-ticket-pills">
-          <span class="wheel-ticket-pill">🎟 <span id="wheelRegularTicketsVal">0</span> <span data-i18n="wheelTicketWord">chipta</span></span>
-          <span class="wheel-ticket-pill big" id="wheelBigTicketsPill" style="display:none;">👑 <span id="wheelBigTicketsVal">0</span> <span data-i18n="wheelBigWord">katta</span></span>
-        </div>
+        <button type="button" onclick="switchTab('stars')" aria-labelledby="wheelBackLabel">
+          <span hidden id="wheelBackLabel" data-i18n="wheelBackBtn">Orqaga</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        </button>
+        <h1 data-i18n="wheelHeroTitle">Omad Barabani</h1>
       </div>
-
-      <div class="stars-hero-banner" style="min-height:auto; padding:15px 16px; margin-bottom:14px; cursor:default; background:linear-gradient(135deg, #1e1b4b 0%, #581c87 55%, #b45309 100%);">
-        <div style="flex:1; min-width:0; position:relative; z-index:2;">
-          <span class="banner-badge" style="margin-bottom:5px;" data-i18n="wheelHeroBadge">🔥 SUPER YANGILIK</span>
-          <h1 class="sheet-title" style="color:#ffffff; font-size:18px; margin:0 0 3px;" data-i18n="wheelHeroTitle">Omad Barabani — 100 000 so'm</h1>
-          <div style="font-size:12px; color:rgba(255,255,255,0.86);" data-i18n="wheelHeroDesc">Har bir chipta = 1 marta aylantirish. Pul darhol balansga, Stars esa @username ga tushadi!</div>
-        </div>
-      </div>
-
-      <div class="stars-seg-switcher" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 14px;">
-        <button type="button" class="stars-seg-btn active" id="wheelSubBtnPlay" onclick="switchWheelSubTab('play')" data-i18n="wheelSubTabPlay">🎡 Baraban</button>
-        <button type="button" class="stars-seg-btn" id="wheelSubBtnPrizes" onclick="switchWheelSubTab('prizes')" data-i18n="wheelSubTabPrizes">🎁 Sovrinlar</button>
-        <button type="button" class="stars-seg-btn" id="wheelSubBtnWins" onclick="switchWheelSubTab('wins')" data-i18n="wheelSubTabWins">🏆 Yutuqlarim</button>
+      <div class="wheel-nav">
+        <button type="button" class="active" id="wheelSubBtnPlay" onclick="switchWheelSubTab('play')" data-i18n="wheelSubTabPlay">Baraban</button>
+        <button type="button" id="wheelSubBtnPrizes" onclick="switchWheelSubTab('prizes')" data-i18n="wheelSubTabPrizes">Sovrinlar</button>
+        <button type="button" id="wheelSubBtnWins" onclick="switchWheelSubTab('wins')" data-i18n="wheelSubTabWins">Yutuqlarim</button>
       </div>
 
       <!-- SUB-TAB 1: BARABAN + INSTAGRAM STORY -->
@@ -3520,10 +3461,10 @@
         <div class="wheel-stage-card" id="wheelStageCard">
           <div class="wheel-mode-pills">
             <button type="button" class="wheel-mode-btn active" id="wheelModeRegularBtn" onclick="selectWheelMode('regular')">
-              <span data-i18n="wheelModeRegLabel">🎡 Oddiy</span> (<span id="wheelModeRegCount">0</span>)
+              <span data-i18n="wheelModeRegLabel">Oddiy</span> <b id="wheelModeRegCount">0</b>
             </button>
             <button type="button" class="wheel-mode-btn big" id="wheelModeBigBtn" onclick="selectWheelMode('big')">
-              <span data-i18n="wheelModeBigLabel">👑 Katta</span> (<span id="wheelModeBigCount">0</span>)
+              <span data-i18n="wheelModeBigLabel">Katta</span> <b id="wheelModeBigCount">0</b>
             </button>
           </div>
 
@@ -3549,34 +3490,35 @@
                 <circle cx="18" cy="15.5" r="6" fill="#0f172a" stroke="#fde68a" stroke-width="1.6"/>
               </svg>
             </div>
-            <div class="wheel-rotor" id="wheelRotor"></div>
-            <button type="button" class="wheel-center-btn" id="wheelCenterSpinBtn" onclick="spinActiveWheel()">
-              <span style="font-size:17px; line-height:1;">🎯</span>
-              <span style="margin-top:2px;">SPIN</span>
+            <div class="wheel-mask"><div class="wheel-rotor" id="wheelRotor"></div></div>
+            <button type="button" class="wheel-center-btn" id="wheelCenterSpinBtn" aria-labelledby="wheelSpinMainBtn" onclick="spinActiveWheel()">
+              <svg width="54%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 10a8 8 0 1 0-.8 6M20 4v6h-6"/>
+              </svg>
             </button>
           </div>
 
-          <button type="button" class="btn-primary" id="wheelSpinMainBtn" onclick="spinActiveWheel()" style="padding:14px 16px; font-size:14.5px; font-weight:800;">
-            🎡 Barabanni aylantirish (1 chipta)
-          </button>
-          <div id="wheelSpinHint" style="margin-top:8px; font-size:12px; color:var(--text-muted); font-weight:600;">
-            Chiptangiz 0 ta — pastdan Instagram story havolasini yuborib +2 chipta oling!
+          <button type="button" class="btn-primary" id="wheelSpinMainBtn" onclick="spinActiveWheel()">…</button>
+          <div id="wheelSpinHint" aria-live="polite">
+            …
           </div>
         </div>
 
         <!-- Instagram Story orqali +2 chipta olish bloki -->
         <div class="wallet-card" id="wheelStoryCard" style="padding:16px; margin-bottom:16px;">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
-            <div style="font-size:15px; font-weight:800; color:var(--text-primary);" data-i18n="wheelStoryTitle">📸 +2 ta chipta olish</div>
+            <div style="font-size:15px; font-weight:800; color:var(--text-primary);" data-i18n="wheelStoryTitle">+2 ta chipta olish</div>
             <span class="badge stock-ok" style="font-size:11px;" data-i18n="wheelStoryTimeBadge">15 daqiqa</span>
           </div>
 
           <div id="wheelStoryStepsText" style="font-size:12.5px; color:var(--text-secondary); line-height:1.55; margin-bottom:12px; white-space:pre-line;" data-i18n="wheelStorySteps">
-            1. Instagram sahifamizga kiring va aksiya postini story'ingizga qo'ying. 2. Qo'ygan Instagram story havolasini pastga kiriting. 3. Adminimiz 15 daqiqa ichida tasdiqlaydi va sizga +2 ta chipta beriladi!
+            1. Quyidagi tugma orqali Reels videosini oching va uni Instagram Story’da ulashing.
+2. O‘z Story’ingiz havolasini pastga kiriting.
+3. Admin 15 daqiqa ichida tekshiradi. Tasdiqlansa, 2 ta chipta olasiz.
           </div>
 
           <button type="button" class="copy-btn" id="wheelOpenInstagramBtn" onclick="openPromoInstagram()" style="width:100%; padding:11px 12px; border-radius:12px; font-weight:700; margin-bottom:12px; display:flex; align-items:center; justify-content:center; gap:7px;">
-            <span data-i18n="wheelOpenIgBtn">📸 Instagram postni ochish</span>
+            <span data-i18n="wheelOpenIgBtn">📸 Reels videosini ochish</span>
           </button>
 
           <div id="wheelStoryBody">
@@ -3587,6 +3529,7 @@
 
       <!-- SUB-TAB 2: BATAFSIL SOVRINLAR RO'YXATI -->
       <div id="wheelSubPanePrizes" style="display:none;">
+        <p data-i18n="wheelHeroDesc" style="color:var(--text-secondary);font-size:13px;line-height:1.5;margin-bottom:16px"></p>
         <div class="section-head" style="margin-top:2px;">
           <h2 class="section-title" style="font-size:16px;" data-i18n="wheelRegPrizesTitle">🎡 Oddiy baraban sovrinlari</h2>
           <span class="section-meta" data-i18n="wheelRegPrizesCount">14 ta sovrin</span>
@@ -4689,24 +4632,25 @@
         langChanged: '✅ Til O\'zbekchaga o\'zgartirildi',
         popularBadge: '🔥 Mashhur',
         wheelCurrency: "so'm",
-        wheelPromoBadge: '🔥 SUPER YANGILIK',
-        wheelPromoTitle: "Sovrin: 100 000 so'm",
-        wheelPromoCta: '🎡 Aylantirish →',
-        wheelBackBtn: '⬅️ Orqaga',
+        wheelPromoBadge: '✦ OMAD BARABANI',
+        wheelPromoTitle: "20 000 so'm",
+        wheelPromoSub: 'va boshqa sovrinlar',
+        wheelPromoCta: 'Aylantirish →',
+        wheelBackBtn: 'Orqaga',
         wheelTicketWord: 'chipta',
         wheelBigWord: 'katta',
         wheelHeroBadge: '🔥 SUPER YANGILIK',
-        wheelHeroTitle: "Omad Barabani — 100 000 so'm",
+        wheelHeroTitle: "Omad Barabani",
         wheelHeroDesc: "Har bir chipta = 1 marta aylantirish. Pul darhol balansga, Stars esa @username ga tushadi!",
-        wheelSubTabPlay: '🎡 Baraban',
-        wheelSubTabPrizes: '🎁 Sovrinlar',
-        wheelSubTabWins: '🏆 Yutuqlarim',
-        wheelModeRegLabel: '🎡 Oddiy',
-        wheelModeBigLabel: '👑 Katta',
-        wheelStoryTitle: '📸 +2 ta chipta olish',
+        wheelSubTabPlay: 'Baraban',
+        wheelSubTabPrizes: 'Sovrinlar',
+        wheelSubTabWins: 'Yutuqlarim',
+        wheelModeRegLabel: 'Oddiy',
+        wheelModeBigLabel: 'Katta',
+        wheelStoryTitle: '+2 ta chipta olish',
         wheelStoryTimeBadge: '15 daqiqa',
-        wheelStorySteps: "1. Instagram sahifamizga kiring va postni story'ingizga qo'ying.\n2. Qo'ygan Instagram story havolasini pastga kiriting.\n3. Adminimiz 15 daqiqa ichida tasdiqlaydi va +2 ta chipta beriladi!",
-        wheelOpenIgBtn: '📸 Instagram postni ochish',
+        wheelStorySteps: "1. Quyidagi tugma orqali Reels videosini oching va uni Instagram Story’da ulashing.\n2. O‘z Story’ingiz havolasini pastga kiriting.\n3. Admin 15 daqiqa ichida tekshiradi. Tasdiqlansa, 2 ta chipta olasiz.",
+        wheelOpenIgBtn: '📸 Reels videosini ochish',
         wheelLoading: 'Yuklanmoqda...',
         wheelRegPrizesTitle: '🎡 Oddiy baraban sovrinlari',
         wheelRegPrizesCount: '14 ta sovrin',
@@ -4721,15 +4665,15 @@
         wheelTierSuper: '🔥 Super',
         wheelTierRare: '💎 Noyob',
         wheelTierBonus: 'Bonus',
-        wheelBtnSpinBig: '👑 Katta barabanni aylantirish ({n} ta)',
-        wheelBtnNeedBig: '👑 Katta baraban (Oddiy barabandan yuting)',
-        wheelBtnSpinReg: '🎡 Barabanni aylantirish ({n} ta chipta)',
-        wheelBtnNeedReg: '🎟 Chipta olish uchun pastga tushing ↓',
-        wheelSpinningBtn: '🎡 Aylanmoqda...',
-        wheelHintBigOk: "👑 Katta barabanda minimal yutuq 3 000 so'm yoki 20 ⭐️ dan boshlanadi!",
-        wheelHintBigEmpty: 'Oddiy barabanda «Katta baraban» sektorini yutib, shu yerni oching!',
-        wheelHintRegOk: 'Sizda {n} ta chipta bor — har bir aylantirish 1 chipta sarflaydi!',
-        wheelHintRegEmpty: "Boshlang'ich chiptangiz 0 ta — pastdan Instagram story havolasini yuborib +2 chipta oling!",
+        wheelBtnSpinBig: "Katta barabanni aylantirish",
+        wheelBtnNeedBig: "Oddiy barabanga o‘tish →",
+        wheelBtnSpinReg: "Aylantirish · 1 chipta",
+        wheelBtnNeedReg: "2 ta chipta olish ↓",
+        wheelSpinningBtn: 'Aylanmoqda...',
+        wheelHintBigOk: "Katta barabanda minimal yutuq 3 000 so'm yoki 20 ⭐️ dan boshlanadi!",
+        wheelHintBigEmpty: "Katta chiptani oddiy barabanda yutib oling.",
+        wheelHintRegOk: "1 chipta bilan 1 marta aylantirasiz.",
+        wheelHintRegEmpty: "Instagram Story havolasini yuboring.",
         wheelTimerTitle: '⏳ Admin tekshirish taymeri',
         wheelTimerDesc: "So'rovingiz yuborildi! Admin tasdiqlasa sizga xabar beramiz va +{n} ta chipta darhol qo'shiladi.",
         wheelCheckStatusBtn: '🔄 Holatni tekshirish',
@@ -4875,24 +4819,25 @@
         langChanged: '✅ Язык изменён на Русский',
         popularBadge: '🔥 Популярно',
         wheelCurrency: 'сум',
-        wheelPromoBadge: '🔥 СУПЕР НОВОСТЬ',
-        wheelPromoTitle: 'Приз: 100 000 сум',
-        wheelPromoCta: '🎡 Крутить →',
-        wheelBackBtn: '⬅️ Назад',
+        wheelPromoBadge: '✦ КОЛЕСО УДАЧИ',
+        wheelPromoTitle: "20 000 сум",
+        wheelPromoSub: 'и другие призы',
+        wheelPromoCta: 'Крутить →',
+        wheelBackBtn: 'Назад',
         wheelTicketWord: 'билет(а)',
         wheelBigWord: 'больших',
         wheelHeroBadge: '🔥 СУПЕР НОВОСТЬ',
-        wheelHeroTitle: 'Колесо Удачи — 100 000 сум',
+        wheelHeroTitle: 'Колесо Удачи',
         wheelHeroDesc: '1 билет = 1 вращение. Деньги сразу на баланс, а Stars отправляются на @username!',
-        wheelSubTabPlay: '🎡 Колесо',
-        wheelSubTabPrizes: '🎁 Призы',
-        wheelSubTabWins: '🏆 Мои призы',
-        wheelModeRegLabel: '🎡 Обычное',
-        wheelModeBigLabel: '👑 Большое',
-        wheelStoryTitle: '📸 Получить +2 билета',
+        wheelSubTabPlay: 'Колесо',
+        wheelSubTabPrizes: 'Призы',
+        wheelSubTabWins: 'Мои призы',
+        wheelModeRegLabel: 'Обычное',
+        wheelModeBigLabel: 'Большое',
+        wheelStoryTitle: 'Получить +2 билета',
         wheelStoryTimeBadge: '15 минут',
-        wheelStorySteps: '1. Перейдите в наш Instagram и выложите пост в свою Story.\n2. Вставьте ссылку на вашу Instagram Story ниже.\n3. Админ проверит за 15 минут и начислит +2 билета!',
-        wheelOpenIgBtn: '📸 Открыть пост в Instagram',
+        wheelStorySteps: "1. Откройте Reels по кнопке ниже и поделитесь им в своей истории Instagram.\n2. Вставьте ссылку на свою историю ниже.\n3. Администратор проверит её в течение 15 минут. После одобрения вы получите 2 билета.",
+        wheelOpenIgBtn: '📸 Открыть Reels в Instagram',
         wheelLoading: 'Загрузка...',
         wheelRegPrizesTitle: '🎡 Призы обычного колеса',
         wheelRegPrizesCount: '14 призов',
@@ -4907,15 +4852,15 @@
         wheelTierSuper: '🔥 Супер',
         wheelTierRare: '💎 Редкий',
         wheelTierBonus: 'Бонус',
-        wheelBtnSpinBig: '👑 Крутить Большое колесо ({n})',
-        wheelBtnNeedBig: '👑 Большое колесо (выиграйте в обычном)',
-        wheelBtnSpinReg: '🎡 Крутить колесо (билетов: {n})',
-        wheelBtnNeedReg: '🎟 Чтобы получить билеты, перейдите ниже ↓',
-        wheelSpinningBtn: '🎡 Вращается...',
-        wheelHintBigOk: '👑 В Большом колесе минимальный приз — от 3 000 сум или 20 ⭐️!',
-        wheelHintBigEmpty: 'Выиграйте сектор «Большое колесо» в обычном колесе!',
-        wheelHintRegOk: 'У вас {n} билет(а) — каждое вращение тратит 1 билет!',
-        wheelHintRegEmpty: 'У вас 0 билетов — отправьте ссылку на Instagram Story ниже и получите +2 билета!',
+        wheelBtnSpinBig: "Крутить большое колесо",
+        wheelBtnNeedBig: "К обычному колесу →",
+        wheelBtnSpinReg: "Крутить · 1 билет",
+        wheelBtnNeedReg: "Получить 2 билета ↓",
+        wheelSpinningBtn: 'Вращается...',
+        wheelHintBigOk: 'В Большом колесе минимальный приз — от 3 000 сум или 20 ⭐️!',
+        wheelHintBigEmpty: "Выиграйте большой билет в обычном колесе.",
+        wheelHintRegOk: "Один билет на одно вращение.",
+        wheelHintRegEmpty: "Пришлите ссылку на историю в Instagram.",
         wheelTimerTitle: '⏳ Таймер проверки админом',
         wheelTimerDesc: 'Заявка отправлена! Как только админ подтвердит, мы сообщим вам и сразу начислим +{n} билета.',
         wheelCheckStatusBtn: '🔄 Проверить статус',
@@ -5061,24 +5006,25 @@
         langChanged: '✅ Language changed to English',
         popularBadge: '🔥 Popular',
         wheelCurrency: 'UZS',
-        wheelPromoBadge: '🔥 SUPER NEWS',
-        wheelPromoTitle: 'Prize: 100,000 UZS',
-        wheelPromoCta: '🎡 Spin now →',
-        wheelBackBtn: '⬅️ Back',
+        wheelPromoBadge: '✦ LUCKY WHEEL',
+        wheelPromoTitle: "20,000 UZS",
+        wheelPromoSub: 'and more prizes',
+        wheelPromoCta: 'Spin now →',
+        wheelBackBtn: 'Back',
         wheelTicketWord: 'tickets',
         wheelBigWord: 'mega',
         wheelHeroBadge: '🔥 SUPER NEWS',
-        wheelHeroTitle: 'Lucky Wheel — 100,000 UZS',
+        wheelHeroTitle: 'Lucky Wheel',
         wheelHeroDesc: '1 ticket = 1 spin. Cash goes straight to balance, Stars are sent to @username!',
-        wheelSubTabPlay: '🎡 Wheel',
-        wheelSubTabPrizes: '🎁 Prizes',
-        wheelSubTabWins: '🏆 My Wins',
-        wheelModeRegLabel: '🎡 Regular',
-        wheelModeBigLabel: '👑 Mega',
-        wheelStoryTitle: '📸 Get +2 Tickets',
+        wheelSubTabPlay: 'Wheel',
+        wheelSubTabPrizes: 'Prizes',
+        wheelSubTabWins: 'My Wins',
+        wheelModeRegLabel: 'Regular',
+        wheelModeBigLabel: 'Mega',
+        wheelStoryTitle: 'Get +2 Tickets',
         wheelStoryTimeBadge: '15 mins',
-        wheelStorySteps: '1. Visit our Instagram page and share the post to your Story.\n2. Paste your Instagram Story link below.\n3. Our admin reviews within 15 minutes and awards +2 tickets!',
-        wheelOpenIgBtn: '📸 Open Instagram Post',
+        wheelStorySteps: "1. Open the Reel below and share it to your Instagram Story.\n2. Paste the link to your own Story below.\n3. An admin will review it within 15 minutes. Once approved, you’ll receive 2 tickets.",
+        wheelOpenIgBtn: '📸 Open Instagram Reel',
         wheelLoading: 'Loading...',
         wheelRegPrizesTitle: '🎡 Regular Wheel Prizes',
         wheelRegPrizesCount: '14 prizes',
@@ -5093,15 +5039,15 @@
         wheelTierSuper: '🔥 Super',
         wheelTierRare: '💎 Rare',
         wheelTierBonus: 'Bonus',
-        wheelBtnSpinBig: '👑 Spin Mega Wheel ({n} left)',
-        wheelBtnNeedBig: '👑 Mega Wheel (win in Regular)',
-        wheelBtnSpinReg: '🎡 Spin the Wheel ({n} tickets)',
-        wheelBtnNeedReg: '🎟 Scroll down to get tickets ↓',
-        wheelSpinningBtn: '🎡 Spinning...',
-        wheelHintBigOk: '👑 Mega Wheel guarantees at least 3,000 UZS or 20 ⭐️!',
-        wheelHintBigEmpty: 'Win the «Mega Wheel» slice on the Regular wheel to unlock!',
-        wheelHintRegOk: 'You have {n} ticket(s) — each spin uses 1 ticket!',
-        wheelHintRegEmpty: 'You start with 0 tickets — submit your Instagram Story link below to get +2 tickets!',
+        wheelBtnSpinBig: "Spin Mega Wheel",
+        wheelBtnNeedBig: "Go to Regular Wheel →",
+        wheelBtnSpinReg: "Spin · 1 ticket",
+        wheelBtnNeedReg: "Get 2 tickets ↓",
+        wheelSpinningBtn: 'Spinning...',
+        wheelHintBigOk: 'Mega Wheel guarantees at least 3,000 UZS or 20 ⭐️!',
+        wheelHintBigEmpty: "Win a Mega ticket on the Regular Wheel.",
+        wheelHintRegOk: "One ticket per spin.",
+        wheelHintRegEmpty: "Submit your Instagram Story link.",
         wheelTimerTitle: '⏳ Admin review timer',
         wheelTimerDesc: 'Request submitted! Once admin approves, we will notify you and immediately add +{n} tickets.',
         wheelCheckStatusBtn: '🔄 Check status',
@@ -8722,7 +8668,7 @@
     }
 
     function openPromoInstagram() {
-      const url = wheelState?.config?.instagramUrl || 'https://www.instagram.com/reel/Dgmzg6kNdTH/?evlk=Y3E2ejhxa3p6c2Z4';
+      const url = wheelState?.config?.instagramUrl || 'https://www.instagram.com/reel/DhU_H__BZfN/';
       if (tg?.openLink) {
         tg.openLink(url);
       } else {
@@ -8758,13 +8704,6 @@
       const regTickets = Number(wheelState.tickets || 0);
       const bigTickets = Number(wheelState.bigTickets || 0);
 
-      const regEl = document.getElementById('wheelRegularTicketsVal');
-      const bigEl = document.getElementById('wheelBigTicketsVal');
-      const bigPill = document.getElementById('wheelBigTicketsPill');
-      if (regEl) regEl.textContent = regTickets;
-      if (bigEl) bigEl.textContent = bigTickets;
-      if (bigPill) bigPill.style.display = bigTickets > 0 ? 'inline-flex' : 'none';
-
       const mReg = document.getElementById('wheelModeRegCount');
       const mBig = document.getElementById('wheelModeBigCount');
       if (mReg) mReg.textContent = regTickets;
@@ -8772,6 +8711,7 @@
 
       if (activeWheelMode === 'big' && bigTickets === 0 && regTickets > 0 && !wheelIsSpinning && !currentUser?.isAdmin) {
         activeWheelMode = 'regular';
+        wheelCurrentDeg = 0;
       }
 
       renderWheelStage();
@@ -8803,6 +8743,9 @@
       const cx = 180, cy = 180, r = 180;
       const sliceDeg = 360 / n;
 
+      const palette = n === 7
+        ? ['#ffcb80', '#193648', '#fff1d3', '#99502a', '#fff1d3', '#193648', '#99502a']
+        : ['#dffaf5', '#145461'];
       const slices = prizes.map((p, i) => {
         const startRad = ((-90 + i * sliceDeg) * Math.PI) / 180;
         const endRad = ((-90 + (i + 1) * sliceDeg) * Math.PI) / 180;
@@ -8814,28 +8757,32 @@
 
         const midDeg = -90 + (i + 0.5) * sliceDeg;
         const midRad = (midDeg * Math.PI) / 180;
-        const textR = 118;
+        const textR = 108;
+        const color = palette[i % palette.length];
+        const ink = ['#ffcb80', '#fff1d3', '#dffaf5'].includes(color) ? '#092738' : '#ffffff';
         const tx = cx + textR * Math.cos(midRad);
         const ty = cy + textR * Math.sin(midRad);
-        const fontSize = n > 10 ? 13 : 15.5;
+        const fontSize = n > 10 ? 16 : 18;
         const displayShort = localizeWheelPrize(p, true);
 
         return `
           <path d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z"
-            fill="${p.color}" stroke="rgba(255,255,255,0.2)" stroke-width="1.4" />
+            data-sector="${i}" fill="${color}" stroke="#0b2538" stroke-width="1.5" />
           <text x="${tx.toFixed(2)}" y="${ty.toFixed(2)}"
-            fill="#ffffff"
+            fill="${ink}"
             font-size="${fontSize}"
             font-weight="800"
             font-family="Plus Jakarta Sans, sans-serif"
             text-anchor="middle"
             dominant-baseline="middle"
-            transform="rotate(${midDeg.toFixed(2)} ${tx.toFixed(2)} ${ty.toFixed(2)})"
-            style="text-shadow: 0 1px 3px rgba(0,0,0,0.45);">${escHtml(displayShort)}</text>
+            transform="rotate(${midDeg.toFixed(2)} ${tx.toFixed(2)} ${ty.toFixed(2)})">${escHtml(displayShort)}</text>
         `;
       }).join('');
 
-      return `<svg viewBox="0 0 360 360" width="100%" height="100%" style="display:block;">${slices}</svg>`;
+      return `<svg viewBox="0 0 360 360" width="100%" height="100%" style="display:block;">${slices}
+        <circle cx="180" cy="180" r="173" fill="none" stroke="#091e2f" stroke-width="14"/>
+        <circle cx="180" cy="180" r="173" fill="none" stroke="var(--accent)" stroke-width="6"
+          stroke-linecap="round" stroke-dasharray="0 ${2*Math.PI*173/28}"/></svg>`;
     }
 
     function renderWheelStage() {
@@ -8850,6 +8797,7 @@
 
       const rotor = document.getElementById('wheelRotor');
       if (rotor && !wheelIsSpinning) {
+        if (wheelCurrentDeg === 0 && prizes.length) wheelCurrentDeg = -180 / prizes.length;
         rotor.style.transition = 'none';
         rotor.style.transform = `rotate(${wheelCurrentDeg}deg)`;
         rotor.innerHTML = buildWheelSvg(prizes);
@@ -8866,8 +8814,9 @@
         document.getElementById('wheelAdminRealBtn')?.classList.toggle('active', !wheelAdminTestMode);
       }
 
+      if (wheelIsSpinning) return;
       if (mainBtn) {
-        mainBtn.disabled = wheelIsSpinning;
+        mainBtn.disabled = false;
         if (isAdm) {
           const modeLbl = isBig ? t('wheelModeBigLabel') : t('wheelModeRegLabel');
           mainBtn.textContent = wheelAdminTestMode
@@ -8879,7 +8828,7 @@
             : (avail > 0 ? t('wheelBtnSpinReg').replace('{n}', avail) : t('wheelBtnNeedReg'));
         }
       }
-      if (centerBtn) centerBtn.disabled = wheelIsSpinning;
+      if (centerBtn) centerBtn.disabled = false;
       if (hintEl) {
         if (isAdm) {
           hintEl.textContent = wheelAdminTestMode ? t('wheelAdminTestHint') : t('wheelAdminRealHint');
@@ -9015,9 +8964,8 @@
       const avail = isBig ? Number(wheelState.bigTickets || 0) : Number(wheelState.tickets || 0);
       if (!currentUser?.isAdmin && avail < 1) {
         if (isBig) {
-          showToast(t('wheelNoBigToast'));
+          selectWheelMode('regular');
         } else {
-          showToast(t('wheelNoRegToast'));
           document.getElementById('wheelStoryCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
         return;
@@ -9059,19 +9007,32 @@
         let delta = targetMod - curMod;
         if (delta < 0) delta += 360;
         const jitter = (Math.random() - 0.5) * (sliceDeg * 0.34);
-        wheelCurrentDeg = wheelCurrentDeg + 12 * 360 + delta + jitter;
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const duration = reduced ? 0 : 5200;
+        wheelCurrentDeg = curMod + (reduced ? 0 : 7 * 360) + delta + jitter;
 
         const rotor = document.getElementById('wheelRotor');
         if (rotor) {
+          rotor.style.transition = 'none';
+          rotor.style.transform = `rotate(${curMod}deg)`;
+          rotor.innerHTML = buildWheelSvg(prizes);
           void rotor.offsetWidth;
-          rotor.style.transition = 'transform 7.2s cubic-bezier(0.08, 0.9, 0.14, 1)';
+          if (!reduced) {
+            rotor.closest('.wheel-canvas-wrap').classList.add('spinning');
+            rotor.style.transition = `transform ${duration}ms cubic-bezier(.18,.04,.16,1)`;
+            startWheelTickTracker(sliceDeg);
+          }
           rotor.style.transform = `rotate(${wheelCurrentDeg}deg)`;
-          startWheelTickTracker(sliceDeg);
         }
 
         setTimeout(() => {
-          wheelIsSpinning = false;
           stopWheelTickTracker();
+          rotor?.closest('.wheel-canvas-wrap').classList.remove('spinning');
+          rotor?.querySelector(`[data-sector="${data.prizeIndex}"]`)?.classList.add('winner');
+        }, duration);
+
+        setTimeout(() => {
+          wheelIsSpinning = false;
           playWheelWinChime();
           try { tg?.HapticFeedback?.notificationOccurred?.('success'); } catch (e) {}
           wheelState = data;
@@ -9080,7 +9041,7 @@
           }
           renderWheelAll();
           showWheelWinModal(data.spin, data.prize, Boolean(data.testMode));
-        }, 7800);
+        }, duration + 650);
       } catch (e) {
         wheelIsSpinning = false;
         renderWheelStage();
