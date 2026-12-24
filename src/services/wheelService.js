@@ -12,14 +12,14 @@ const keyboards = require('../bot/keyboards');
 const REGULAR_PRIZES = [
   { key: 'uzs_20000', label: "20 000 so'm", shortLabel: "20 000", type: 'money', amountUzs: 20000, starsQty: 0, weight: 3, color: '#b45309', tier: 'legendary' },
   { key: 'uzs_300', label: "300 so'm", shortLabel: "300", type: 'money', amountUzs: 300, starsQty: 0, weight: 4350, color: '#18181b', tier: 'common' },
-  { key: 'stars_5', label: '5 ⭐️', shortLabel: '5 ⭐️', type: 'stars', amountUzs: 0, starsQty: 5, weight: 750, color: '#27272a', tier: 'uncommon' },
+  { key: 'stars_5', label: '5 ⭐️', shortLabel: '5 ⭐️', type: 'stars', amountUzs: 1000, starsQty: 5, weight: 750, color: '#27272a', tier: 'uncommon' },
   { key: 'uzs_500', label: "500 so'm", shortLabel: "500", type: 'money', amountUzs: 500, starsQty: 0, weight: 2750, color: '#18181b', tier: 'common' },
   { key: 'uzs_10000', label: "10 000 so'm", shortLabel: "10 000", type: 'money', amountUzs: 10000, starsQty: 0, weight: 12, color: '#27272a', tier: 'epic' },
   { key: 'respin', label: 'Qayta aylantirish', shortLabel: '🔄 Yana', type: 'respin', amountUzs: 0, starsQty: 0, weight: 650, color: '#18181b', tier: 'special' },
   { key: 'uzs_1000', label: "1 000 so'm", shortLabel: "1 000", type: 'money', amountUzs: 1000, starsQty: 0, weight: 750, color: '#27272a', tier: 'uncommon' },
   { key: 'stars_100', label: '100 ⭐️', shortLabel: '100 ⭐️', type: 'stars', amountUzs: 0, starsQty: 100, weight: 3, color: '#b45309', tier: 'legendary' },
   { key: 'uzs_2000', label: "2 000 so'm", shortLabel: "2 000", type: 'money', amountUzs: 2000, starsQty: 0, weight: 220, color: '#18181b', tier: 'rare' },
-  { key: 'stars_10', label: '10 ⭐️', shortLabel: '10 ⭐️', type: 'stars', amountUzs: 0, starsQty: 10, weight: 220, color: '#27272a', tier: 'rare' },
+  { key: 'stars_10', label: '10 ⭐️', shortLabel: '10 ⭐️', type: 'stars', amountUzs: 2000, starsQty: 10, weight: 220, color: '#27272a', tier: 'rare' },
   { key: 'uzs_5000', label: "5 000 so'm", shortLabel: "5 000", type: 'money', amountUzs: 5000, starsQty: 0, weight: 45, color: '#18181b', tier: 'epic' },
   { key: 'uzs_3000', label: "3 000 so'm", shortLabel: "3 000", type: 'money', amountUzs: 3000, starsQty: 0, weight: 95, color: '#27272a', tier: 'rare' },
   { key: 'stars_50', label: '50 ⭐️', shortLabel: '50 ⭐️', type: 'stars', amountUzs: 0, starsQty: 50, weight: 12, color: '#18181b', tier: 'epic' },
@@ -33,7 +33,7 @@ const REGULAR_PRIZES = [
 const BIG_PRIZES = [
   { key: 'big_stars_110', label: '110 ⭐️', shortLabel: '110 ⭐️', type: 'stars', amountUzs: 0, starsQty: 110, weight: 30, color: '#b45309', tier: 'legendary' },
   { key: 'big_uzs_3000', label: "3 000 so'm", shortLabel: "3 000", type: 'money', amountUzs: 3000, starsQty: 0, weight: 5800, color: '#18181b', tier: 'common' },
-  { key: 'big_stars_20', label: '20 ⭐️', shortLabel: '20 ⭐️', type: 'stars', amountUzs: 0, starsQty: 20, weight: 2500, color: '#2e1065', tier: 'uncommon' },
+  { key: 'big_stars_20', label: '20 ⭐️', shortLabel: '20 ⭐️', type: 'stars', amountUzs: 4000, starsQty: 20, weight: 2500, color: '#2e1065', tier: 'uncommon' },
   { key: 'big_uzs_20000', label: "20 000 so'm", shortLabel: "20 000", type: 'money', amountUzs: 20000, starsQty: 0, weight: 40, color: '#b45309', tier: 'legendary' },
   { key: 'big_uzs_5000', label: "5 000 so'm", shortLabel: "5 000", type: 'money', amountUzs: 5000, starsQty: 0, weight: 1200, color: '#18181b', tier: 'rare' },
   { key: 'big_stars_60', label: '60 ⭐️', shortLabel: '60 ⭐️', type: 'stars', amountUzs: 0, starsQty: 60, weight: 180, color: '#3b0764', tier: 'epic' },
@@ -462,7 +462,18 @@ class WheelService {
       } else if (prize.type === 'big_wheel') {
         nextBig += 1;
       } else if (prize.type === 'stars') {
-        spinStatus = 'pending_claim';
+        // 50 tadan kam Stars (5, 10, 20) Fragment'dan yuborilmasligi uchun pul ekvivalenti (200 so'm / Star) avtomatik balansga tushadi
+        if (prize.starsQty < 50 && prize.amountUzs > 0) {
+          nextBalance += prize.amountUzs;
+          await client.query(
+            `INSERT INTO transactions (user_id, amount_uzs, type, payment_method, status, details)
+             VALUES ($1, $2, 'wheel_prize', 'wheel', 'completed', $3)`,
+            [uid, prize.amountUzs, `${isBig ? 'Katta baraban' : 'Oddiy baraban'} yutug'i: ${prize.label} (${prize.amountUzs} so'm ekvivalenti)`]
+          );
+          spinStatus = 'completed';
+        } else {
+          spinStatus = 'pending_claim';
+        }
       }
 
       await client.query(
@@ -499,7 +510,11 @@ class WheelService {
       if (result.prize.type === 'money') {
         extraLine = `✅ <i>Balansga avtomatik tushdi (yangi balans: ${result.balanceUzs.toLocaleString('ru-RU')} so'm)</i>`;
       } else if (result.prize.type === 'stars') {
-        extraLine = `⏳ <i>Foydalanuvchi @username kiritishi kutilmoqda</i>`;
+        if (result.spin.stars_qty < 50 && result.spin.amount_uzs > 0) {
+          extraLine = `💰 <i>${result.spin.stars_qty} ⭐️ ekvivalenti (+${Number(result.spin.amount_uzs).toLocaleString('ru-RU')} so'm) balansga avtomatik tushdi!</i>`;
+        } else {
+          extraLine = `⏳ <i>Foydalanuvchi @username kiritishi kutilmoqda</i>`;
+        }
       } else if (result.prize.type === 'respin') {
         extraLine = `🔄 <i>+1 ta qayta aylantirish chiptasi berildi</i>`;
       } else if (result.prize.type === 'big_wheel') {

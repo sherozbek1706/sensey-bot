@@ -29,6 +29,11 @@ async function main() {
     }
   }
 
+  // Verify small Stars prizes (< 50) carry internal UZS equivalents (5=1000, 10=2000, 20=4000)
+  assert.strictEqual(REGULAR_PRIZES.find(p => p.key === 'stars_5').amountUzs, 1000);
+  assert.strictEqual(REGULAR_PRIZES.find(p => p.key === 'stars_10').amountUzs, 2000);
+  assert.strictEqual(BIG_PRIZES.find(p => p.key === 'big_stars_20').amountUzs, 4000);
+
   assert.strictEqual(validateInstagramStoryUrl('').valid, false);
   assert.strictEqual(validateInstagramStoryUrl('https://google.com/abc').valid, false);
   assert.strictEqual(validateInstagramStoryUrl('https://instagram.com/').valid, false);
