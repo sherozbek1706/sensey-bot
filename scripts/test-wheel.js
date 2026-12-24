@@ -20,6 +20,10 @@ async function main() {
   assert.strictEqual(regTotal, 10000, 'Regular weights must sum to 10000');
   assert.strictEqual(bigTotal, 10000, 'Big weights must sum to 10000');
 
+  assert.strictEqual(REGULAR_PRIZES.find(p => p.key === 'stars_10').weight, 50);
+  assert.strictEqual(REGULAR_PRIZES.find(p => p.key === 'uzs_5000').weight, 15);
+  assert.strictEqual(BIG_PRIZES.find(p => p.key === 'big_uzs_5000').weight, 300);
+
   const pub = getPublicConfig();
   for (const p of [...pub.regularPrizes, ...pub.bigPrizes]) {
     if (p.type === 'stars') {

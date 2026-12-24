@@ -280,25 +280,25 @@ function registerAdminHandlers(bot) {
   });
 
   // Admin: Baraban Instagram story so'rovini rad etish (xabar bilan yoki xabarsiz)
-  bot.action(/^wheel_story_reject_(silent_)?([0-9]+)$/, async (ctx) => {
+  bot.action(/^wheel_story_reject_((?:silent|post|check)_)?([0-9]+)$/, async (ctx) => {
     if (ctx.from.id !== config.adminId) return;
-    const isSilent = Boolean(ctx.match[1]);
+    const isSilent = ctx.match[1] === 'silent_';
     const subId = Number(ctx.match[2]);
     try {
       const res = await wheelService.rejectStorySubmission({
         submissionId: subId,
-        reason: isSilent ? 'Dublikat / xabarsiz rad etildi' : 'Story topilmadi yoki post storyga qo\'yilmagan',
+        reasonCode: ctx.match[1] === 'post_' ? 'post' : 'check',
         notifyUser: !isSilent,
         bot
       });
       if (!res.rejected) {
         return ctx.answerCbQuery('Bu story so\'rovi allaqachon ko\'rib chiqilgan.', { show_alert: true });
       }
-      await ctx.answerCbQuery(isSilent ? 'Xabarsiz rad etildi.' : 'Rad etildi va foydalanuvchiga xabar yuborildi.');
+      await ctx.answerCbQuery(isSilent ? 'Xabarsiz rad etildi.' : res.notified ? 'Rad etildi va xabar yuborildi.' : 'Rad etildi, ammo xabar yetkazilmadi.');
       const origText = ctx.callbackQuery.message?.text || '';
       try {
         await ctx.editMessageText(
-          `${origText}\n\n❌ <b>RAD ETILDI${isSilent ? ' (xabarsiz)' : ''}</b>`,
+          `${origText}\n\n❌ <b>RAD ETILDI</b> — ${res.sub.admin_note}`,
           { parse_mode: 'HTML', disable_web_page_preview: true }
         );
       } catch (e) {}

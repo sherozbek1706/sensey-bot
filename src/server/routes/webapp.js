@@ -1434,10 +1434,10 @@ router.post('/admin/wheel/story/approve', async (req, res) => {
 router.post('/admin/wheel/story/reject', async (req, res) => {
   try {
     requireAdmin(req);
-    const { submissionId, reason, notifyUser } = req.body;
+    const { submissionId, reasonCode, notifyUser } = req.body;
     const outcome = await wheelService.rejectStorySubmission({
       submissionId,
-      reason,
+      reasonCode,
       notifyUser: notifyUser !== false,
       bot: req.bot
     });

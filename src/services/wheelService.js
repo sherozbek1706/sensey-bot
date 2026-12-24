@@ -11,7 +11,7 @@ const keyboards = require('../bot/keyboards');
  */
 const REGULAR_PRIZES = [
   { key: 'uzs_20000', label: "20 000 so'm", shortLabel: "20 000", type: 'money', amountUzs: 20000, starsQty: 0, weight: 3, color: '#b45309', tier: 'legendary' },
-  { key: 'uzs_300', label: "300 so'm", shortLabel: "300", type: 'money', amountUzs: 300, starsQty: 0, weight: 4350, color: '#18181b', tier: 'common' },
+  { key: 'uzs_300', label: "300 so'm", shortLabel: "300", type: 'money', amountUzs: 300, starsQty: 0, weight: 4550, color: '#18181b', tier: 'common' },
   { key: 'stars_5', label: '5 ⭐️', shortLabel: '5 ⭐️', type: 'stars', amountUzs: 1000, starsQty: 5, weight: 750, color: '#27272a', tier: 'uncommon' },
   { key: 'uzs_500', label: "500 so'm", shortLabel: "500", type: 'money', amountUzs: 500, starsQty: 0, weight: 2750, color: '#18181b', tier: 'common' },
   { key: 'uzs_10000', label: "10 000 so'm", shortLabel: "10 000", type: 'money', amountUzs: 10000, starsQty: 0, weight: 12, color: '#27272a', tier: 'epic' },
@@ -19,8 +19,8 @@ const REGULAR_PRIZES = [
   { key: 'uzs_1000', label: "1 000 so'm", shortLabel: "1 000", type: 'money', amountUzs: 1000, starsQty: 0, weight: 750, color: '#27272a', tier: 'uncommon' },
   { key: 'stars_100', label: '100 ⭐️', shortLabel: '100 ⭐️', type: 'stars', amountUzs: 0, starsQty: 100, weight: 3, color: '#b45309', tier: 'legendary' },
   { key: 'uzs_2000', label: "2 000 so'm", shortLabel: "2 000", type: 'money', amountUzs: 2000, starsQty: 0, weight: 220, color: '#18181b', tier: 'rare' },
-  { key: 'stars_10', label: '10 ⭐️', shortLabel: '10 ⭐️', type: 'stars', amountUzs: 2000, starsQty: 10, weight: 220, color: '#27272a', tier: 'rare' },
-  { key: 'uzs_5000', label: "5 000 so'm", shortLabel: "5 000", type: 'money', amountUzs: 5000, starsQty: 0, weight: 45, color: '#18181b', tier: 'epic' },
+  { key: 'stars_10', label: '10 ⭐️', shortLabel: '10 ⭐️', type: 'stars', amountUzs: 2000, starsQty: 10, weight: 50, color: '#27272a', tier: 'rare' },
+  { key: 'uzs_5000', label: "5 000 so'm", shortLabel: "5 000", type: 'money', amountUzs: 5000, starsQty: 0, weight: 15, color: '#18181b', tier: 'epic' },
   { key: 'uzs_3000', label: "3 000 so'm", shortLabel: "3 000", type: 'money', amountUzs: 3000, starsQty: 0, weight: 95, color: '#27272a', tier: 'rare' },
   { key: 'stars_50', label: '50 ⭐️', shortLabel: '50 ⭐️', type: 'stars', amountUzs: 0, starsQty: 50, weight: 12, color: '#18181b', tier: 'epic' },
   { key: 'big_wheel', label: 'Katta baraban', shortLabel: '👑 Katta', type: 'big_wheel', amountUzs: 0, starsQty: 0, weight: 140, color: '#b45309', tier: 'jackpot' }
@@ -32,10 +32,10 @@ const REGULAR_PRIZES = [
  */
 const BIG_PRIZES = [
   { key: 'big_stars_110', label: '110 ⭐️', shortLabel: '110 ⭐️', type: 'stars', amountUzs: 0, starsQty: 110, weight: 30, color: '#b45309', tier: 'legendary' },
-  { key: 'big_uzs_3000', label: "3 000 so'm", shortLabel: "3 000", type: 'money', amountUzs: 3000, starsQty: 0, weight: 5800, color: '#18181b', tier: 'common' },
+  { key: 'big_uzs_3000', label: "3 000 so'm", shortLabel: "3 000", type: 'money', amountUzs: 3000, starsQty: 0, weight: 6700, color: '#18181b', tier: 'common' },
   { key: 'big_stars_20', label: '20 ⭐️', shortLabel: '20 ⭐️', type: 'stars', amountUzs: 4000, starsQty: 20, weight: 2500, color: '#2e1065', tier: 'uncommon' },
   { key: 'big_uzs_20000', label: "20 000 so'm", shortLabel: "20 000", type: 'money', amountUzs: 20000, starsQty: 0, weight: 40, color: '#b45309', tier: 'legendary' },
-  { key: 'big_uzs_5000', label: "5 000 so'm", shortLabel: "5 000", type: 'money', amountUzs: 5000, starsQty: 0, weight: 1200, color: '#18181b', tier: 'rare' },
+  { key: 'big_uzs_5000', label: "5 000 so'm", shortLabel: "5 000", type: 'money', amountUzs: 5000, starsQty: 0, weight: 300, color: '#18181b', tier: 'rare' },
   { key: 'big_stars_60', label: '60 ⭐️', shortLabel: '60 ⭐️', type: 'stars', amountUzs: 0, starsQty: 60, weight: 180, color: '#3b0764', tier: 'epic' },
   { key: 'big_uzs_10000', label: "10 000 so'm", shortLabel: "10 000", type: 'money', amountUzs: 10000, starsQty: 0, weight: 250, color: '#27272a', tier: 'epic' }
 ];
@@ -218,7 +218,7 @@ class WheelService {
           [uid]
         );
         if ((appRes.rows[0]?.cnt || 0) >= maxClaims) {
-          const err = new Error('Siz allaqachon ushbu aksiyada chipta olgansiz.');
+          const err = new Error(`Siz ushbu aksiya uchun ${config.wheel.ticketsPerStory} ta chiptani avval olgansiz.`);
           err.status = 409;
           throw err;
         }
@@ -322,9 +322,15 @@ class WheelService {
   /**
    * Admin: Story so'rovini rad etish — idempotent
    */
-  async rejectStorySubmission({ submissionId, reason = '', notifyUser = true, bot }) {
+  async rejectStorySubmission({ submissionId, reasonCode, notifyUser = true, bot }) {
     const sid = Number(submissionId);
-    const cleanReason = String(reason || 'Story topilmadi yoki talablarga mos kelmadi').trim();
+    const wrongPost = reasonCode === 'post';
+    const cleanReason = !notifyUser ? 'Xabarsiz rad etildi' : wrongPost
+      ? 'Aynan aksiya postini Instagram Story’ga joylashingiz kerak'
+      : 'Instagram Story’ingizni tekshirib bo‘lmadi';
+    const instruction = wrongPost
+      ? `<a href="${escHtml(config.wheel.instagramUrl)}">Aksiya postini oching</a> va Story’ga ulashing.`
+      : 'Story’ingiz ochiqligini va havola ishlashini tekshiring.';
 
     const outcome = await db.withTransaction(async (client) => {
       const sRes = await client.query(
@@ -352,16 +358,17 @@ class WheelService {
       return { sub: upd.rows[0], rejected: true };
     });
 
+    outcome.notified = false;
     if (outcome.rejected && notifyUser !== false && bot) {
-      const adminUname = config.adminUsername || 'senseyboy_admin';
       try {
         await bot.telegram.sendMessage(
           outcome.sub.user_id,
           `❌ <b>Instagram story so'rovingiz rad etildi (#ST${sid})</b>\n\n` +
           `📝 <b>Sababi:</b> <i>${escHtml(cleanReason)}</i>\n\n` +
-          `<i>To'g'ri story havolasini qaytadan yuborishingiz yoki adminimiz bilan bog'lanishingiz mumkin: @${adminUname}</i>`,
+          `${instruction} Keyin o‘z Story’ingiz havolasini botga qayta yuboring.`,
           { parse_mode: 'HTML' }
         );
+        outcome.notified = true;
       } catch (e) {}
     }
 

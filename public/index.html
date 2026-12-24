@@ -4677,7 +4677,7 @@
         wheelTimerTitle: '⏳ Admin tekshirish taymeri',
         wheelTimerDesc: "So'rovingiz yuborildi! Admin tasdiqlasa sizga xabar beramiz va +{n} ta chipta darhol qo'shiladi.",
         wheelCheckStatusBtn: '🔄 Holatni tekshirish',
-        wheelStoryApproved: "✅ Instagram story'ngiz tasdiqlangan va chiptalar berilgan!",
+        wheelStoryApproved: 'Siz ushbu aksiya uchun {n} ta chiptani avval olgansiz.',
         wheelStoryRejectedPrefix: "❌ Oldingi so'rov rad etildi:",
         wheelStoryRejectedSuffix: "Qaytadan to'g'ri havola yuborishingiz mumkin.",
         wheelStoryInputLabel: 'Instagram story havolasi',
@@ -4864,7 +4864,7 @@
         wheelTimerTitle: '⏳ Таймер проверки админом',
         wheelTimerDesc: 'Заявка отправлена! Как только админ подтвердит, мы сообщим вам и сразу начислим +{n} билета.',
         wheelCheckStatusBtn: '🔄 Проверить статус',
-        wheelStoryApproved: '✅ Ваша Instagram Story подтверждена, билеты начислены!',
+        wheelStoryApproved: 'Вы уже получили билеты за эту акцию ({n} шт.).',
         wheelStoryRejectedPrefix: '❌ Предыдущая заявка отклонена:',
         wheelStoryRejectedSuffix: 'Вы можете отправить правильную ссылку повторно.',
         wheelStoryInputLabel: 'Ссылка на Instagram Story',
@@ -5051,7 +5051,7 @@
         wheelTimerTitle: '⏳ Admin review timer',
         wheelTimerDesc: 'Request submitted! Once admin approves, we will notify you and immediately add +{n} tickets.',
         wheelCheckStatusBtn: '🔄 Check status',
-        wheelStoryApproved: '✅ Your Instagram Story was approved and tickets were added!',
+        wheelStoryApproved: 'You already received {n} tickets for this promotion.',
         wheelStoryRejectedPrefix: '❌ Previous request rejected:',
         wheelStoryRejectedSuffix: 'You can submit a valid link again.',
         wheelStoryInputLabel: 'Instagram Story link',
@@ -8785,6 +8785,11 @@
           stroke-linecap="round" stroke-dasharray="0 ${2*Math.PI*173/28}"/></svg>`;
     }
 
+    function wheelStoryClaimed() {
+      return wheelState?.approvedClaims > 0 && !wheelState.canSubmitStory &&
+        wheelState.latestSubmission?.status !== 'pending';
+    }
+
     function renderWheelStage() {
       if (!wheelState) return;
       const isBig = activeWheelMode === 'big';
@@ -8825,7 +8830,7 @@
         } else {
           mainBtn.textContent = isBig
             ? (avail > 0 ? t('wheelBtnSpinBig').replace('{n}', avail) : t('wheelBtnNeedBig'))
-            : (avail > 0 ? t('wheelBtnSpinReg').replace('{n}', avail) : t('wheelBtnNeedReg'));
+            : (avail > 0 ? t('wheelBtnSpinReg').replace('{n}', avail) : wheelStoryClaimed() ? t('wheelCheckStatusBtn') : t('wheelBtnNeedReg'));
         }
       }
       if (centerBtn) centerBtn.disabled = false;
@@ -8837,7 +8842,7 @@
         } else {
           hintEl.textContent = avail > 0
             ? t('wheelHintRegOk').replace('{n}', avail)
-            : t('wheelHintRegEmpty');
+            : wheelStoryClaimed() ? t('wheelStoryApproved').replace('{n}', wheelState.config?.ticketsPerStory || 2) : t('wheelHintRegEmpty');
         }
       }
     }
@@ -8872,6 +8877,10 @@
       if (!container || !wheelState) return;
       const sub = wheelState.latestSubmission;
       const ticketsCount = wheelState.config?.ticketsPerStory || 2;
+      const claimed = wheelStoryClaimed();
+      document.getElementById('wheelStoryStepsText').style.display = claimed ? 'none' : '';
+      document.getElementById('wheelOpenInstagramBtn').style.display = claimed ? 'none' : 'flex';
+      document.querySelector('#wheelStoryCard > div:first-child').style.display = claimed ? 'none' : 'flex';
       stopWheelCountdown();
 
       if (sub && sub.status === 'pending') {
@@ -8895,7 +8904,7 @@
       if (!wheelState.canSubmitStory) {
         container.innerHTML = `
           <div style="padding:12px 14px; border-radius:14px; background:var(--success-soft); border:1px solid rgba(16,185,129,0.3); font-size:13px; font-weight:700; color:var(--success); text-align:center;">
-            ${escHtml(t('wheelStoryApproved'))}
+            ${escHtml(t('wheelStoryApproved').replace('{n}', ticketsCount))}
           </div>
         `;
         return;
@@ -8966,6 +8975,11 @@
         if (isBig) {
           selectWheelMode('regular');
         } else {
+          if (wheelStoryClaimed()) {
+            showToast(t('wheelStoryApproved').replace('{n}', wheelState.config?.ticketsPerStory || 2));
+            await loadWheelState(true);
+            return;
+          }
           document.getElementById('wheelStoryCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
         return;
@@ -9381,8 +9395,8 @@
                   <a href="${escHtml(s.story_url)}" target="_blank" rel="noopener noreferrer" style="font-size:12.5px; color:var(--brand-blue); word-break:break-all; font-weight:600;">🔗 ${escHtml(s.story_url)}</a>
                   <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
                     <button type="button" class="copy-btn" style="padding:8px 6px; font-size:12px; background:var(--success-soft); color:var(--success); border-color:var(--success);" onclick="adminApproveWheelStory(${s.id})">✅ +2 chipta</button>
-                    <button type="button" class="copy-btn" style="padding:8px 6px; font-size:12px;" onclick="adminRejectWheelStory(${s.id}, true)">❌ Rad etish</button>
-                    <button type="button" class="copy-btn" style="padding:8px 6px; font-size:12px;" onclick="adminRejectWheelStory(${s.id}, false)">🔇 Xabarsiz</button>
+                    <button type="button" class="copy-btn" style="padding:8px 6px; font-size:12px;" onclick="adminRejectWheelStory(${s.id}, 'check')">❌ Story’ni tekshirib bo‘lmadi</button>
+                    <button type="button" class="copy-btn" style="padding:8px 6px; font-size:12px;" onclick="adminRejectWheelStory(${s.id}, 'post')">❌ Aksiya posti joylanmagan</button>
                   </div>
                 </div>
               `).join('');
@@ -9474,7 +9488,7 @@
       }
     }
 
-    async function adminRejectWheelStory(submissionId, notifyUser = true) {
+    async function adminRejectWheelStory(submissionId, reasonCode) {
       try {
         const res = await fetch('/api/webapp/admin/wheel/story/reject', {
           method: 'POST',
@@ -9482,13 +9496,12 @@
           body: JSON.stringify({
             adminId: currentUser.telegramId,
             submissionId,
-            reason: notifyUser ? 'Story topilmadi yoki talablarga mos kelmadi' : 'Dublikat / xabarsiz rad etildi',
-            notifyUser
+            reasonCode
           })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.success) return showToast(data.error || 'Xatolik');
-        showToast(notifyUser ? '❌ Rad etildi (xabar yuborildi)' : '🔇 Xabarsiz rad etildi');
+        showToast(!data.rejected ? 'Ariza avval ko‘rib chiqilgan' : data.notified ? 'Rad etildi va xabar yuborildi' : 'Rad etildi, ammo xabar yetkazilmadi');
         loadAdminWheel(false);
       } catch (e) {
         showToast('Tarmoq xatoligi');

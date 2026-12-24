@@ -246,10 +246,8 @@ const keyboards = {
   adminWheelStoryAction(submissionId, ticketsCount = 2) {
     return Markup.inlineKeyboard([
       [Markup.button.callback(`✅ Tasdiqlash (+${ticketsCount} chipta)`, `wheel_story_approve_${submissionId}`)],
-      [
-        Markup.button.callback('❌ Rad etish', `wheel_story_reject_${submissionId}`),
-        Markup.button.callback('🔇 Xabarsiz rad etish', `wheel_story_reject_silent_${submissionId}`)
-      ]
+      [Markup.button.callback('❌ Story’ni tekshirib bo‘lmadi', `wheel_story_reject_check_${submissionId}`)],
+      [Markup.button.callback('❌ Aksiya posti joylanmagan', `wheel_story_reject_post_${submissionId}`)]
     ]);
   },
 
