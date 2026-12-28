@@ -3081,6 +3081,7 @@
       border: 1px solid var(--border-hairline);
     }
   </style>
+  <link rel="stylesheet" href="/million.css">
 </head>
 <body>
   <script>
@@ -3443,6 +3444,8 @@
       </div>
       </div>
     </section>
+
+    <section id="tab-game" class="tab-view"></section>
 
     <!-- TAB: OMAD BARABANI -->
     <section id="tab-wheel" class="tab-view">
@@ -4300,15 +4303,12 @@
         <span class="nav-label" data-i18n="navStars">Stars</span>
       </button>
 
-      <button class="nav-item" data-tab="bonus" onclick="switchTab('bonus')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-          <polyline points="20 12 20 22 4 22 4 12"></polyline>
-          <rect x="2" y="7" width="20" height="5"></rect>
-          <line x1="12" y1="22" x2="12" y2="7"></line>
-          <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
-          <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+      <button class="nav-item" data-tab="game" onclick="switchTab('game')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M7 5h10q4 0 5 11c.4 4-3 5-5 2l-2-3H9l-2 3c-2 3-5.4 2-5-2Q3 5 7 5Z"/>
+          <path d="M6 10h4M8 8v4m7-1h.1m2.8-2h.1"/>
         </svg>
-        <span class="nav-label" data-i18n="navBonus">Bonus</span>
+        <span class="nav-label" data-i18n="navGame">O‘yin</span>
       </button>
 
       <button class="nav-item" data-tab="services" onclick="switchTab('services')">
@@ -4344,6 +4344,8 @@
     <div class="modal-sheet" id="modalContent"></div>
   </div>
 
+  <script src="/million-rules.js"></script>
+  <script src="/million.js"></script>
   <script>
     const tg = window.Telegram?.WebApp;
     if (tg) {
@@ -4472,6 +4474,8 @@
       const targetNav = document.querySelector(`.nav-item[data-tab="${resolvedTab === 'wheel' ? 'stars' : resolvedTab}"]`);
       if (targetNav) targetNav.classList.add('active');
 
+      document.body.classList.toggle('game-open', resolvedTab === 'game');
+      window.winterGame?.setActive(resolvedTab === 'game', currentUser.telegramId);
       if (resolvedTab === 'profile') {
         loadUserOrders();
       } else if (resolvedTab === 'bonus') {
@@ -4593,6 +4597,7 @@
         depStep3: 'To\'lov cheki (skrinshot)',
         submitDepBtn: 'Chekni yuborish',
         navStars: 'Stars',
+        navGame: 'O‘yin',
         navBonus: 'Bonus',
         navServices: 'Xizmatlar',
         navSubs: 'Obunalar',
@@ -4780,6 +4785,7 @@
         depStep3: 'Чек оплаты (скриншот)',
         submitDepBtn: 'Отправить чек',
         navStars: 'Stars',
+        navGame: 'Игра',
         navBonus: 'Бонус',
         navServices: 'Услуги',
         navSubs: 'Подписки',
@@ -4967,6 +4973,7 @@
         depStep3: 'Payment receipt (screenshot)',
         submitDepBtn: 'Submit Receipt',
         navStars: 'Stars',
+        navGame: 'Game',
         navBonus: 'Bonus',
         navServices: 'Services',
         navSubs: 'Subs',
@@ -5110,6 +5117,7 @@
     }
 
     function applyLanguage() {
+      window.winterGame?.setLanguage(currentLang);
       const flagEl = document.getElementById('langFlag');
       if (flagEl) flagEl.innerHTML = renderFlagSvg(currentLang, 22);
 
@@ -5403,7 +5411,7 @@
       loadUserOrders();
 
       const initialTab = urlParams.get('tab');
-      if (initialTab && ['stars', 'bonus', 'services', 'profile', 'wheel', 'admin'].includes(initialTab)) {
+      if (initialTab && ['stars', 'bonus', 'services', 'profile', 'wheel', 'game', 'admin'].includes(initialTab)) {
         if (initialTab !== 'admin' || currentUser.isAdmin) {
           switchTab(initialTab);
         }
@@ -8509,6 +8517,7 @@
 
     // Modal Helpers
     function openModal(html) {
+      window.winterGame?.pause();
       document.getElementById('modalContent').innerHTML = html;
       document.getElementById('modalBackdrop').classList.add('open');
     }
