@@ -1309,6 +1309,12 @@ router.post('/admin/user/balance', async (req, res) => {
 // 🎡 OMAD BARABANI (100 000 SO'M SOVRIN AKSIYASI) API YO'NALISHLARI
 // ============================================================================
 
+// Omad barabani vaqtincha yopiq. Eski yutuqlar va admin tekshiruvi ochiq qoladi.
+// Qayta yoqishda bu blokni va index.html dagi banner izohini olib tashlang.
+router.post(['/wheel/submit-story', '/wheel/spin'], (_req, res) => {
+  res.status(403).json({ error: 'Omad barabani vaqtincha yopiq.' });
+});
+
 router.get('/wheel/state', async (req, res) => {
   try {
     const authUser = resolveWebAppUser(req, { requireVerified: true });

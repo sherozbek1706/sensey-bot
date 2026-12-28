@@ -3224,6 +3224,7 @@
     <section id="tab-stars" class="tab-view active">
       <div class="hero-slider-wrap" id="heroSliderWrap">
         <div class="hero-slider-track" id="heroSliderTrack">
+          <!-- Omad barabani vaqtincha yopiq. Qayta yoqishda webapp.js dagi cheklovni ham olib tashlang.
           <div class="hero-slide wheel-ad" onclick="onHeroSlideTap(0)">
             <div class="hero-slide-orb"></div>
             <div class="hero-slide-orb-2"></div>
@@ -3239,6 +3240,8 @@
               <div class="wheel-promo-emblem"></div>
             </div>
           </div>
+
+          -->
 
           <!-- Slayd 1: 200 Stars -->
           <div class="hero-slide hero-slide--200" onclick="onHeroSlideTap(1)">
@@ -4448,7 +4451,8 @@
     }
 
     function switchTab(tabId) {
-      let resolvedTab = tabId;
+      let resolvedTab = tabId === 'wheel' && !document.querySelector('#heroSliderTrack .wheel-ad')
+        ? 'stars' : tabId;
       if (tabId === 'ai') {
         resolvedTab = 'services';
         switchServicePane('ai');
@@ -5282,9 +5286,13 @@
       }
     }
 
-    // Main 4-Slide Hero Carousel
+    // Main hero carousel
     let heroSlideIndex = 0;
-    const HERO_SLIDE_COUNT = 4;
+    const heroSlides = document.querySelectorAll('#heroSliderTrack .hero-slide');
+    const HERO_SLIDE_COUNT = heroSlides.length;
+    document.querySelectorAll('#heroSliderDots .hero-dot').forEach((dot, i) => {
+      if (i >= HERO_SLIDE_COUNT) dot.remove();
+    });
     let heroSlideTimer = null;
     let heroSwipeBlockedUntil = 0;
 
@@ -5306,7 +5314,7 @@
 
     function startHeroSlider() {
       if (heroSlideTimer) clearTimeout(heroSlideTimer);
-      const delay = heroSlideIndex === 0 ? 10000 : 4500;
+      const delay = heroSlides[heroSlideIndex].classList.contains('wheel-ad') ? 10000 : 4500;
       heroSlideTimer = setTimeout(() => {
         const starsActive = document.getElementById('tab-stars')?.classList.contains('active');
         if (document.visibilityState === 'visible' && starsActive) {
