@@ -42,6 +42,8 @@ router.use((req, res, next) => {
   next();
 });
 
+router.use('/million', require('./million'));
+
 /**
  * Platformani aniqlash yordamchisi
  */

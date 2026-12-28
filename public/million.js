@@ -2,27 +2,69 @@ window.winterGame = (() => {
   const rules = MillionRules;
   const copy = {
     uz: {
+      ranking: 'Reyting',
+      leaders: 'Eng yaxshi 100 o‘yinchi',
+      you: 'Siz',
+      noScores: 'Hali natija yo‘q. Birinchi bo‘ling!',
+      loadFailed: 'Reytingni yuklab bo‘lmadi',
+      refresh: 'Yangilash',
+      back: 'Orqaga',
+      loading: 'Yuklanmoqda…',
+      signIn: 'Reyting uchun Telegram orqali kiring.',
+      offline: 'Natija faqat qurilmada saqlandi.',
+      saving: 'Yuborilmoqda…',
+      retrySave: 'Natijani qayta yuborish',
+      disclosure: 'Reytingda Telegram ismingiz va eng yuqori ballingiz ko‘rinadi.',
+
       title: 'Millionga yetkaz', best: 'Rekord', turn: 'Yurish', goal: 'Maqsad',
       intro: '100 ball bilan boshlang. Ikki eshikdan birini tanlab, 1 000 000 ballga yeting!',
-      tip: 'Vaqt har ikki yurishda qisqaradi. Vaqt tugasa yoki ball 0 va undan pastga tushsa, o‘yin tugaydi.',
+      tip: 'Har 2 yurishda vaqt qisqaradi. Vaqt tugasa yoki ball 0 ga yoki undan pastga tushsa, yutqazasiz.',
       start: 'Boshlash', retry: 'Yana o‘ynash', resume: 'Davom etish', paused: 'Tanaffus', quit: 'Boshiga qaytish',
       music: 'Musiqa', pause: 'To‘xtatib turish', choose: 'Eshikni tanlang', risk: 'Kamroq yo‘qoting!',
       timeout: 'Vaqt tugadi!', empty: 'Ball tugadi!', win: 'Millionga yetdingiz!', peak: 'Eng yuqori ball', record: 'Yangi rekord!',
       streak: 'Ketma-ket eng yaxshi tanlov', rules: 'Hisob butun songacha pastga yaxlitlanadi. Faqat o‘yin ballari.', soundError: 'Musiqa yuklanmadi'
     },
     ru: {
+      ranking: 'Рейтинг',
+      leaders: 'Топ-100 игроков',
+      you: 'Вы',
+      noScores: 'Пока нет результатов. Станьте первым!',
+      loadFailed: 'Не удалось загрузить рейтинг',
+      refresh: 'Обновить',
+      back: 'Назад',
+      loading: 'Загрузка…',
+      signIn: 'Для участия откройте игру в Telegram.',
+      offline: 'Результат сохранён только на устройстве.',
+      saving: 'Отправка…',
+      retrySave: 'Отправить результат ещё раз',
+      disclosure: 'В рейтинге видны ваше имя в Telegram и лучший результат.',
+
       title: 'Дойди до миллиона', best: 'Рекорд', turn: 'Ход', goal: 'Цель',
       intro: 'На старте 100 очков. Выбирайте одну из двух дверей и наберите 1 000 000 очков!',
-      tip: 'Каждые два хода времени всё меньше. Игра заканчивается, если время истекло или счёт упал до нуля или ниже.',
+      tip: 'Каждые 2 хода времени меньше. Время вышло или счёт ≤ 0 — игра окончена.',
       start: 'Начать', retry: 'Играть ещё', resume: 'Продолжить', paused: 'Пауза', quit: 'В начало',
       music: 'Музыка', pause: 'Пауза', choose: 'Выберите дверь', risk: 'Потеряйте меньше!',
       timeout: 'Время вышло!', empty: 'Очки закончились!', win: 'Есть миллион!', peak: 'Максимум очков', record: 'Новый рекорд!',
       streak: 'Лучших ходов подряд', rules: 'Счёт округляется вниз до целого. Только игровые очки.', soundError: 'Музыка недоступна'
     },
     en: {
+      ranking: 'Ranking',
+      leaders: 'Top 100 players',
+      you: 'You',
+      noScores: 'No scores yet. Be the first!',
+      loadFailed: 'Could not load rankings',
+      refresh: 'Refresh',
+      back: 'Back',
+      loading: 'Loading…',
+      signIn: 'Open in Telegram to join the rankings.',
+      offline: 'Saved on this device only.',
+      saving: 'Saving…',
+      retrySave: 'Retry score upload',
+      disclosure: 'The rankings show your Telegram first name and best score.',
+
       title: 'Reach a Million', best: 'Best', turn: 'Turn', goal: 'Goal',
       intro: 'Start with 100 points. Pick one of two doors each turn to reach 1,000,000!',
-      tip: 'You get less time every two turns. The game ends if time runs out or your score drops to zero or below.',
+      tip: 'Less time every 2 turns. You lose if time runs out or your score drops to 0 or below.',
       start: 'Start', retry: 'Play again', resume: 'Resume', paused: 'Paused', quit: 'Back to start',
       music: 'Music', pause: 'Pause', choose: 'Pick a door', risk: 'Lose fewer points!',
       timeout: 'Time’s up!', empty: 'Out of points!', win: 'A million points!', peak: 'Peak score', record: 'New record!',
@@ -42,6 +84,7 @@ window.winterGame = (() => {
       <div class="mg-snow" aria-hidden="true"></div>
       <div class="mg-head">
         <div class="mg-best">${trophy}<span></span><b></b></div>
+        <button class="mg-ranking"></button>
         <button class="mg-pause">${pauseIcon}</button>
         <button class="mg-sound"></button>
       </div>
@@ -63,8 +106,20 @@ window.winterGame = (() => {
         <div class="mg-doors">${door(0)}${door(1)}</div>
         <div class="mg-prompt"></div>
       </div>
+      <section class="mg-board" hidden>
+        <div class="mg-board-head">
+          <button class="mg-back">${icon('M20 12H4m7-7-7 7 7 7')}</button>
+          <h2></h2>
+          <button class="mg-refresh">${icon('M20 10a8 8 0 1 0-1 6M20 4v6h-6')}</button>
+        </div>
+        <div class="mg-mine" hidden></div>
+        <div class="mg-rows" role="list"></div>
+        <p class="mg-board-status" role="status"></p>
+      </section>
       <div class="mg-alert" role="status" hidden></div>
     </div>
+    <button class="mg-sync" hidden></button>
+    <p class="mg-info"></p>
     <p class="mg-note"></p>`;
   const $ = selector => root.querySelector(selector);
   const doors = [...root.querySelectorAll('.mg-door')];
@@ -82,6 +137,126 @@ window.winterGame = (() => {
   const number = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, language === 'en' ? ',' : ' ');
   const label = ({op, value}) => op + (op === '×' || op === '÷'
     ? String(value / 10).replace('.', language === 'en' ? '.' : ',') : number(value));
+
+  const board = $('.mg-board');
+  let gameSeed = null, random = Math.random, moves = '';
+  let starting = false, pending = null, saving = null, boardVersion = 0;
+  const signedIn = () => Boolean(window.Telegram?.WebApp?.initData);
+
+  async function api(endpoint, body) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6000);
+    try {
+      const response = await fetch('/api/webapp/million/' + endpoint, {
+        method: body ? 'POST' : 'GET',
+        headers: tgHeaders({ 'Content-Type': 'application/json' }),
+        body: body ? JSON.stringify(body) : undefined,
+        signal: controller.signal,
+        keepalive: endpoint === 'finish'
+      });
+      if (!response.ok) throw new Error(String(response.status));
+      return await response.json();
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  function restoreBest(value) {
+    if (value > best) {
+      best = value;
+      save(bestKey, best);
+      $('.mg-best b').textContent = number(best);
+    }
+  }
+
+  function syncStatus() {
+    const sync = $('.mg-sync');
+    sync.hidden = !pending || mode === 'play';
+    sync.disabled = Boolean(saving);
+    sync.textContent = saving ? words.saving : words.retrySave;
+    $('.mg-info').textContent = !board.hidden || mode === 'intro'
+      ? (signedIn() ? words.disclosure : words.signIn)
+      : gameSeed === null && !pending ? words.offline : '';
+  }
+
+  function upload() {
+    if (saving || !pending) return saving;
+    saving = api('finish', pending).then(data => {
+      restoreBest(data.best);
+      pending = null;
+    }).catch(() => {
+      // Keep the sequence available for a manual retry until the next game.
+    }).finally(() => {
+      saving = null;
+      syncStatus();
+      if (!board.hidden) showBoard();
+    });
+    syncStatus();
+    return saving;
+  }
+
+  function rankRow(player) {
+    const row = document.createElement('div');
+    row.className = 'mg-row';
+    row.dataset.rank = player.rank;
+    row.classList.toggle('mg-self', player.me);
+    row.setAttribute('role', 'listitem');
+    const rank = document.createElement('span');
+    rank.textContent = '#' + player.rank;
+    const name = document.createElement('bdi');
+    name.textContent = player.me ? words.you + ' · ' + player.name : player.name;
+    const score = document.createElement('b');
+    score.textContent = number(player.score);
+    row.append(rank, name, score);
+    return row;
+  }
+
+  function closeBoard() {
+    boardVersion++;
+    board.hidden = true;
+    $('.mg-head').hidden = false;
+    $('.mg-menu').hidden = false;
+    render();
+  }
+
+  async function showBoard() {
+    if (!active || starting || mode === 'play') return;
+    const version = ++boardVersion;
+    board.hidden = false;
+    $('.mg-head').hidden = $('.mg-menu').hidden = true;
+    $('.mg-board h2').textContent = words.leaders;
+    $('.mg-back').setAttribute('aria-label', words.back);
+    $('.mg-refresh').setAttribute('aria-label', words.refresh);
+    $('.mg-refresh').disabled = true;
+    $('.mg-note').hidden = true;
+    syncStatus();
+    const status = $('.mg-board-status'), rows = $('.mg-rows'), mine = $('.mg-mine');
+    rows.replaceChildren();
+    mine.hidden = true;
+    status.textContent = words.loading;
+    try {
+      if (saving) await saving;
+      if (version !== boardVersion) return;
+      const result = await api('leaderboard');
+      if (version !== boardVersion) return;
+      status.textContent = result.top.length ? '' : words.noScores;
+      rows.replaceChildren(...result.top.map(rankRow));
+      rows.scrollTop = 0;
+      if (result.mine) {
+        restoreBest(result.mine.score);
+        mine.replaceChildren(rankRow(result.mine));
+        mine.hidden = false;
+      }
+    } catch {
+      if (version === boardVersion) status.textContent = words.loadFailed;
+    } finally {
+      if (version === boardVersion) $('.mg-refresh').disabled = false;
+    }
+  }
+  $('.mg-ranking').onclick = showBoard;
+  $('.mg-refresh').onclick = showBoard;
+  $('.mg-back').onclick = closeBoard;
+  $('.mg-sync').onclick = upload;
 
   function updateMusic() {
     $('.mg-sound').innerHTML = enabled ? soundOn : soundOff;
@@ -103,6 +278,12 @@ window.winterGame = (() => {
     const playing = mode === 'play', paused = mode === 'paused', intro = mode === 'intro';
     root.dataset.mode = mode;
     root.lang = language;
+    if (!board.hidden) return showBoard();
+    $('.mg-ranking').hidden = playing;
+    $('.mg-ranking').textContent = words.ranking;
+    $('.mg-ranking').disabled = starting;
+    $('.mg-note').hidden = false;
+    syncStatus();
     $('.mg-best span').textContent = words.best;
     $('.mg-best b').textContent = number(best);
     $('.mg-sound').setAttribute('aria-label', words.music);
@@ -130,7 +311,8 @@ window.winterGame = (() => {
         : words.turn + ' ' + round + '  ·  ' + number(score);
       $('.mg-panel p').textContent = intro ? words.intro : paused ? words.goal + ' · ' + number(rules.goal)
         : (peak > priorBest ? words.record : words.peak) + '  ' + number(peak);
-      $('.mg-go').textContent = intro ? words.start : paused ? words.resume : words.retry;
+      $('.mg-go').disabled = $('.mg-quit').disabled = starting;
+      $('.mg-go').textContent = starting ? words.loading : intro ? words.start : paused ? words.resume : words.retry;
       $('.mg-quit').hidden = intro;
       $('.mg-quit').textContent = words.quit;
     }
@@ -140,9 +322,17 @@ window.winterGame = (() => {
     try { window.Telegram?.WebApp?.HapticFeedback?.impactOccurred(type); } catch {}
   }
 
+  function submitRun() {
+    if (gameSeed !== null && moves.length) {
+      pending = { seed: gameSeed, moves };
+      upload();
+    }
+  }
+
   function finish(reason) {
     cancelAnimationFrame(frame);
     mode = reason;
+    submitRun();
     lockedUntil = performance.now() + 400;
     updateMusic();
     render();
@@ -165,7 +355,7 @@ window.winterGame = (() => {
   function run(resume = false) {
     mode = 'play';
     if (!resume) {
-      pair = rules.deal(score, round);
+      pair = rules.deal(score, round, random);
       remaining = rules.timeFor(round);
       if (round === 1 || round === 7 || round === 13 || round === 19) {
         music.playbackRate = 1 + (round - 1) / 150;
@@ -183,15 +373,12 @@ window.winterGame = (() => {
     if (mode !== 'play' || now < lockedUntil) return;
     if (now >= deadline) return finish('timeout');
     cancelAnimationFrame(frame);
+    moves += i;
     const old = score;
     score = rules.apply(old, pair[i]);
     streak = score > rules.apply(old, pair[1 - i]) ? streak + 1 : 0;
     peak = Math.max(peak, score);
-    if (peak > best) {
-      best = peak;
-      save(bestKey, best);
-      $('.mg-best b').textContent = number(best);
-    }
+    restoreBest(peak);
     if (score <= 0) return finish('empty');
     if (score >= rules.goal) return finish('win');
     haptic('light');
@@ -219,10 +406,36 @@ window.winterGame = (() => {
     render();
   }
 
-  $('.mg-go').onclick = () => {
-    if (!active || mode === 'play') return;
+  $('.mg-go').onclick = async () => {
+    if (starting || !active || mode === 'play') return;
     if (mode !== 'intro' && mode !== 'paused' && performance.now() < lockedUntil) return;
     if (mode !== 'paused') {
+      starting = true;
+      render();
+      moves = '';
+      gameSeed = null;
+      random = Math.random;
+      if (signedIn()) {
+        // Start playback from the tap so Telegram's mobile WebView permits audio.
+        if (enabled) music.play().catch(() => {});
+        if (saving) await saving;
+        if (pending) await upload();
+        try {
+          const session = await api('start', {});
+          gameSeed = session.seed;
+          random = rules.sequence(gameSeed);
+          restoreBest(session.best);
+          pending = null;
+        } catch {
+          // A connection failure should still allow a local game.
+        }
+      }
+      starting = false;
+      if (!active || document.hidden || document.querySelector('#modalBackdrop.open')) {
+        music.pause();
+        render();
+        return;
+      }
       score = peak = 100;
       streak = 0;
       round = 1;
@@ -238,7 +451,11 @@ window.winterGame = (() => {
     updateMusic();
   };
   $('.mg-pause').onclick = pause;
-  $('.mg-quit').onclick = () => { mode = 'intro'; render(); };
+  $('.mg-quit').onclick = () => {
+    if (mode === 'paused') submitRun();
+    mode = 'intro';
+    render();
+  };
   doors.forEach((door, i) => { door.onclick = () => choose(i); });
   document.addEventListener('keydown', event => {
     if (!active || mode !== 'play' || event.repeat || event.altKey || event.metaKey) return;
@@ -257,7 +474,11 @@ window.winterGame = (() => {
       if (active) render();
     },
     setActive(open, userId) {
-      if (!open) pause();
+      if (!open) {
+        pause();
+        if (starting) music.pause();
+        if (!board.hidden) closeBoard();
+      }
       active = open;
       if (open) {
         bestKey = 'million.best.' + (userId || 'guest');

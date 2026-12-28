@@ -11,6 +11,27 @@ const MillionRules = (() => {
     }
   }
 
+  // Same door sequence in the WebApp and during server-side replay.
+  function sequence(seed) {
+    let state = seed;
+    return () => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      return state / 4294967296;
+    };
+  }
+
+  function replay(seed, moves) {
+    if (typeof moves !== 'string' || !/^[01]{1,2048}$/.test(moves)) return null;
+    const random = sequence(seed);
+    let score = 100, peak = score;
+    for (let i = 0; i < moves.length; i++) {
+      if (score <= 0 || score >= goal) return null;
+      score = apply(score, deal(score, i + 1, random)[moves[i]]);
+      peak = Math.max(peak, score);
+    }
+    return peak;
+  }
+
   function deal(score, round, random = Math.random) {
     const pick = values => values[Math.floor(random() * values.length)];
     const late = score >= 10000;
@@ -40,6 +61,6 @@ const MillionRules = (() => {
     if (apply(score, pair[0]) === apply(score, pair[1])) pair[1].value += step;
     return random() < 0.5 ? pair : pair.reverse();
   }
-  return { goal, timeFor, deal, apply };
+  return { goal, timeFor, deal, apply, sequence, replay };
 })();
 if (typeof module !== 'undefined') module.exports = MillionRules;

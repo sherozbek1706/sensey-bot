@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { apply, timeFor, deal, goal } = require('../public/million-rules');
+const { apply, timeFor, deal, goal, replay, sequence } = require('../public/million-rules');
 
 assert.deepEqual([1,2,3,4,5,18,19,20,1000].map(timeFor), [3000,3000,2800,2800,2600,1400,1200,1200,1200]);
 assert.equal(apply(101, {op:'×', value:15}), 151);
@@ -9,10 +9,9 @@ assert.equal(apply(500, {op:'−', value:500}), 0);
 assert.equal(apply(499, {op:'−', value:500}), -1);
 assert.equal(apply(999999, {op:'+', value:1}), goal);
 
-let seed = 12;
-function random() {
-  seed = Math.imul(seed, 1664525) + 1013904223 >>> 0;
-  return seed / 4294967296;
+const random = sequence(12);
+for (const moves of [null, '', '2', '11a', '0'.repeat(2049), [0, 1]]) {
+  assert.equal(replay(1, moves), null);
 }
 const ops = new Set();
 let risk = 0, fatal = 0;
@@ -32,10 +31,17 @@ for (const score of [1,2,3,10,99,100,501,8700,10000,63031,900001,999999]) {
 assert.equal(ops.size, 4);
 assert(risk > 0 && fatal > 0);
 for (let game = 0; game < 200; game++) {
-  let score = 100;
+  const play = sequence(game);
+  let score = 100, moves = '', peak = score;
   for (let turn = 1; turn <= 300 && score < goal; turn++) {
-    score = Math.max(...deal(score, turn, random).map(card => apply(score, card)));
+    const results = deal(score, turn, play).map(card => apply(score, card));
+    score = Math.max(...results);
+    peak = Math.max(peak, score);
+    moves += results.indexOf(score);
+    assert.equal(replay(game, moves), peak);
+
   }
   assert(score >= goal);
+  assert.equal(replay(game, moves + '0'), null);
 }
 console.log('Million: timing, arithmetic, 24,000 pairs and 200 runs passed');

@@ -199,6 +199,17 @@ async function initDatabase() {
     CREATE INDEX IF NOT EXISTS idx_wheel_spins_user ON wheel_spins(user_id, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_wheel_spins_status ON wheel_spins(status, created_at DESC);
 
+    CREATE TABLE IF NOT EXISTS million_players (
+      user_id BIGINT PRIMARY KEY,
+      display_name TEXT NOT NULL,
+      best INTEGER NOT NULL DEFAULT 0,
+      achieved_at TIMESTAMPTZ,
+      seed BIGINT,
+      started_at TIMESTAMPTZ
+    );
+    CREATE INDEX IF NOT EXISTS idx_million_rank
+      ON million_players(best DESC, achieved_at, user_id) WHERE best > 0;
+
     CREATE TABLE IF NOT EXISTS app_settings (
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL DEFAULT '',
