@@ -31,37 +31,69 @@ router.get('/leaderboard', route(async (req, res, user) => {
   res.json({ top: rows.slice(0, 100), mine: rows.find(row => row.me) || null });
 }));
 
-router.post('/start', route(async (req, res, user) => {
-  const seed = randomInt(2 ** 32);
-  const name = (user.firstName.trim() || user.username || '❄').slice(0, 36);
-  const { rows } = await db.query(`
-    INSERT INTO million_players (user_id, display_name, seed, started_at)
-    VALUES ($1, $2, $3, NOW())
-    ON CONFLICT (user_id) DO UPDATE SET
-      display_name = EXCLUDED.display_name, seed = EXCLUDED.seed, started_at = NOW()
-    RETURNING best
-  `, [user.userId, name, seed]);
-  res.json({ seed, best: rows[0].best });
-}));
+// Serialize starts, finishes and penalties per Telegram account across all devices.
+function rankedAction(action) {
+  return route(async (req, res, user) => {
+    const result = await db.withTransaction(async client => {
+      const name = (user.firstName.trim() || user.username || '❄').slice(0, 36);
+      if (action === 'start') {
+        await client.query(`
+          INSERT INTO million_players (user_id, display_name) VALUES ($1, $2)
+          ON CONFLICT (user_id) DO NOTHING
+        `, [user.userId, name]);
+      }
+      const { rows: [player] } = await client.query(`
+        SELECT best, seed, block_reason,
+          EXTRACT(EPOCH FROM (blocked_until - clock_timestamp())) * 1000 AS remaining,
+          EXTRACT(EPOCH FROM (clock_timestamp() - started_at)) * 1000 AS elapsed
+        FROM million_players WHERE user_id = $1 FOR UPDATE
+      `, [user.userId]);
+      if (!player) return { status: 409 };
+      if (player.remaining > 0) {
+        return { status: 429, reason: player.block_reason, remainingMs: Math.ceil(player.remaining) };
+      }
 
-router.post('/finish', route(async (req, res, user) => {
-  const { seed, moves } = req.body || {};
-  if (!Number.isInteger(seed) || seed < 0 || seed >= 2 ** 32) return res.sendStatus(400);
-  const peak = rules.replay(seed, moves);
-  if (!peak) return res.sendStatus(400);
-  // Consume this run once, preserving the earliest time for a tied record.
-  const { rows } = await db.query(`
-    UPDATE million_players SET
-      best = GREATEST(best, $3),
-      achieved_at = CASE WHEN best < $3 THEN NOW() ELSE achieved_at END,
-      seed = NULL, started_at = NULL
-    WHERE user_id = $1 AND seed = $2
-      AND started_at >= NOW() - INTERVAL '24 hours'
-      AND started_at <= NOW() - ($4::int * INTERVAL '1 millisecond')
-    RETURNING best
-  `, [user.userId, seed, peak, moves.length * 150]);
-  if (!rows.length) return res.sendStatus(409);
-  res.json({ best: rows[0].best });
-}));
+      if (action === 'start') {
+        const seed = randomInt(2 ** 32);
+        await client.query(`
+          UPDATE million_players SET display_name = $2, seed = $3, started_at = clock_timestamp(),
+            blocked_until = NULL, block_reason = NULL WHERE user_id = $1
+        `, [user.userId, name, seed]);
+        return { seed, best: player.best };
+      }
+
+      const { seed, taps } = req.body || {};
+      if (!Number.isInteger(seed)) return { status: 400 };
+      if (player.seed !== seed || player.elapsed > 86400000) return { status: 409 };
+      const trail = rules.audit(taps);
+      if (!trail) return { status: 400 };
+      // Check the server clock too, even if the device reports slower taps.
+      const impossiblePace = trail.moves?.length >= 8 && player.elapsed < trail.moves.length * 220;
+      if (trail.reason || impossiblePace) {
+        const reason = trail.reason || 'rapid';
+        await client.query(`
+          UPDATE million_players SET seed = NULL, started_at = NULL,
+            blocked_until = clock_timestamp() + $2::int * INTERVAL '1 millisecond',
+            block_reason = $3 WHERE user_id = $1
+        `, [user.userId, rules.blockMs, reason]);
+        return { status: 429, remainingMs: rules.blockMs, reason };
+      }
+
+      if (trail.elapsed > player.elapsed + 50) return { status: 400 };
+      const peak = rules.replay(seed, trail.moves);
+      if (!peak) return { status: 400 };
+      await client.query(`
+        UPDATE million_players SET best = GREATEST(best, $2),
+          achieved_at = CASE WHEN best < $2 THEN clock_timestamp() ELSE achieved_at END,
+          seed = NULL, started_at = NULL WHERE user_id = $1
+      `, [user.userId, peak]);
+      return { best: Math.max(player.best, peak) };
+    });
+    res.status(result.status || 200).json(result);
+  });
+}
+
+router.post('/start', rankedAction('start'));
+router.post('/finish', rankedAction('finish'));
 
 module.exports = router;

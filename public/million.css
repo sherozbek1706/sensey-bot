@@ -355,3 +355,21 @@ body.game-open { padding-bottom: 98px; }
     line-height: 1.3;
   }
 }
+
+#tab-game[data-mode="blocked"] h1 {
+  font-size: clamp(21px, 6.4vw, 31px);
+}
+#tab-game[data-mode="blocked"] .mg-summary {
+  font-size: 23px;
+  color: #ffe278;
+}
+#tab-game[data-mode="blocked"] .mg-go {
+  background: #ffe2df;
+  color: #871d24;
+  border: 1px solid #ffbab4;
+  font-size: 14px;
+  padding: 2px 8px;
+  box-shadow: none;
+  cursor: default;
+  opacity: 1;
+}

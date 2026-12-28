@@ -207,6 +207,8 @@ async function initDatabase() {
       seed BIGINT,
       started_at TIMESTAMPTZ
     );
+    ALTER TABLE million_players ADD COLUMN IF NOT EXISTS blocked_until TIMESTAMPTZ;
+    ALTER TABLE million_players ADD COLUMN IF NOT EXISTS block_reason TEXT;
     CREATE INDEX IF NOT EXISTS idx_million_rank
       ON million_players(best DESC, achieved_at, user_id) WHERE best > 0;
 

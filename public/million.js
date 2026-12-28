@@ -2,6 +2,13 @@ window.winterGame = (() => {
   const rules = MillionRules;
   const copy = {
     uz: {
+      blocked: '5 daqiqalik blok',
+      blockedMessage: 'Siz 5 daqiqaga bloklandingiz.',
+      fastDoor: 'Sabab — bitta eshikni juda tez bosdingiz.',
+      sameDoor: 'Sabab — bir xil eshikni tanaffussiz bosdingiz.',
+      rapid: 'Sabab — eshiklarni ketma-ket juda tez bosdingiz.',
+      invalidRun: 'Bu urinish reytingga kiritilmadi. Avvalgi rekordingiz saqlandi.',
+
       ranking: 'Reyting',
       leaders: 'Eng yaxshi 100 o‘yinchi',
       you: 'Siz',
@@ -25,6 +32,13 @@ window.winterGame = (() => {
       streak: 'Ketma-ket eng yaxshi tanlov', rules: 'Hisob butun songacha pastga yaxlitlanadi. Faqat o‘yin ballari.', soundError: 'Musiqa yuklanmadi'
     },
     ru: {
+      blocked: 'Блокировка на 5 минут',
+      blockedMessage: 'Игра заблокирована на 5 минут.',
+      fastDoor: 'Причина — слишком быстрые нажатия на одну дверь.',
+      sameDoor: 'Причина — непрерывные нажатия на одну и ту же дверь.',
+      rapid: 'Причина — слишком много быстрых нажатий подряд.',
+      invalidRun: 'Попытка не засчитана. Предыдущий рекорд сохранён.',
+
       ranking: 'Рейтинг',
       leaders: 'Топ-100 игроков',
       you: 'Вы',
@@ -48,6 +62,13 @@ window.winterGame = (() => {
       streak: 'Лучших ходов подряд', rules: 'Счёт округляется вниз до целого. Только игровые очки.', soundError: 'Музыка недоступна'
     },
     en: {
+      blocked: '5-minute block',
+      blockedMessage: 'You’re blocked for 5 minutes.',
+      fastDoor: 'Reason — tapping one door too quickly.',
+      sameDoor: 'Reason — repeatedly tapping the same door without a break.',
+      rapid: 'Reason — too many rapid taps in a row.',
+      invalidRun: 'This run did not count. Your previous record is safe.',
+
       ranking: 'Ranking',
       leaders: 'Top 100 players',
       you: 'You',
@@ -139,7 +160,36 @@ window.winterGame = (() => {
     ? String(value / 10).replace('.', language === 'en' ? '.' : ',') : number(value));
 
   const board = $('.mg-board');
-  let gameSeed = null, random = Math.random, moves = '';
+  let gameSeed = null, random = Math.random, taps = [], startedAt;
+  let block = null, blockTimer;
+  function updateBlockClock() {
+    clearTimeout(blockTimer);
+    if (!block) return;
+    const left = Math.ceil((block.until - Date.now()) / 1000);
+    if (left <= 0) {
+      block = null;
+      // Never resubmit an expired penalty as a new violation.
+      pending = null;
+      mode = 'intro';
+      render();
+      return;
+    }
+    $('.mg-summary').textContent = [Math.floor(left / 60), left % 60]
+      .map(n => String(n).padStart(2, '0')).join(':');
+    if (active) blockTimer = setTimeout(updateBlockClock, 1000);
+  }
+
+  function applyBlock(reason, remainingMs) {
+    cancelAnimationFrame(frame);
+    block = { reason, until: Date.now() + remainingMs };
+    save(bestKey + '.block', JSON.stringify(block));
+    gameSeed = null;
+    mode = 'blocked';
+    starting = false;
+    updateMusic();
+    render();
+    haptic('heavy');
+  }
   let starting = false, pending = null, saving = null, boardVersion = 0;
   const signedIn = () => Boolean(window.Telegram?.WebApp?.initData);
 
@@ -154,6 +204,13 @@ window.winterGame = (() => {
         signal: controller.signal,
         keepalive: endpoint === 'finish'
       });
+      if (response.status === 429) {
+        const data = await response.json();
+        if (data.remainingMs > 0 && ['fastDoor', 'sameDoor', 'rapid'].includes(data.reason)) {
+          applyBlock(data.reason, data.remainingMs);
+          return null;
+        }
+      }
       if (!response.ok) throw new Error(String(response.status));
       return await response.json();
     } finally {
@@ -171,10 +228,10 @@ window.winterGame = (() => {
 
   function syncStatus() {
     const sync = $('.mg-sync');
-    sync.hidden = !pending || mode === 'play';
+    sync.hidden = !pending || mode === 'play' || mode === 'blocked';
     sync.disabled = Boolean(saving);
     sync.textContent = saving ? words.saving : words.retrySave;
-    $('.mg-info').textContent = !board.hidden || mode === 'intro'
+    $('.mg-info').textContent = mode === 'blocked' ? '' : !board.hidden || mode === 'intro'
       ? (signedIn() ? words.disclosure : words.signIn)
       : gameSeed === null && !pending ? words.offline : '';
   }
@@ -182,7 +239,7 @@ window.winterGame = (() => {
   function upload() {
     if (saving || !pending) return saving;
     saving = api('finish', pending).then(data => {
-      restoreBest(data.best);
+      if (data) restoreBest(data.best);
       pending = null;
     }).catch(() => {
       // Keep the sequence available for a manual retry until the next game.
@@ -292,6 +349,16 @@ window.winterGame = (() => {
     $('.mg-play').hidden = !playing;
     $('.mg-menu').hidden = playing;
     $('.mg-note').textContent = playing ? words.rules : words.tip;
+    if (mode === 'blocked') {
+      $('.mg-menu h1').textContent = words.blocked;
+      $('.mg-panel p').textContent = words[block.reason];
+      $('.mg-go').textContent = words.blockedMessage;
+      $('.mg-go').disabled = true;
+      $('.mg-quit').hidden = true;
+      $('.mg-note').textContent = words.invalidRun;
+      updateBlockClock();
+      return;
+    }
     if (playing) {
       $('.mg-round').textContent = words.turn + ' ' + round;
       $('.mg-score').textContent = number(score);
@@ -322,9 +389,9 @@ window.winterGame = (() => {
     try { window.Telegram?.WebApp?.HapticFeedback?.impactOccurred(type); } catch {}
   }
 
-  function submitRun() {
-    if (gameSeed !== null && moves.length) {
-      pending = { seed: gameSeed, moves };
+  function submitRun(violation = false) {
+    if (gameSeed !== null && (violation || taps.some(tap => tap[2]))) {
+      pending = { seed: gameSeed, taps };
       upload();
     }
   }
@@ -332,6 +399,7 @@ window.winterGame = (() => {
   function finish(reason) {
     cancelAnimationFrame(frame);
     mode = reason;
+    restoreBest(peak);
     submitRun();
     lockedUntil = performance.now() + 400;
     updateMusic();
@@ -364,21 +432,28 @@ window.winterGame = (() => {
     render();
     const now = performance.now();
     deadline = now + remaining;
-    lockedUntil = now + 170;
+    lockedUntil = now + rules.inputLockMs;
     tick(now);
   }
 
   function choose(i) {
     const now = performance.now();
-    if (mode !== 'play' || now < lockedUntil) return;
+    if (mode !== 'play') return;
     if (now >= deadline) return finish('timeout');
+    // Inspect every press before ignoring double-taps or changing the score.
+    taps.push([Math.round(now - startedAt), i, Number(now >= lockedUntil)]);
+    const reason = rules.spamReason(taps);
+    if (reason) {
+      submitRun(true);
+      applyBlock(reason, rules.blockMs);
+      return;
+    }
+    if (now < lockedUntil) return;
     cancelAnimationFrame(frame);
-    moves += i;
     const old = score;
     score = rules.apply(old, pair[i]);
     streak = score > rules.apply(old, pair[1 - i]) ? streak + 1 : 0;
     peak = Math.max(peak, score);
-    restoreBest(peak);
     if (score <= 0) return finish('empty');
     if (score >= rules.goal) return finish('win');
     haptic('light');
@@ -407,12 +482,12 @@ window.winterGame = (() => {
   }
 
   $('.mg-go').onclick = async () => {
-    if (starting || !active || mode === 'play') return;
+    if (starting || !active || mode === 'play' || mode === 'blocked') return;
     if (mode !== 'intro' && mode !== 'paused' && performance.now() < lockedUntil) return;
     if (mode !== 'paused') {
       starting = true;
       render();
-      moves = '';
+      taps = [];
       gameSeed = null;
       random = Math.random;
       if (signedIn()) {
@@ -420,8 +495,10 @@ window.winterGame = (() => {
         if (enabled) music.play().catch(() => {});
         if (saving) await saving;
         if (pending) await upload();
+        if (block) return;
         try {
           const session = await api('start', {});
+          if (!session) return;
           gameSeed = session.seed;
           random = rules.sequence(gameSeed);
           restoreBest(session.best);
@@ -436,6 +513,7 @@ window.winterGame = (() => {
         render();
         return;
       }
+      startedAt = performance.now();
       score = peak = 100;
       streak = 0;
       round = 1;
@@ -452,7 +530,10 @@ window.winterGame = (() => {
   };
   $('.mg-pause').onclick = pause;
   $('.mg-quit').onclick = () => {
-    if (mode === 'paused') submitRun();
+    if (mode === 'paused') {
+      restoreBest(peak);
+      submitRun();
+    }
     mode = 'intro';
     render();
   };
@@ -465,6 +546,9 @@ window.winterGame = (() => {
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   window.addEventListener('pagehide', pause);
+  window.addEventListener('online', () => {
+    if (pending && block && block.until > Date.now()) upload();
+  });
   window.Telegram?.WebApp?.onEvent?.('deactivated', pause);
   return {
     pause,
@@ -480,9 +564,17 @@ window.winterGame = (() => {
         if (!board.hidden) closeBoard();
       }
       active = open;
+      if (!open) clearTimeout(blockTimer);
       if (open) {
         bestKey = 'million.best.' + (userId || 'guest');
         best = Number(read(bestKey)) || 0;
+        try {
+          const cached = JSON.parse(read(bestKey + '.block'));
+          if (cached?.until > Date.now()) {
+            block = cached;
+            mode = 'blocked';
+          }
+        } catch {}
         render();
         updateMusic();
       }

@@ -45,3 +45,23 @@ for (let game = 0; game < 200; game++) {
   assert.equal(replay(game, moves + '0'), null);
 }
 console.log('Million: timing, arithmetic, 24,000 pairs and 200 runs passed');
+
+const { audit, blockMs, spamReason } = require('../public/million-rules');
+assert.equal(blockMs, 300000);
+const series = (doors, gap) => [...doors].map((door, i) => [(i + 1) * gap, Number(door), 1]);
+assert.equal(audit(series('0000', 230)).reason, 'fastDoor');
+assert.equal(audit(series('1111111111', 700)).reason, 'sameDoor');
+assert.equal(audit(series('01010101', 250)).reason, 'rapid');
+assert.equal(audit(series('110010010101', 350)).reason, 'rapid');
+const ignored = [[200, 0, 1], [230, 0, 0], [270, 0, 0], [290, 0, 0]];
+assert.equal(spamReason(ignored), 'fastDoor');
+assert.equal(audit(ignored).reason, 'fastDoor');
+assert.equal(audit(ignored.slice(0, 2)).moves, '0');
+assert.equal(audit(series('0101110001011', 550)).moves, '0101110001011');
+assert.equal(audit(series('1111111111', 1750)).moves, '1111111111');
+assert.equal(audit(series('110', 220)).moves, '110');
+assert.equal(audit(series('000000000', 500)).moves, '000000000');
+for (const bad of [[], undefined, '01101', [[200, 2, 1]], [[0, 0, 1]], [[200, 0, 1], [180, 1, 1]]]) {
+  assert.equal(audit(bad), null);
+}
+console.log('Million: spam detection, normal taps, ignored taps and invalid inputs passed');

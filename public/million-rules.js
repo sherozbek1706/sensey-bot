@@ -20,6 +20,44 @@ const MillionRules = (() => {
     };
   }
 
+  const blockMs = 5 * 60 * 1000;
+  const inputLockMs = 170;
+  // Each tap is [elapsed milliseconds, door, counted]. Include taps during input lock.
+  function spamReason(taps, end = taps.length - 1) {
+    const [now, door] = taps[end];
+    let same = 1;
+    for (let i = end - 1; i >= 0 && same < 10; i--) {
+      if (taps[i][1] !== door || taps[i + 1][0] - taps[i][0] > 1500) break;
+      same++;
+    }
+    if (same >= 4 && now - taps[end - 3][0] <= 750) return 'fastDoor';
+    if (same >= 10) return 'sameDoor';
+    if ((end >= 7 && now - taps[end - 7][0] <= 2000) ||
+        (end >= 11 && now - taps[end - 11][0] <= 4000)) return 'rapid';
+    return null;
+  }
+
+  function audit(taps) {
+    if (!Array.isArray(taps) || !taps.length || taps.length > 4096) return null;
+    let moves = '', previous = 0, lastMove = 0;
+    for (let i = 0; i < taps.length; i++) {
+      const tap = taps[i];
+      if (!Array.isArray(tap) || tap.length !== 3) return null;
+      const [at, door, counted] = tap;
+      if (!Number.isSafeInteger(at) || at < previous || at > 86400000 ||
+          ![0, 1].includes(door) || ![0, 1].includes(counted)) return null;
+      const reason = spamReason(taps, i);
+      if (reason) return { reason };
+      if (counted) {
+        if (at - lastMove < inputLockMs - 1) return null;
+        moves += door;
+        lastMove = at;
+      }
+      previous = at;
+    }
+    return moves ? { moves, elapsed: previous } : null;
+  }
+
   function replay(seed, moves) {
     if (typeof moves !== 'string' || !/^[01]{1,2048}$/.test(moves)) return null;
     const random = sequence(seed);
@@ -61,6 +99,6 @@ const MillionRules = (() => {
     if (apply(score, pair[0]) === apply(score, pair[1])) pair[1].value += step;
     return random() < 0.5 ? pair : pair.reverse();
   }
-  return { goal, timeFor, deal, apply, sequence, replay };
+  return { goal, timeFor, deal, apply, sequence, replay, inputLockMs, blockMs, spamReason, audit };
 })();
 if (typeof module !== 'undefined') module.exports = MillionRules;
