@@ -4472,7 +4472,7 @@
       document.body.classList.toggle('game-open', resolvedTab === 'game');
       document.body.classList.toggle('admin-open', resolvedTab === 'admin');
       if (resolvedTab !== 'admin') window.gameAdmin?.stop();
-      window.winterGame?.setActive(resolvedTab === 'game', currentUser.telegramId);
+      window.winterGame?.setActive(resolvedTab === 'game', currentUser.telegramId, currentUser.isAdmin);
       if (resolvedTab === 'profile') {
         loadUserOrders();
       } else if (resolvedTab === 'bonus') {

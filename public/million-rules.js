@@ -37,7 +37,7 @@ const MillionRules = (() => {
     return null;
   }
 
-  function audit(taps) {
+  function audit(taps, { checkSpam = true } = {}) {
     if (!Array.isArray(taps) || !taps.length || taps.length > 4096) return null;
     let moves = '', previous = 0, lastMove = 0;
     for (let i = 0; i < taps.length; i++) {
@@ -46,7 +46,7 @@ const MillionRules = (() => {
       const [at, door, counted] = tap;
       if (!Number.isSafeInteger(at) || at < previous || at > 86400000 ||
           ![0, 1].includes(door) || ![0, 1].includes(counted)) return null;
-      const reason = spamReason(taps, i);
+      const reason = checkSpam && spamReason(taps, i);
       if (reason) return { reason };
       if (counted) {
         if (at - lastMove < inputLockMs - 1) return null;

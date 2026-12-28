@@ -161,7 +161,7 @@ window.winterGame = (() => {
 
   const board = $('.mg-board');
   let gameSeed = null, random = Math.random, taps = [], startedAt;
-  let block = null, blockTimer, nextBlockCheck = 0;
+  let block = null, blockTimer, nextBlockCheck = 0, spamExempt = false;
   async function checkBlock(current) {
     nextBlockCheck = performance.now() + 5000;
     try {
@@ -459,7 +459,7 @@ window.winterGame = (() => {
     if (now >= deadline) return finish('timeout');
     // Inspect every press before ignoring double-taps or changing the score.
     taps.push([Math.round(now - startedAt), i, Number(now >= lockedUntil)]);
-    const reason = rules.spamReason(taps);
+    const reason = !spamExempt && rules.spamReason(taps);
     if (reason) {
       submitRun(true);
       applyBlock(reason, rules.blockMs);
@@ -516,6 +516,7 @@ window.winterGame = (() => {
         try {
           const session = await api('start', {});
           if (!session) return;
+          spamExempt = session.spamExempt === true;
           gameSeed = session.seed;
           random = rules.sequence(gameSeed);
           restoreBest(session.best);
@@ -574,7 +575,7 @@ window.winterGame = (() => {
       language = lang;
       if (active) render();
     },
-    setActive(open, userId) {
+    setActive(open, userId, isAdmin = false) {
       if (!open) {
         pause();
         if (starting) music.pause();
@@ -585,8 +586,15 @@ window.winterGame = (() => {
       if (open) {
         bestKey = 'million.best.' + (userId || 'guest');
         best = Number(read(bestKey)) || 0;
+        spamExempt = isAdmin === true;
+        if (spamExempt) {
+          clearTimeout(blockTimer);
+          block = null;
+          if (mode === 'blocked') mode = 'intro';
+          save(bestKey + '.block', 'null');
+        }
         try {
-          const cached = JSON.parse(read(bestKey + '.block'));
+          const cached = !spamExempt && JSON.parse(read(bestKey + '.block'));
           if (cached?.until > Date.now()) {
             block = cached;
             nextBlockCheck = 0;

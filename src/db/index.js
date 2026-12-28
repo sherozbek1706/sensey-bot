@@ -232,6 +232,18 @@ async function initDatabase() {
     );
   `);
 
+  // Lift any still-active game penalty when an account becomes the admin.
+  await query(`
+    WITH released AS (
+      UPDATE million_players SET blocked_until = NULL, block_reason = NULL
+      WHERE user_id = $1 AND blocked_until > NOW()
+      RETURNING user_id
+    )
+    UPDATE million_blocks SET unblocked_at = NOW()
+    WHERE user_id IN (SELECT user_id FROM released)
+      AND blocked_until > NOW() AND unblocked_at IS NULL
+  `, [config.adminId]);
+
   initialized = true;
   console.log('✓ Ma\'lumotlar bazasi (PostgreSQL) ishga tushirildi!');
 }

@@ -56,6 +56,13 @@ assert.equal(audit(series('110010010101', 350)).reason, 'rapid');
 const ignored = [[200, 0, 1], [230, 0, 0], [270, 0, 0], [290, 0, 0]];
 assert.equal(spamReason(ignored), 'fastDoor');
 assert.equal(audit(ignored).reason, 'fastDoor');
+const exempt = { checkSpam: false };
+assert.equal(audit(ignored, exempt).moves, '0');
+for (const doors of ['0000', '1111111111', '01010101']) {
+  assert.equal(audit(series(doors, 200), exempt).moves, doors);
+}
+assert.equal(audit(series('1111', 100), exempt), null);
+assert.equal(audit([[200, 2, 1]], exempt), null);
 assert.equal(audit(ignored.slice(0, 2)).moves, '0');
 assert.equal(audit(series('0101110001011', 550)).moves, '0101110001011');
 assert.equal(audit(series('1111111111', 1750)).moves, '1111111111');

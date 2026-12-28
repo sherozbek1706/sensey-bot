@@ -32,9 +32,14 @@ router.get('/leaderboard', route(async (req, res, user) => {
   res.json({ top: rows.slice(0, 100), mine: rows.find(row => row.me) || null });
 }));
 
+function isGameAdmin(user) {
+  return Boolean(user?.verified && user.userId === config.adminId);
+}
+
 // Serialize starts, finishes and penalties per Telegram account across all devices.
 function rankedAction(action) {
   return route(async (req, res, user) => {
+    const spamExempt = isGameAdmin(user);
     const result = await db.withTransaction(async client => {
       const name = (user.firstName.trim() || user.username || '❄').slice(0, 36);
       if (action === 'start') {
@@ -50,7 +55,7 @@ function rankedAction(action) {
         FROM million_players WHERE user_id = $1 FOR UPDATE
       `, [user.userId]);
       if (!player) return { status: 409 };
-      if (player.remaining > 0) {
+      if (!spamExempt && player.remaining > 0) {
         return { status: 429, reason: player.block_reason, remainingMs: Math.ceil(player.remaining) };
       }
 
@@ -60,17 +65,17 @@ function rankedAction(action) {
           UPDATE million_players SET display_name = $2, seed = $3, started_at = clock_timestamp(),
             blocked_until = NULL, block_reason = NULL WHERE user_id = $1
         `, [user.userId, name, seed]);
-        return { seed, best: player.best };
+        return { seed, best: player.best, spamExempt };
       }
 
       const { seed, taps } = req.body || {};
       if (!Number.isInteger(seed)) return { status: 400 };
       if (player.seed !== seed || player.elapsed > 86400000) return { status: 409 };
-      const trail = rules.audit(taps);
+      const trail = rules.audit(taps, { checkSpam: !spamExempt });
       if (!trail) return { status: 400 };
       // Check the server clock too, even if the device reports slower taps.
       const impossiblePace = trail.moves?.length >= 8 && player.elapsed < trail.moves.length * 220;
-      if (trail.reason || impossiblePace) {
+      if (!spamExempt && (trail.reason || impossiblePace)) {
         const reason = trail.reason || 'rapid';
         await client.query(`
           UPDATE million_players SET seed = NULL, started_at = NULL,
@@ -103,6 +108,7 @@ router.post('/finish', rankedAction('finish'));
 
 router.get('/block-status', route(async (req, res, user) => {
   if (!user?.verified) return res.sendStatus(401);
+  if (isGameAdmin(user)) return res.json({ blocked: false });
   const { rows } = await db.query(`
     SELECT 1 FROM million_players WHERE user_id = $1 AND blocked_until > NOW()
   `, [user.userId]);
@@ -111,7 +117,7 @@ router.get('/block-status', route(async (req, res, user) => {
 
 function adminRoute(handler) {
   return route(async (req, res, user) => {
-    if (!user?.verified || user.userId !== config.adminId) return res.sendStatus(403);
+    if (!isGameAdmin(user)) return res.sendStatus(403);
     await handler(req, res);
   });
 }
