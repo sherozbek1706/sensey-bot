@@ -161,13 +161,27 @@ window.winterGame = (() => {
 
   const board = $('.mg-board');
   let gameSeed = null, random = Math.random, taps = [], startedAt;
-  let block = null, blockTimer;
+  let block = null, blockTimer, nextBlockCheck = 0;
+  async function checkBlock(current) {
+    nextBlockCheck = performance.now() + 5000;
+    try {
+      const status = await api('block-status');
+      if (block === current && status?.blocked === false) {
+        current.until = 0;
+        updateBlockClock();
+      }
+    } catch {
+      // When offline keep the existing countdown.
+    }
+  }
+
   function updateBlockClock() {
     clearTimeout(blockTimer);
     if (!block) return;
     const left = Math.ceil((block.until - Date.now()) / 1000);
     if (left <= 0) {
       block = null;
+      save(bestKey + '.block', 'null');
       // Never resubmit an expired penalty as a new violation.
       pending = null;
       mode = 'intro';
@@ -176,12 +190,15 @@ window.winterGame = (() => {
     }
     $('.mg-summary').textContent = [Math.floor(left / 60), left % 60]
       .map(n => String(n).padStart(2, '0')).join(':');
+    if (active && !document.hidden && signedIn() && block.server !== false &&
+        !pending && !saving && performance.now() >= nextBlockCheck) checkBlock(block);
     if (active) blockTimer = setTimeout(updateBlockClock, 1000);
   }
 
-  function applyBlock(reason, remainingMs) {
+  function applyBlock(reason, remainingMs, server = false) {
     cancelAnimationFrame(frame);
-    block = { reason, until: Date.now() + remainingMs };
+    block = { reason, until: Date.now() + remainingMs, server };
+    nextBlockCheck = performance.now() + 5000;
     save(bestKey + '.block', JSON.stringify(block));
     gameSeed = null;
     mode = 'blocked';
@@ -207,7 +224,7 @@ window.winterGame = (() => {
       if (response.status === 429) {
         const data = await response.json();
         if (data.remainingMs > 0 && ['fastDoor', 'sameDoor', 'rapid'].includes(data.reason)) {
-          applyBlock(data.reason, data.remainingMs);
+          applyBlock(data.reason, data.remainingMs, true);
           return null;
         }
       }
@@ -572,6 +589,7 @@ window.winterGame = (() => {
           const cached = JSON.parse(read(bestKey + '.block'));
           if (cached?.until > Date.now()) {
             block = cached;
+            nextBlockCheck = 0;
             mode = 'blocked';
           }
         } catch {}

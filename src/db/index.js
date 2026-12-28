@@ -218,6 +218,7 @@ async function initDatabase() {
       blocked_until TIMESTAMPTZ NOT NULL,
       PRIMARY KEY (user_id, blocked_until)
     );
+    ALTER TABLE million_blocks ADD COLUMN IF NOT EXISTS unblocked_at TIMESTAMPTZ;
     CREATE INDEX IF NOT EXISTS idx_million_blocks_time ON million_blocks(blocked_until DESC);
     INSERT INTO million_blocks(user_id, reason, blocked_until)
       SELECT user_id, block_reason, blocked_until FROM million_players

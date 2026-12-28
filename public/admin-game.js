@@ -62,10 +62,11 @@ window.gameAdmin = (() => {
     const reason = reasons[player.reason] || 'O‘yin qoidasi buzilgan';
     const blockInfo = blocked || history ? `
       <div class="ga-reason ${blocked ? 'ga-active' : ''}">
-        <strong>${blocked ? 'Bloklangan' : 'Blok tugagan'}</strong>
+        <strong>${blocked ? 'Bloklangan' : player.unblocked_at ? 'Admin blokdan chiqardi' : 'Blok tugagan'}</strong>
         ${blocked ? `<time data-end="${performance.now() + Number(player.remaining)}"></time>` : ''}
         <p>${reason}</p>
-        ${history ? `<small>Blok tugash vaqti · ${date(player.blocked_until)}</small>` : ''}
+        ${history ? `<small>${player.unblocked_at ? 'Blok olib tashlandi' : 'Blok tugash vaqti'} · ${date(player.unblocked_at || player.blocked_until)}</small>` : ''}
+        ${blocked ? '<button type="button" class="ga-unblock">Blokdan chiqarish</button>' : ''}
       </div>` : '';
     return `<article class="ga-player">
         <div class="ga-line">
@@ -106,6 +107,10 @@ window.gameAdmin = (() => {
       scope === 'blocked' ? 'Hozir bloklangan o‘yinchilar yo‘q.' :
       scope === 'history' ? 'Blok tarixi bo‘sh.' : 'Hali natijalar yo‘q.';
     results.innerHTML = data.players.map(card).join('') || `<p class="ga-empty">${empty}</p>`;
+    results.querySelectorAll('.ga-player').forEach((row, index) => {
+      const button = row.querySelector('.ga-unblock');
+      if (button) button.onclick = () => confirmUnblock(data.players[index]);
+    });
     if ($('time[data-end]')) {
       tick();
       countdown = setInterval(tick, 1000);
@@ -163,6 +168,34 @@ window.gameAdmin = (() => {
   }
   $('#ga-prev').onclick = () => changePage(-1);
   $('#ga-next').onclick = () => changePage(1);
+
+  function confirmUnblock(player) {
+    openModal(`<div class="ga-confirm">
+      <h2>O‘yin blokini olib tashlaysizmi?</h2>
+      <p><bdi>${escHtml(player.display_name)}</bdi> · ID ${player.user_id}</p>
+      <p>O‘yinchi yana o‘ynay oladi. Rekordi va blok tarixi saqlanadi.</p>
+      <button type="button" id="ga-release">Blokdan chiqarish</button>
+      <button type="button" id="ga-cancel">Bekor qilish</button>
+    </div>`);
+    const confirm = document.getElementById('ga-release');
+    const cancel = document.getElementById('ga-cancel');
+    cancel.onclick = closeModal;
+    cancel.focus({ preventScroll: true });
+    confirm.onclick = async () => {
+      if (!visible() || confirm.disabled) return;
+      confirm.disabled = cancel.disabled = true;
+      confirm.textContent = 'Bajarilmoqda…';
+      try {
+        const data = await request('/unblock', { playerId: player.user_id, blockId: player.block_id });
+        showToast(data.released ? 'O‘yinchi blokdan chiqarildi.' : 'Bu blok allaqachon tugagan.');
+      } catch (error) {
+        showToast(error.message);
+      } finally {
+        if (confirm.isConnected) closeModal();
+        load(true);
+      }
+    };
+  }
 
   $('#ga-reset').onclick = () => {
     if (!snapshot?.ranked || resetting) return;

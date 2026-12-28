@@ -235,3 +235,11 @@ body.admin-open { padding-bottom: 0; min-height: 0; }
 #tab-admin .admin-kpi-label, #tab-admin .ai-card .item-sub { color: var(--text-secondary); }
 :root[data-theme="light"] #tab-admin { --danger: #b12132; }
 :root[data-theme="dark"] #tab-admin { --brand-blue: #83b6ff; --danger: #ff9999; }
+#adminModGame .ga-unblock, #ga-release {
+  margin-top: 10px;
+  width: 100%;
+  border-color: transparent;
+  color: var(--accent-fg);
+  background: var(--accent);
+}
+.ga-confirm bdi { overflow-wrap: anywhere; }

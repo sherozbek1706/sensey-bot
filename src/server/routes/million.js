@@ -101,6 +101,14 @@ function rankedAction(action) {
 router.post('/start', rankedAction('start'));
 router.post('/finish', rankedAction('finish'));
 
+router.get('/block-status', route(async (req, res, user) => {
+  if (!user?.verified) return res.sendStatus(401);
+  const { rows } = await db.query(`
+    SELECT 1 FROM million_players WHERE user_id = $1 AND blocked_until > NOW()
+  `, [user.userId]);
+  res.json({ blocked: rows.length > 0 });
+}));
+
 function adminRoute(handler) {
   return route(async (req, res, user) => {
     if (!user?.verified || user.userId !== config.adminId) return res.sendStatus(403);
@@ -129,7 +137,7 @@ router.get('/admin', adminRoute(async (req, res) => {
       FROM million_players
     ), players AS (
       SELECT p.user_id, p.display_name, u.username, p.best, p.rank, p.achieved_at,
-        ${history ? 'b.blocked_until, b.reason' : 'p.blocked_until, p.block_reason AS reason'}
+        ${history ? 'b.blocked_until, b.reason, b.unblocked_at' : 'p.blocked_until, p.block_reason AS reason, NULL::timestamptz AS unblocked_at'}
       FROM ranked p LEFT JOIN users u ON u.telegram_id = p.user_id
       ${history ? 'JOIN million_blocks b ON b.user_id = p.user_id' : ''}
       WHERE ($1 = '' OR strpos(lower(p.display_name), lower($1)) > 0
@@ -138,12 +146,35 @@ router.get('/admin', adminRoute(async (req, res) => {
         AND ($2 <> 'blocked' OR p.blocked_until > NOW())
     )
     SELECT players.*, COUNT(*) OVER () AS matches,
-      GREATEST(0, EXTRACT(EPOCH FROM (blocked_until - NOW())) * 1000) AS remaining
+      EXTRACT(EPOCH FROM blocked_until)::text AS block_id,
+      CASE WHEN unblocked_at IS NULL THEN
+        GREATEST(0, EXTRACT(EPOCH FROM (blocked_until - NOW())) * 1000)
+      ELSE 0 END AS remaining
     FROM players
     ORDER BY ${history || filter === 'blocked' ? 'blocked_until DESC,' : ''} rank NULLS LAST, user_id
     LIMIT $3 OFFSET $4
   `, [search, filter, size, (page - 1) * size]);
   res.json({ summary, page, size, matches: rows[0]?.matches || 0, players: rows });
+}));
+
+router.post('/admin/unblock', adminRoute(async (req, res) => {
+  const { playerId, blockId } = req.body || {};
+  if (!Number.isSafeInteger(playerId) || playerId <= 0 || typeof blockId !== 'string' || !blockId) {
+    return res.sendStatus(400);
+  }
+  // Match the exact block shown in the modal, never a newer penalty.
+  const { rowCount } = await db.query(`
+    WITH released AS (
+      UPDATE million_players SET blocked_until = NULL, block_reason = NULL
+      WHERE user_id = $1 AND blocked_until > clock_timestamp()
+        AND EXTRACT(EPOCH FROM blocked_until)::text = $2
+      RETURNING user_id
+    )
+    UPDATE million_blocks SET unblocked_at = clock_timestamp()
+    WHERE user_id IN (SELECT user_id FROM released)
+      AND EXTRACT(EPOCH FROM blocked_until)::text = $2
+  `, [playerId, blockId]);
+  res.json({ released: rowCount > 0 });
 }));
 
 router.post('/admin/reset', adminRoute(async (req, res) => {
