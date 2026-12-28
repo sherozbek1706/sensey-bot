@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const { randomInt } = require('node:crypto');
 const db = require('../../db');
+const config = require('../../config');
 const { resolveWebAppUser } = require('../middlewares/telegramAuth');
 const rules = require('../../../public/million-rules');
 
@@ -76,6 +77,10 @@ function rankedAction(action) {
             blocked_until = clock_timestamp() + $2::int * INTERVAL '1 millisecond',
             block_reason = $3 WHERE user_id = $1
         `, [user.userId, rules.blockMs, reason]);
+        await client.query(`
+          INSERT INTO million_blocks(user_id, reason, blocked_until)
+          SELECT user_id, block_reason, blocked_until FROM million_players WHERE user_id = $1
+        `, [user.userId]);
         return { status: 429, remainingMs: rules.blockMs, reason };
       }
 
@@ -95,5 +100,69 @@ function rankedAction(action) {
 
 router.post('/start', rankedAction('start'));
 router.post('/finish', rankedAction('finish'));
+
+function adminRoute(handler) {
+  return route(async (req, res, user) => {
+    if (!user?.verified || user.userId !== config.adminId) return res.sendStatus(403);
+    await handler(req, res);
+  });
+}
+
+router.get('/admin', adminRoute(async (req, res) => {
+  const { rows: [summary] } = await db.query(`
+    SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE best > 0) AS ranked,
+      COUNT(*) FILTER (WHERE blocked_until > NOW()) AS blocked,
+      COALESCE((SELECT value FROM app_settings WHERE key = 'million_reset'), '') AS reset
+    FROM million_players
+  `);
+  if (req.query.summary === '1') return res.json({ summary });
+
+  const size = 20;
+  const page = Math.max(1, Math.min(1000000, parseInt(req.query.page, 10) || 1));
+  const search = String(req.query.q || '').trim().replace(/^@/, '').slice(0, 80);
+  const filter = String(req.query.filter || 'all');
+  const history = filter === 'history';
+  const { rows } = await db.query(`
+    WITH ranked AS (
+      SELECT user_id, display_name, best, achieved_at, blocked_until, block_reason,
+        CASE WHEN best > 0 THEN ROW_NUMBER() OVER (ORDER BY best DESC, achieved_at, user_id) END AS rank
+      FROM million_players
+    ), players AS (
+      SELECT p.user_id, p.display_name, u.username, p.best, p.rank, p.achieved_at,
+        ${history ? 'b.blocked_until, b.reason' : 'p.blocked_until, p.block_reason AS reason'}
+      FROM ranked p LEFT JOIN users u ON u.telegram_id = p.user_id
+      ${history ? 'JOIN million_blocks b ON b.user_id = p.user_id' : ''}
+      WHERE ($1 = '' OR strpos(lower(p.display_name), lower($1)) > 0
+        OR strpos(lower(u.username), lower($1)) > 0 OR strpos(p.user_id::text, $1) > 0)
+        AND ($2 <> 'ranked' OR p.best > 0)
+        AND ($2 <> 'blocked' OR p.blocked_until > NOW())
+    )
+    SELECT players.*, COUNT(*) OVER () AS matches,
+      GREATEST(0, EXTRACT(EPOCH FROM (blocked_until - NOW())) * 1000) AS remaining
+    FROM players
+    ORDER BY ${history || filter === 'blocked' ? 'blocked_until DESC,' : ''} rank NULLS LAST, user_id
+    LIMIT $3 OFFSET $4
+  `, [search, filter, size, (page - 1) * size]);
+  res.json({ summary, page, size, matches: rows[0]?.matches || 0, players: rows });
+}));
+
+router.post('/admin/reset', adminRoute(async (req, res) => {
+  if (req.body?.confirm !== 'reset-ranking' || typeof req.body.reset !== 'string') {
+    return res.sendStatus(400);
+  }
+  // A stale confirmation cannot wipe scores recorded after a previous reset.
+  const cleared = await db.withTransaction(async client => {
+    await client.query("INSERT INTO app_settings(key,value) VALUES ('million_reset','') ON CONFLICT DO NOTHING");
+    const updated = await client.query(`
+      UPDATE app_settings SET value = clock_timestamp()::text, updated_at = NOW()
+      WHERE key = 'million_reset' AND value = $1
+    `, [req.body.reset]);
+    if (!updated.rowCount) return null;
+    const result = await client.query('UPDATE million_players SET best = 0, achieved_at = NULL WHERE best > 0');
+    return result.rowCount;
+  });
+  if (cleared === null) return res.sendStatus(409);
+  res.json({ cleared });
+}));
 
 module.exports = router;

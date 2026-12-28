@@ -212,6 +212,18 @@ async function initDatabase() {
     CREATE INDEX IF NOT EXISTS idx_million_rank
       ON million_players(best DESC, achieved_at, user_id) WHERE best > 0;
 
+    CREATE TABLE IF NOT EXISTS million_blocks (
+      user_id BIGINT NOT NULL REFERENCES million_players(user_id) ON DELETE CASCADE,
+      reason TEXT NOT NULL,
+      blocked_until TIMESTAMPTZ NOT NULL,
+      PRIMARY KEY (user_id, blocked_until)
+    );
+    CREATE INDEX IF NOT EXISTS idx_million_blocks_time ON million_blocks(blocked_until DESC);
+    INSERT INTO million_blocks(user_id, reason, blocked_until)
+      SELECT user_id, block_reason, blocked_until FROM million_players
+      WHERE block_reason IS NOT NULL AND blocked_until IS NOT NULL
+      ON CONFLICT DO NOTHING;
+
     CREATE TABLE IF NOT EXISTS app_settings (
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL DEFAULT '',

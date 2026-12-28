@@ -3082,6 +3082,7 @@
     }
   </style>
   <link rel="stylesheet" href="/million.css">
+  <link rel="stylesheet" href="/admin.css">
 </head>
 <body>
   <script>
@@ -3986,95 +3987,91 @@
 
     <!-- TAB 5: ADMIN DASHBOARD (Faqat ADMIN_ID uchun — Modulli) -->
     <section id="tab-admin" class="tab-view">
-      <div class="section-head">
-        <h1 class="section-title">🛡 Admin Panel</h1>
-        <span class="section-meta" onclick="loadAdminDashboard()" style="cursor:pointer; color: var(--brand-blue); font-weight:600;">🔄 Yangilash</span>
+      <div class="adm-heading">
+        <h1>Admin paneli</h1>
+        <div id="adminBackBar" style="display:none">
+          <button type="button" onclick="switchAdminModule('menu')">‹ Menyu</button>
+          <h2 id="adminBackTitle"></h2>
+        </div>
+        <button type="button" class="adm-refresh" aria-label="Yangilash" onclick="refreshAdminView()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 6M20 4v6h-6"/></svg>Yangilash
+        </button>
       </div>
-
-      <!-- ADMIN ASOSIY MENYU (4 ta katta kard) -->
-      <div id="adminModMenu" class="ai-grid">
-        <div class="ai-card" onclick="switchAdminModule('overview')">
-          <div>
-            <div class="ai-card-top">
-              <div class="ai-logo-box" style="width:44px; height:44px; font-size:22px;">📊</div>
-              <span class="badge stock-ok" id="adminMenuRevBadge" style="padding:3px 8px; font-size:10.5px;">Jonli</span>
-            </div>
-            <div class="ai-card-title" style="margin-top:12px; font-size:15px;">Daromadlar</div>
-            <div class="item-sub" style="margin-top:3px; font-size:12px;" id="adminMenuRevSub">Tushum va balanslar</div>
-          </div>
+      <div id="adminModMenu">
+        <h2>Moliya va savdo</h2>
+        <div class="adm-group">
+          <button type="button" class="adm-link" onclick="switchAdminModule('overview')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 14l4-5 4 3 6-8"/></svg>
+            <span><strong>Daromadlar</strong><small id="adminMenuRevSub">Tushum va balanslar</small></span>
+            <b id="adminMenuRevBadge"></b>
+          </button>
+          <button type="button" class="adm-link" onclick="switchAdminModule('deposits')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v13H3zM3 10h18M7 15h3"/></svg>
+            <span><strong>To‘lov so‘rovlari</strong><small id="adminMenuDepSub">Tasdiqlash va rad etish</small></span>
+            <b id="adminMenuDepBadge"></b>
+          </button>
+          <button type="button" class="adm-link" onclick="switchAdminModule('orders')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l8-4 8 4v12l-8 4-8-4zM4 6l8 4 8-4m-8 4v12"/></svg>
+            <span><strong>Buyurtmalar</strong><small id="adminMenuOrdersSub">Savdolar tarixi</small></span>
+            <b id="adminMenuOrdersBadge"></b>
+          </button>
+          <button type="button" class="adm-link" onclick="switchAdminModule('expenses')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v14H4zM4 7l13-4v4M20 12h-6v4h6"/></svg>
+            <span><strong>Xarajatlar</strong><small id="adminMenuExpSub">Kiritilgan mablag‘lar</small></span>
+            <b id="adminMenuExpBadge"></b>
+          </button>
         </div>
-
-        <div class="ai-card" onclick="switchAdminModule('deposits')">
-          <div>
-            <div class="ai-card-top">
-              <div class="ai-logo-box" style="width:44px; height:44px; font-size:22px;">💰</div>
-              <span class="badge star-badge-hot" id="adminMenuDepBadge" style="padding:3px 8px; font-size:10.5px;">0 kutilmoqda</span>
-            </div>
-            <div class="ai-card-title" style="margin-top:12px; font-size:15px;">Pul so'rovlari</div>
-            <div class="item-sub" style="margin-top:3px; font-size:12px;" id="adminMenuDepSub">Tasdiqlash va rad etish</div>
-          </div>
+        <h2>Mijozlar</h2>
+        <div class="adm-group">
+          <button type="button" class="adm-link" onclick="switchAdminModule('users')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-2a6 6 0 0 0-12 0v2M14 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M18 5q5 3 0 6m0 3q4 1 4 6"/></svg>
+            <span><strong>Foydalanuvchilar</strong><small id="adminMenuUsersSub">Hisoblar va balanslar</small></span>
+            <b id="adminMenuUsersBadge"></b>
+          </button>
+          <button type="button" class="adm-link" onclick="switchAdminModule('referrals')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v5H3zM5 13v8h14v-8M12 8v13M12 8C-2 8 8-5 12 8c14 0 4-13 0 0"/></svg>
+            <span><strong>Takliflar va bonuslar</strong><small id="adminMenuRefSub">Referal natijalari</small></span>
+            <b id="adminMenuRefBadge"></b>
+          </button>
         </div>
-
-        <div class="ai-card" onclick="switchAdminModule('users')">
-          <div>
-            <div class="ai-card-top">
-              <div class="ai-logo-box" style="width:44px; height:44px; font-size:22px;">👥</div>
-              <span class="badge platform" id="adminMenuUsersBadge" style="padding:3px 8px; font-size:10.5px;">0 ta</span>
-            </div>
-            <div class="ai-card-title" style="margin-top:12px; font-size:15px;">Foydalanuvchilar</div>
-            <div class="item-sub" style="margin-top:3px; font-size:12px;">Barcha mijozlar va balans</div>
-          </div>
-        </div>
-
-        <div class="ai-card" onclick="switchAdminModule('orders')">
-          <div>
-            <div class="ai-card-top">
-              <div class="ai-logo-box" style="width:44px; height:44px; font-size:22px;">📦</div>
-              <span class="badge stock-ok" id="adminMenuOrdersBadge" style="padding:3px 8px; font-size:10.5px;">0 ta</span>
-            </div>
-            <div class="ai-card-title" style="margin-top:12px; font-size:15px;">Savdolar</div>
-            <div class="item-sub" style="margin-top:3px; font-size:12px;">Barcha buyurtmalar tarixi</div>
-          </div>
-        </div>
-
-        <div class="ai-card" onclick="switchAdminModule('referrals')">
-          <div>
-            <div class="ai-card-top">
-              <div class="ai-logo-box" style="width:44px; height:44px; font-size:22px;">🎁</div>
-              <span class="badge stock-ok" id="adminMenuRefBadge" style="padding:3px 8px; font-size:10.5px;">0 ta</span>
-            </div>
-            <div class="ai-card-title" style="margin-top:12px; font-size:15px;">Referral / Bonus</div>
-            <div class="item-sub" style="margin-top:3px; font-size:12px;" id="adminMenuRefSub">Takliflar, 600 va 400 so'm bonuslar</div>
-          </div>
-        </div>
-
-        <div class="ai-card" onclick="switchAdminModule('expenses')">
-          <div>
-            <div class="ai-card-top">
-              <div class="ai-logo-box" style="width:44px; height:44px; font-size:22px;">💸</div>
-              <span class="badge platform" id="adminMenuExpBadge" style="padding:3px 8px; font-size:10.5px;">0 ta</span>
-            </div>
-            <div class="ai-card-title" style="margin-top:12px; font-size:15px;">Kiritilgan pul</div>
-            <div class="item-sub" style="margin-top:3px; font-size:12px;" id="adminMenuExpSub">Gram, SeenSMS va sarflar</div>
-          </div>
-        </div>
-
-        <div class="ai-card" onclick="switchAdminModule('wheel')">
-          <div>
-            <div class="ai-card-top">
-              <div class="ai-logo-box" style="width:44px; height:44px; font-size:22px;">🎡</div>
-              <span class="badge star-badge-hot" id="adminMenuWheelBadge" style="padding:3px 8px; font-size:10.5px;">0 kutilmoqda</span>
-            </div>
-            <div class="ai-card-title" style="margin-top:12px; font-size:15px;">Omad Barabani</div>
-            <div class="item-sub" style="margin-top:3px; font-size:12px;" id="adminMenuWheelSub">Story tasdiqlash va yutuqlar</div>
-          </div>
+        <h2>O‘yinlar</h2>
+        <div class="adm-group">
+          <button type="button" class="adm-link" onclick="switchAdminModule('game')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h10q4 0 5 11c.4 4-3 5-5 2l-2-3H9l-2 3c-2 3-5 2-5-2Q3 5 7 5ZM6 10h4M8 8v4m7-1h.1m2.8-2h.1"/></svg>
+            <span><strong>Millionga yetkaz</strong><small id="adminMenuGameSub">Reyting va bloklar</small></span>
+            <b id="adminMenuGameBadge"></b>
+          </button>
+          <button type="button" class="adm-link" onclick="switchAdminModule('wheel')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 2v20M2 12h20M5 5l14 14M5 19 19 5"/></svg>
+            <span><strong>Omad barabani</strong><small id="adminMenuWheelSub">Story va yutuqlar</small></span>
+            <b id="adminMenuWheelBadge"></b>
+          </button>
         </div>
       </div>
-
-      <!-- ICHKI MODUL ORQAGA QAYTISH PANELI -->
-      <div id="adminBackBar" style="display:none; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px;">
-        <button type="button" class="copy-btn" style="padding:8px 14px; font-size:13px; font-weight:700; border-radius:12px;" onclick="switchAdminModule('menu')">⬅️ Orqaga</button>
-        <span id="adminBackTitle" style="font-size:14px; font-weight:700; color:var(--text-primary);"></span>
+      <div id="adminModGame" hidden>
+        <div class="ga-stats" aria-label="O‘yinchilar filtri">
+          <button type="button" data-scope="all" aria-pressed="true">Hammasi<b>—</b></button>
+          <button type="button" data-scope="ranked" aria-pressed="false">Reytingda<b>—</b></button>
+          <button type="button" data-scope="blocked" aria-pressed="false">Bloklangan<b>—</b></button>
+        </div>
+        <label class="ga-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+          <input type="search" maxlength="80" autocomplete="off" aria-label="O‘yinchi qidirish" placeholder="Ism, @username yoki Telegram ID">
+        </label>
+        <div class="ga-heading">
+          <h3 id="ga-title">O‘yinchilar</h3>
+          <button type="button" data-scope="history" aria-pressed="false">Blok tarixi</button>
+        </div>
+        <div id="ga-results" aria-live="polite"></div>
+        <div id="ga-pages" hidden>
+          <button type="button" id="ga-prev">‹ Oldingi</button>
+          <span></span>
+          <button type="button" id="ga-next">Keyingi ›</button>
+        </div>
+        <div class="ga-reset">
+          <p>Tozalash barcha o‘yinchilarning umumiy reytingdagi ballarini o‘chiradi.</p>
+          <button type="button" id="ga-reset" disabled>Reytingni tozalash</button>
+        </div>
       </div>
 
       <!-- MODUL 1: Daromadlar va Hamyonlar -->
@@ -4155,8 +4152,7 @@
       <!-- MODUL 5: Referral va Bonus Tizimi -->
       <div id="adminModReferrals" style="display:none;">
         <div class="section-head">
-          <h2 class="section-title" style="font-size:15.5px;">📊 Umumiy referral statistikasi</h2>
-          <span class="section-meta" onclick="loadAdminReferrals(1)" style="cursor:pointer; color:var(--brand-blue); font-weight:600;">🔄 Yangilash</span>
+          <h2 class="section-title" style="font-size:15.5px;">Takliflar bo‘yicha statistika</h2>
         </div>
         <div id="adminRefSummaryGrid" class="admin-kpi-grid">
           <div class="empty-state" style="grid-column:span 2;">Yuklanmoqda...</div>
@@ -4188,8 +4184,7 @@
       <!-- MODUL 6: Qo'lda kiritilgan pullar / Xarajatlar (Gram, SeenSMS, AIVault) -->
       <div id="adminModExpenses" style="display:none;">
         <div class="section-head">
-          <h2 class="section-title" style="font-size:15.5px;">📊 Kiritilgan pul vs Topilgan foyda</h2>
-          <span class="section-meta" onclick="loadAdminExpenses(false)" style="cursor:pointer; color:var(--brand-blue); font-weight:600;">🔄 Yangilash</span>
+          <h2 class="section-title" style="font-size:15.5px;">Kiritilgan mablag‘ va foyda</h2>
         </div>
 
         <div class="pill-row" id="adminExpPeriodPills" style="margin-bottom:12px;">
@@ -4276,7 +4271,6 @@
 
         <div class="section-head" style="margin-top:4px;">
           <h3 class="section-title" style="font-size:15px;">📸 Kutilayotgan Instagram story'lar</h3>
-          <button type="button" class="copy-btn" style="padding:5px 10px; font-size:11.5px; border-radius:9px;" onclick="loadAdminWheel(false)">🔄 Yangilash</button>
         </div>
         <div id="adminWheelPendingStories" style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;"></div>
 
@@ -4346,6 +4340,7 @@
 
   <script src="/million-rules.js"></script>
   <script src="/million.js"></script>
+  <script src="/admin-game.js"></script>
   <script>
     const tg = window.Telegram?.WebApp;
     if (tg) {
@@ -4475,6 +4470,8 @@
       if (targetNav) targetNav.classList.add('active');
 
       document.body.classList.toggle('game-open', resolvedTab === 'game');
+      document.body.classList.toggle('admin-open', resolvedTab === 'admin');
+      if (resolvedTab !== 'admin') window.gameAdmin?.stop();
       window.winterGame?.setActive(resolvedTab === 'game', currentUser.telegramId);
       if (resolvedTab === 'profile') {
         loadUserOrders();
@@ -7051,22 +7048,33 @@
     let adminDepFilter = 'pending';
     let adminOrderFilter = 'all';
 
+    function refreshAdminView() {
+      if (activeAdminModule === 'game') return gameAdmin.load();
+      if (activeAdminModule === 'wheel') return loadAdminWheel(false);
+      if (activeAdminModule === 'expenses') return loadAdminExpenses(false);
+      if (activeAdminModule === 'referrals') return loadAdminReferrals(adminRefPage || 1);
+      loadAdminDashboard();
+    }
+
     function switchAdminModule(mod) {
+      if (!currentUser?.isAdmin) return;
       activeAdminModule = mod || 'menu';
       const isMenu = activeAdminModule === 'menu';
       const titles = {
-        overview: '📊 Daromadlar va Balanslar',
-        deposits: '💰 Pul so\'rovlari',
-        users: '👥 Foydalanuvchilar',
-        orders: '📦 Savdolar tarixi',
-        referrals: '🎁 Referral / Bonus',
-        expenses: '💸 Kiritilgan pul (Xarajatlar)',
-        wheel: '🎡 Omad Barabani'
+        overview: 'Daromadlar',
+        deposits: 'To‘lov so‘rovlari',
+        users: 'Foydalanuvchilar',
+        orders: 'Buyurtmalar',
+        referrals: 'Takliflar va bonuslar',
+        expenses: 'Xarajatlar',
+        game: 'Millionga yetkaz',
+        wheel: 'Omad barabani'
       };
 
       document.getElementById('adminModMenu').style.display = isMenu ? 'grid' : 'none';
       const backBar = document.getElementById('adminBackBar');
-      if (backBar) backBar.style.display = isMenu ? 'none' : 'flex';
+      backBar.style.display = isMenu ? 'none' : 'flex';
+      document.querySelector('.adm-heading').classList.toggle('adm-inner', !isMenu);
       const backTitle = document.getElementById('adminBackTitle');
       if (backTitle && !isMenu) backTitle.textContent = titles[activeAdminModule] || '';
 
@@ -7076,6 +7084,10 @@
       document.getElementById('adminModOrders').style.display = activeAdminModule === 'orders' ? 'block' : 'none';
       document.getElementById('adminModReferrals').style.display = activeAdminModule === 'referrals' ? 'block' : 'none';
       document.getElementById('adminModExpenses').style.display = activeAdminModule === 'expenses' ? 'block' : 'none';
+      document.getElementById('adminModGame').hidden = activeAdminModule !== 'game';
+      if (activeAdminModule === 'game') gameAdmin.load();
+      else gameAdmin.stop();
+      if (isMenu) gameAdmin.summary();
       const wheelModEl = document.getElementById('adminModWheel');
       if (wheelModEl) wheelModEl.style.display = activeAdminModule === 'wheel' ? 'block' : 'none';
       if (activeAdminModule === 'referrals') {
@@ -7085,7 +7097,7 @@
       } else if (activeAdminModule === 'wheel') {
         loadAdminWheel(false);
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById('tab-admin').scrollTop = 0;
     }
 
     function selectAdminDepFilter(f) {
@@ -7106,6 +7118,8 @@
 
     async function loadAdminDashboard() {
       if (!currentUser?.isAdmin) return;
+      if (activeAdminModule === 'game') return gameAdmin.load();
+      window.gameAdmin?.summary();
       try {
         const res = await fetch(`/api/webapp/admin/dashboard?user_id=${encodeURIComponent(currentUser.telegramId)}&_t=${Date.now()}`, {
           cache: 'no-store',
@@ -7138,10 +7152,11 @@
       if (revSubEl) revSubEl.textContent = formatUzs(rev.totalUzs || 0);
       const depBadgeEl = document.getElementById('adminMenuDepBadge');
       if (depBadgeEl) {
-        depBadgeEl.textContent = depSum.pendingCount > 0 ? `${depSum.pendingCount} kutilmoqda` : 'Hammasi OK';
+        depBadgeEl.classList.toggle('adm-warn', depSum.pendingCount > 0);
+        depBadgeEl.textContent = depSum.pendingCount > 0 ? `${depSum.pendingCount} kutilmoqda` : '0 ta';
       }
       const usersBadgeEl = document.getElementById('adminMenuUsersBadge');
-      if (usersBadgeEl) usersBadgeEl.textContent = `${(adminDataCache.users || []).length} ta`;
+      if (usersBadgeEl) usersBadgeEl.textContent = `${st.totalUsers ?? (adminDataCache.users || []).length} ta`;
       const ordersBadgeEl = document.getElementById('adminMenuOrdersBadge');
       if (ordersBadgeEl) ordersBadgeEl.textContent = `${rev.totalOrders || 0} ta`;
 
@@ -7416,9 +7431,7 @@
       const allItems = getAllAdminOrderItems();
 
       // 1-QADAM: 5 ta davr kartasini ko'rsatish
-      const adminBackBar = document.getElementById('adminBackBar');
       if (!adminOrderPeriod) {
-        if (adminBackBar && activeAdminModule === 'orders') adminBackBar.style.display = 'flex';
         menuEl.style.display = 'grid';
         detailEl.style.display = 'none';
         menuEl.innerHTML = ADMIN_ORDER_PERIODS.map((p, idx) => {
@@ -7449,7 +7462,6 @@
       }
 
       // 2-QADAM: Tanlangan davr ichidagi savdolar
-      if (adminBackBar) adminBackBar.style.display = 'none';
       menuEl.style.display = 'none';
       detailEl.style.display = 'block';
       const activeMeta = ADMIN_ORDER_PERIODS.find(x => x.id === adminOrderPeriod);
@@ -9377,7 +9389,10 @@
         const sum = data.summary || {};
         const pendTotal = Number(sum.pending_stories || 0) + Number(sum.pending_manual_stars || 0);
         const badgeEl = document.getElementById('adminMenuWheelBadge');
-        if (badgeEl) badgeEl.textContent = `${pendTotal} kutilmoqda`;
+        if (badgeEl) {
+          badgeEl.classList.toggle('adm-warn', pendTotal > 0);
+          badgeEl.textContent = pendTotal ? `${pendTotal} kutilmoqda` : '';
+        }
         const subEl = document.getElementById('adminMenuWheelSub');
         if (subEl) subEl.textContent = `${sum.total_spins || 0} aylantirish • ${sum.approved_stories || 0} story`;
 
