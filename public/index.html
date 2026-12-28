@@ -3252,7 +3252,7 @@
               <div class="hero-slide-sub" data-i18n="bannerTitle">Telegram Stars arzon narxda va avto-yetkazish!</div>
               <div class="hero-slide-main">
                 <span class="hero-slide-qty">200 Stars —</span>
-                <span class="hero-slide-price" id="banner200StarsPrice">38 700 so'm</span>
+                <span class="hero-slide-price" id="banner200StarsPrice">…</span>
               </div>
               <span class="hero-slide-cta">
                 <span data-i18n="bannerCtaBuy">Hoziroq olish</span>
@@ -3280,7 +3280,7 @@
               <div class="hero-slide-sub" data-i18n="banner100Sub">Boshlash uchun eng qulay 100 Stars paketi</div>
               <div class="hero-slide-main">
                 <span class="hero-slide-qty">100 Stars —</span>
-                <span class="hero-slide-price" id="banner100StarsPrice">19 400 so'm</span>
+                <span class="hero-slide-price" id="banner100StarsPrice">…</span>
               </div>
               <span class="hero-slide-cta">
                 <span data-i18n="banner100Cta">100 Stars olish</span>
@@ -5673,9 +5673,13 @@
     function calcCustomStarsRetailUzs(qty) {
       const exactPkg = starsPackages.find(s => Number(s.quantity) === Number(qty));
       if (exactPkg) return exactPkg.retailPrice;
+      const base = qty * starsMeta.starsBase50 / 50;
+      if (starsMeta.starsFixedSale) return Math.round(base);
       const usd = Number((qty * 0.015).toFixed(4));
-      const wholesale = Math.round(usd * (starsMeta.usdToUzsRate || 13000));
-      return Math.round((wholesale * (starsMeta.starsMultiplier || 1.15)) / 100) * 100;
+      const wholesale = starsMeta.customTonRate > 0
+        ? Math.round(Number((usd / starsMeta.tonRate).toFixed(4)) * starsMeta.customTonRate)
+        : Math.round(usd * starsMeta.usdToUzsRate);
+      return Math.round(((base || wholesale * starsMeta.starsMultiplier) + (starsMeta.starsFee || 0)) / 100) * 100;
     }
 
     function onCustomStarsInput() {
@@ -5719,6 +5723,10 @@
           starsMeta = {
             tonRate: data.tonRate || 0.94,
             usdToUzsRate: data.usdToUzsRate || 13000,
+            starsBase50: data.starsBase50 || 0,
+            starsFixedSale: data.starsFixedSale,
+            starsFee: data.starsFee || 0,
+            customTonRate: data.customTonRate || 0,
             starsMultiplier: data.starsMultiplier || 1.15,
             minCustomStars: data.minCustomStars || 50,
             maxCustomStars: data.maxCustomStars || 1000000,

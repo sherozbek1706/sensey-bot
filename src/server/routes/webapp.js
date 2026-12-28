@@ -592,13 +592,16 @@ router.get('/stars/packages', async (req, res) => {
       success: true,
       tonRate: pkgData.tonRate,
       usdToUzsRate: pkgData.usdToUzsRate,
+      starsBase50: fragmentService.getStarsSaleBase50(),
+      starsFixedSale: Boolean(config.fragment.starsSell50Uzs),
+      starsFee: config.fragment.starsSell50Uzs ? 0 : config.fragment.starsExtraFeeUzs,
+      customTonRate: config.fragment.tonToUzsRate,
       starsMultiplier: pkgData.starsMultiplier,
       premiumMultiplier: pkgData.premiumMultiplier,
       minCustomStars: pkgData.minCustomStars,
       maxCustomStars: pkgData.maxCustomStars,
       retailPerStarUzs: pkgData.retailPerStarUzs,
-      wholesalePerStarUzs: pkgData.wholesalePerStarUzs,
-      stars: pkgData.stars,
+      stars: pkgData.stars.map(({ quantity, retailPrice }) => ({ quantity, retailPrice })),
       premium: pkgData.premium
     });
   } catch (err) {

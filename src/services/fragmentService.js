@@ -300,8 +300,13 @@ class FragmentService {
   }
 
   /**
-   * 1 TON va 1 USD kursiga asosan so'mdagi (UZS) tannarx va sotuv narxini hisoblash
+   * 50 Stars uchun sotuv bazasi. 0 bo‘lsa, valyuta kursidan hisoblanadi.
    */
+  getStarsSaleBase50() {
+    const { starsSell50Uzs, starsBuy50Uzs } = config.fragment;
+    return starsSell50Uzs || starsBuy50Uzs * this.getStarsMultiplier();
+  }
+
   calculateStarsPackagePricing(quantity, tonRate = 0.94) {
     const qty = Number(quantity);
     // Fragment.com rasmiy narxi: 1 Star = $0.015 USD
@@ -311,13 +316,17 @@ class FragmentService {
     const usdToUzs = Number(config.currency.usdToUzsRate) || 13000;
     const customTonToUzs = Number(config.fragment.tonToUzsRate) || 0;
 
-    const wholesalePrice = customTonToUzs > 0
-      ? Math.round(ton * customTonToUzs)
-      : Math.round(usd * usdToUzs);
+    const { starsBuy50Uzs, starsSell50Uzs } = config.fragment;
+    const wholesalePrice = starsBuy50Uzs
+      ? Math.round(qty * starsBuy50Uzs / 50)
+      : customTonToUzs > 0
+        ? Math.round(ton * customTonToUzs)
+        : Math.round(usd * usdToUzs);
 
-    const mult = this.getStarsMultiplier();
-    const extraFee = Number(config.fragment.starsExtraFeeUzs) || 0;
-    const retailPrice = Math.round((wholesalePrice * mult + extraFee) / 100) * 100;
+    const base50 = this.getStarsSaleBase50();
+    const extraFee = starsSell50Uzs ? 0 : config.fragment.starsExtraFeeUzs;
+    const sale = base50 ? qty * base50 / 50 : wholesalePrice * this.getStarsMultiplier();
+    const retailPrice = starsSell50Uzs ? Math.round(sale) : Math.round((sale + extraFee) / 100) * 100;
     const profit = retailPrice - wholesalePrice;
 
     return {
@@ -408,8 +417,8 @@ class FragmentService {
 
     // 1 Star narxi (ixtiyoriy miqdor kalkulyatori uchun)
     const singleStar = this.calculateStarsPackagePricing(100, tonRate);
-    const retailPerStarUzs = Math.ceil(singleStar.retailPrice / 100);
-    const wholesalePerStarUzs = Math.ceil(singleStar.wholesalePrice / 100);
+    const retailPerStarUzs = singleStar.retailPrice / 100;
+    const wholesalePerStarUzs = singleStar.wholesalePrice / 100;
 
     return {
       tonRate,

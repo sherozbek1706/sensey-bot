@@ -94,7 +94,10 @@ function registerAdminHandlers(bot) {
         `<code>${wallet.address || 'Kiritilmagan'}</code>\n` +
         `💰 <b>TON Balans:</b> <b>${wallet.balanceTon.toFixed(4)} TON</b> (~${maxStarsAffordable} ⭐️ ga yetadi)\n\n` +
         `📈 <b>Foyda sozlamalari (.env):</b>\n` +
-        `• Stars foyda: <code>+${starsPct}%</code> (<code>STARS_PROFIT_MULTIPLIER=${config.fragment.starsProfitMultiplier}</code>)\n` +
+        (config.fragment.starsSell50Uzs
+          ? `• 50 ⭐️ sotuv: ${smmService.formatUzs(config.fragment.starsSell50Uzs)}\n`
+          : `• Stars ustamasi: <code>${starsPct}%</code>\n`) +
+        `• 50 ⭐️ tannarx: ${config.fragment.starsBuy50Uzs ? smmService.formatUzs(config.fragment.starsBuy50Uzs) : 'avtomatik'}\n` +
         `• Premium foyda: <code>+${premPct}%</code> (<code>PREMIUM_PROFIT_MULTIPLIER=${config.fragment.premiumProfitMultiplier}</code>)\n\n` +
         `⭐️ <b>Stars narxlari (Mijozga / Tannarx / Foyda):</b>\n${sampleStarsLines}\n\n` +
         `💎 <b>Premium narxlari:</b>\n${samplePremLines}`;

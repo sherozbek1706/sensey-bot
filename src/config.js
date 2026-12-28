@@ -1,5 +1,13 @@
 require('dotenv').config({ override: true });
 
+function starsPrice(name) {
+  const value = Number(process.env[name] || 0);
+  if (!Number.isSafeInteger(value) || value < 0) {
+    throw new Error(`${name} uchun musbat butun so‘m yoki 0 kiriting`);
+  }
+  return value;
+}
+
 function parsePackagesList(envVal, defaultList) {
   if (!envVal) return defaultList;
   const parsed = String(envVal)
@@ -48,6 +56,8 @@ module.exports = {
     apiUzKey: (process.env.FRAGMENT_API_UZ_KEY || '').trim(),
 
     // Foyda va narx sozlamalari (.env orqali boshqariladi)
+    starsSell50Uzs: starsPrice('STARS_SELL_50_UZS'),
+    starsBuy50Uzs: starsPrice('STARS_BUY_50_UZS'),
     starsProfitMultiplier: Number(process.env.STARS_PROFIT_MULTIPLIER ?? 1.15),
     premiumProfitMultiplier: Number(process.env.PREMIUM_PROFIT_MULTIPLIER ?? process.env.STARS_PROFIT_MULTIPLIER ?? 1.15),
     starsExtraFeeUzs: Number(process.env.STARS_EXTRA_FEE_UZS) || 0,
