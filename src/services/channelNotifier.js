@@ -37,6 +37,9 @@ function formatItemLine(order) {
   if (order.type === 'smm') {
     return `🚀 <b>${Number(order.quantity).toLocaleString()} ta — ${safeName}</b>`;
   }
+  if (order.type === 'gift') {
+    return `🎁 <b>${safeName}</b>`;
+  }
   return `🤖 <b>${safeName}</b>`;
 }
 

@@ -19,7 +19,15 @@ window.giftShop = (() => {
       changed: 'Narx yoki katalog o‘zgardi. Yangilang va sovg‘ani qayta tanlang.',
       pending: 'To‘lov tasdiqlanishi kutilmoqda. Holatni pastda tekshiring.',
       sending: 'Yuborilmoqda', sent: 'Yuborildi', refunding: 'Qaytarilmoqda', refunded: 'Stars qaytarildi',
-      review: 'Tekshirilmoqda', failed: 'To‘lov amalga oshmadi.', retry: 'Ma’lumotlarni yuklab bo‘lmadi. Yangilang.'
+      review: 'Tekshirilmoqda', failed: 'To‘lov amalga oshmadi.', retry: 'Ma’lumotlarni yuklab bo‘lmadi. Yangilang.',
+      stageSending: 'Sovg‘a yuborilmoqda…',
+      stageHint1: 'Hisobingizdan yechildi. Telegram orqali yuborilmoqda…',
+      stageHint2: 'Yuboruvchi balans tayyorlanmoqda, biroz kuting (20–40 soniya)…',
+      stageBg: 'Orqa fonda davom ettirish',
+      stageSent: 'Sovg‘a yuborildi! 🎉',
+      stageSentSub: 'Muvaffaqiyatli yetkazildi.',
+      stageWarnSub: 'Holatni pastdagi «Sovg‘alarim» bo‘limida tekshiring.',
+      stageDone: 'Tayyor'
     },
     ru: {
       login: 'Войти через Telegram', funds: 'Ваш баланс', insufficient: 'Недостаточно средств на счёте.',
@@ -40,7 +48,15 @@ window.giftShop = (() => {
       changed: 'Цена или каталог изменились. Обновите и выберите подарок заново.',
       pending: 'Ждём подтверждения оплаты. Проверьте статус ниже.',
       sending: 'Отправляем', sent: 'Отправлено', refunding: 'Возвращаем', refunded: 'Stars возвращены',
-      review: 'На проверке', failed: 'Платёж не прошёл.', retry: 'Ошибка загрузки. Обновите страницу.'
+      review: 'На проверке', failed: 'Платёж не прошёл.', retry: 'Ошибка загрузки. Обновите страницу.',
+      stageSending: 'Отправляем подарок…',
+      stageHint1: 'Оплата прошла. Доставляем через Telegram…',
+      stageHint2: 'Пополняем баланс отправителя, подождите немного (20–40 сек)…',
+      stageBg: 'Продолжить в фоне',
+      stageSent: 'Подарок отправлен! 🎉',
+      stageSentSub: 'Успешно доставлен получателю.',
+      stageWarnSub: 'Проверьте статус в разделе «Мои подарки».',
+      stageDone: 'Готово'
     },
     en: {
       login: 'Log in with Telegram', funds: 'Your balance', insufficient: 'Insufficient balance.',
@@ -61,7 +77,15 @@ window.giftShop = (() => {
       changed: 'The price or catalog changed. Refresh and choose your gift again.',
       pending: 'Waiting for payment confirmation. Check the status below.',
       sending: 'Sending', sent: 'Sent', refunding: 'Refunding', refunded: 'Stars refunded',
-      review: 'In review', failed: 'Payment failed.', retry: 'Failed to load. Please refresh.'
+      review: 'In review', failed: 'Payment failed.', retry: 'Failed to load. Please refresh.',
+      stageSending: 'Sending gift…',
+      stageHint1: 'Balance charged. Delivering via Telegram…',
+      stageHint2: 'Topping up sender wallet, please wait (20–40 sec)…',
+      stageBg: 'Continue in background',
+      stageSent: 'Gift sent! 🎉',
+      stageSentSub: 'Successfully delivered to recipient.',
+      stageWarnSub: 'Check the status in My gifts below.',
+      stageDone: 'Done'
     }
   };
   const el = name => document.getElementById('gift' + name);
@@ -73,7 +97,52 @@ window.giftShop = (() => {
   const colors = { '💝': 335, '🧸': 32, '🎁': 262, '🌹': 357, '🎂': 200, '💐': 322,
     '🚀': 220, '🏆': 40, '💍': 265, '💎': 193, '🍾': 158 };
   let webToken, requestId, balanceUzs = 0, ownUsername = '';
-  let selected, busy = false, notice = '', trackedId, timer;
+  let selected, busy = false, notice = '', trackedId, timer, stageTimer, stageOrderId = null, stageRecipient = '';
+  const form = el('Form');
+  const stage = el('Stage');
+
+  function clearStage() {
+    clearTimeout(stageTimer);
+    stageTimer = null;
+    stageOrderId = null;
+    stageRecipient = '';
+    delete form.dataset.phase;
+    stage.hidden = true;
+    stage.innerHTML = '';
+  }
+
+  function showStage(phase, targetLabel, subKey, canClose = true) {
+    form.dataset.phase = phase;
+    stage.hidden = false;
+    el('Close').disabled = !canClose;
+    const pill = `<div class="gift-stage-pill">${escHtml(selected?.emoji || '🎁')} → ${escHtml(targetLabel)}</div>`;
+    if (phase === 'sending') {
+      stage.innerHTML =
+        `<h2 class="gift-stage-title">${t('stageSending')}</h2>` +
+        pill +
+        `<div class="gift-stage-bar" aria-hidden="true"><i></i></div>` +
+        `<p class="gift-stage-sub" id="giftStageSub">${t(subKey || 'stageHint1')}</p>` +
+        (canClose ? `<button type="button" class="gift-stage-bg" id="giftStageBg">${t('stageBg')}</button>` : '');
+      const bgBtn = el('StageBg');
+      if (bgBtn) bgBtn.onclick = () => sheet.close();
+    } else if (phase === 'sent') {
+      stage.innerHTML =
+        `<div class="gift-stage-badge is-sent" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5 9.8 17 19 7.5"/></svg></div>` +
+        `<h2 class="gift-stage-title">${t('stageSent')}</h2>` +
+        pill +
+        `<p class="gift-stage-sub">${t('stageSentSub')}</p>` +
+        `<button type="button" class="btn-primary gift-stage-done" id="giftStageDone">${t('stageDone')}</button>`;
+      el('StageDone').onclick = () => sheet.close();
+    } else {
+      stage.innerHTML =
+        `<div class="gift-stage-badge is-warn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.01"/><circle cx="12" cy="12" r="9"/></svg></div>` +
+        `<h2 class="gift-stage-title">${t(subKey || 'review')}</h2>` +
+        pill +
+        `<p class="gift-stage-sub">${t('stageWarnSub')}</p>` +
+        `<button type="button" class="btn-primary gift-stage-done" id="giftStageDone">${t('stageDone')}</button>`;
+      el('StageDone').onclick = () => sheet.close();
+    }
+  }
   const statusKey = status => ({ paid: 'sending', refund_due: 'refunding' })[status] || status;
   const uzs = amount => String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (currentLang === 'uz' ? ' so‘m' : ' UZS');
   const price = gift => gift.currency === 'UZS'
@@ -122,6 +191,7 @@ window.giftShop = (() => {
 
   function choose(gift) {
     if (busy || sheet.open) return;
+    clearStage();
     selected = gift;
     requestId = null;
     el('Hint').textContent = t(gift.currency === 'UZS' ? 'balanceHint' : 'hint');
@@ -139,6 +209,7 @@ window.giftShop = (() => {
   sheet.onclick = event => { if (!busy && event.target === sheet) sheet.close(); };
   el('Close').onclick = () => sheet.close();
   sheet.onclose = () => {
+    clearStage();
     art.clear(el('Showcase'));
     art.syncAll();
   };
@@ -201,8 +272,14 @@ window.giftShop = (() => {
       }).join('') || '<p>' + t('empty') + '</p>';
       const current = orders.find(o => o.id === trackedId);
       if (current) {
-        notify(statusText(current));
+        const currentStatus = statusText(current);
+        notify(currentStatus);
         if (['sent', 'refunded', 'review'].includes(current.status)) {
+          if (sheet.open && stageOrderId === current.id) {
+            clearTimeout(stageTimer);
+            stageTimer = null;
+            showStage(current.status === 'sent' ? 'sent' : 'error', current.recipient || stageRecipient, currentStatus, true);
+          }
           trackedId = null;
           if (current.currency === 'UZS') await refreshBalance();
         }
@@ -321,26 +398,43 @@ window.giftShop = (() => {
       el('Close').disabled = value;
       updatePay();
     };
+    const local = selected.currency === 'UZS';
+    const targetLabel = '@' + recipient.value;
     lock(true);
     el('Error').textContent = '';
     notify('');
+    if (local) {
+      showStage('sending', targetLabel, 'stageHint1', false);
+    }
     try {
-      const local = selected.currency === 'UZS';
       if (local) requestId ||= crypto.randomUUID();
       const { id, link, balanceUzs: left } = await api(local ? '/purchase' : '/invoice', {
         ...(local && { requestId }),
-        giftId: selected.id, price: selected.price, recipient: '@' + recipient.value,
+        giftId: selected.id, price: selected.price, recipient: targetLabel,
         lang: currentLang, self: isSelf()
       });
       const done = status => {
         lock(false);
-        if (status === 'cancelled') return;
-        if (status === 'failed') { el('Error').textContent = t('failed'); return; }
-        sheet.close();
+        if (status === 'cancelled') { clearStage(); return; }
+        if (status === 'failed') { clearStage(); el('Error').textContent = t('failed'); return; }
         recipient.value = '';
         trackedId = id;
         notify(local ? 'sending' : 'pending');
-        el('Notice').scrollIntoView({ block: 'center' });
+        if (local) {
+          stageOrderId = id;
+          stageRecipient = targetLabel;
+          showStage('sending', targetLabel, 'stageHint1', true);
+          clearTimeout(stageTimer);
+          stageTimer = setTimeout(() => {
+            const sub = el('StageSub');
+            if (sheet.open && form.dataset.phase === 'sending' && sub) {
+              sub.textContent = t('stageHint2');
+            }
+          }, 5500);
+        } else {
+          sheet.close();
+          el('Notice').scrollIntoView({ block: 'center' });
+        }
         history();
       };
       if (local) {
@@ -354,6 +448,7 @@ window.giftShop = (() => {
       }
     } catch (error) {
       lock(false);
+      clearStage();
       if (error.message === 'recipient') {
         inputError('recipient');
         recipient.focus();

@@ -124,3 +124,82 @@ body:has(#giftSheet[open]) { overflow: hidden; }
 #giftCatalog .gift-uzs { font-size: clamp(10px, 3vw, 13px); padding-inline: 7px; white-space: nowrap; }
 #giftCatalog .gift-cost { color: var(--text-secondary); display: flex; align-items: center; gap: 4px; font-weight: 600; font-size: 12px; margin: 3px 0; }
 #giftCatalog .gift-cost svg { width: 13px; height: 13px; }
+
+/* Animated gift purchase & delivery stage */
+#giftForm[data-phase] fieldset,
+#giftForm[data-phase] #giftSendTitle { display: none; }
+#giftStage:not([hidden]) {
+  display: grid; justify-items: center; text-align: center; gap: 10px;
+  padding: 6px 2px 6px;
+}
+.gift-stage-title { font-size: 20px; font-weight: 800; letter-spacing: -.4px; color: var(--text-primary); margin: 2px 0 0; }
+.gift-stage-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 13px; border-radius: 999px;
+  background: var(--brand-blue-soft); color: var(--brand-blue);
+  font-size: 13px; font-weight: 700; max-width: 100%; overflow-wrap: anywhere;
+}
+.gift-stage-sub { font-size: 12.5px; line-height: 1.5; color: var(--text-secondary); max-width: 310px; margin: 0; }
+.gift-stage-bar {
+  position: relative; width: 100%; max-width: 280px; height: 7px;
+  border-radius: 999px; background: var(--bg-input); overflow: hidden; margin: 4px 0;
+}
+.gift-stage-bar i {
+  position: absolute; inset: 0 auto 0 -45%; width: 52%; border-radius: inherit;
+  background: linear-gradient(90deg, transparent, #2466eb, #7c3aed, transparent);
+}
+.gift-stage-badge {
+  display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+  margin: 2px auto 0;
+}
+.gift-stage-badge.is-sent { background: rgba(16, 185, 129, .14); color: #10b981; }
+.gift-stage-badge.is-warn { background: var(--danger-soft); color: var(--danger); }
+.gift-stage-badge svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.gift-stage-done { width: 100%; margin-top: 8px; min-height: 48px; font-size: 15px; font-weight: 700; }
+.gift-stage-bg {
+  background: transparent; border: 0; color: var(--text-secondary);
+  font-size: 12.5px; font-weight: 600; padding: 8px 14px; border-radius: 12px;
+}
+.gift-stage-bg:hover { color: var(--text-primary); }
+
+#giftForm[data-phase="sending"] #giftShowcase::before,
+#giftForm[data-phase="sending"] #giftShowcase::after { opacity: .95; }
+#giftForm[data-phase="sending"] #giftShowcase {
+  background: radial-gradient(ellipse at 50% 45%, hsla(var(--hue), 94%, 64%, .32), transparent 68%);
+}
+#giftForm[data-phase="sent"] #giftShowcase {
+  background: radial-gradient(ellipse at 50% 45%, rgba(16, 185, 129, .26), transparent 68%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #giftForm[data-phase="sending"] #giftShowcase .gift-art { animation: gift-float 1.65s ease-in-out infinite; }
+  #giftForm[data-phase="sending"] .gift-stage-bar i { animation: gift-sweep 1.45s cubic-bezier(.4, 0, .2, 1) infinite; }
+  #giftForm[data-phase="sending"] #giftShowcase::before { animation: gift-twinkle 1.3s ease-in-out infinite; }
+  #giftForm[data-phase="sending"] #giftShowcase::after { animation: gift-twinkle 1.3s ease-in-out .55s infinite; }
+  #giftForm[data-phase="sent"] #giftShowcase .gift-art { animation: gift-pop .55s cubic-bezier(.22, 1.35, .45, 1); }
+  .gift-stage-badge.is-sent { animation: gift-pop .45s cubic-bezier(.22, 1.35, .45, 1); }
+  .gift-stage-badge.is-sent path {
+    stroke-dasharray: 34; stroke-dashoffset: 34;
+    animation: gift-check .45s .12s ease-out forwards;
+  }
+  @keyframes gift-float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-9px) scale(1.06); }
+  }
+  @keyframes gift-sweep {
+    0% { left: -55%; }
+    100% { left: 105%; }
+  }
+  @keyframes gift-twinkle {
+    0%, 100% { opacity: .35; transform: scale(.85); }
+    50% { opacity: 1; transform: scale(1.22); }
+  }
+  @keyframes gift-pop {
+    0% { transform: scale(.72); opacity: .6; }
+    65% { transform: scale(1.08); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes gift-check {
+    to { stroke-dashoffset: 0; }
+  }
+}

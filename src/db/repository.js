@@ -308,11 +308,12 @@ class Repository {
    */
   async getTodayTotalOrdersCount() {
     const tzNow = "(NOW() AT TIME ZONE 'Asia/Tashkent')::date";
-    const [oRes, sRes] = await Promise.all([
+    const [oRes, sRes, gRes] = await Promise.all([
       db.query(`SELECT COUNT(*)::int AS c FROM orders WHERE (created_at AT TIME ZONE 'Asia/Tashkent')::date = ${tzNow}`),
-      db.query(`SELECT COUNT(*)::int AS c FROM smm_orders WHERE (created_at AT TIME ZONE 'Asia/Tashkent')::date = ${tzNow}`)
+      db.query(`SELECT COUNT(*)::int AS c FROM smm_orders WHERE (created_at AT TIME ZONE 'Asia/Tashkent')::date = ${tzNow}`),
+      db.query(`SELECT COUNT(*)::int AS c FROM gift_payments WHERE status = 'sent' AND (created_at AT TIME ZONE 'Asia/Tashkent')::date = ${tzNow}`).catch(() => ({ rows: [{ c: 0 }] }))
     ]);
-    return (oRes.rows[0]?.c || 0) + (sRes.rows[0]?.c || 0);
+    return (oRes.rows[0]?.c || 0) + (sRes.rows[0]?.c || 0) + (gRes.rows[0]?.c || 0);
   }
 
   /**
