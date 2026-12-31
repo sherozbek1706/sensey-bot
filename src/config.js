@@ -1,9 +1,9 @@
 require('dotenv').config({ override: true });
 
-function starsPrice(name) {
-  const value = Number(process.env[name] || 0);
+function starsPrice(name, unit = 'so‘m', defaultValue = 0) {
+  const value = Number(process.env[name] || defaultValue);
   if (!Number.isSafeInteger(value) || value < 0) {
-    throw new Error(`${name} uchun musbat butun so‘m yoki 0 kiriting`);
+    throw new Error(`${name} uchun musbat butun ${unit} yoki 0 kiriting`);
   }
   return value;
 }
@@ -24,6 +24,16 @@ module.exports = {
   pgSsl: process.env.PGSSL === 'true',
   botToken: process.env.BOT_TOKEN,
   disableBotPolling: process.env.DISABLE_BOT_POLLING === 'true',
+  giftExtraStars: starsPrice('GIFT_EXTRA_STARS', 'Stars'),
+  giftBalanceCheckout: (process.env.GIFT_PAYMENT_MODE || 'balance').trim().toLowerCase() !== 'stars',
+  giftBase50Uzs: starsPrice('GIFT_BASE_50_UZS'),
+  giftExtraFeeUzs: starsPrice('GIFT_EXTRA_FEE_UZS', 'so‘m', 400),
+  giftSender: {
+    apiId: Number(process.env.GIFT_API_ID),
+    apiHash: (process.env.GIFT_API_HASH || '').trim(),
+    userId: Number(process.env.GIFT_SENDER_ID),
+    session: (process.env.GIFT_SENDER_SESSION || '').trim()
+  },
   adminId: process.env.ADMIN_ID ? Number(process.env.ADMIN_ID) : 1118457274,
   adminUsername: (process.env.ADMIN_USERNAME || 'senseyboy_admin').replace(/^@+/, ''),
   resellerApi: {

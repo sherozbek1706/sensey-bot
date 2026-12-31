@@ -111,3 +111,38 @@ flowchart TD
     Deduct --> CallAPI[Reseller API: POST /api/v1/order]
     CallAPI --> Deliver[🎉 1 soniyada litsenziya/link beriladi]
 ```
+
+## Telegram Gifts
+
+Doimiy sotuvdagi sovg‘alar va animatsiyalar [Telegram katalogidan](https://core.telegram.org/bots/api#getavailablegifts) olinadi. Oluvchining username qiymatini @ belgisi bilan yoki usiz kiritish mumkin.
+
+### Ichki balans orqali xarid
+
+`GIFT_PAYMENT_MODE` ko‘rsatilmasa, ichki balans ishlatiladi. Telegram Stars bilan to‘lovni yoqish uchun `GIFT_PAYMENT_MODE=stars` ni aniq belgilang.
+
+1. `GIFT_PAYMENT_MODE=balance` Mini App va brauzerda ichki so‘m balansini ishlatadi. Mini App’da Telegram imzolagan `initData` bilan xaridor aniqlanadi va pul Stars xaridlaridagi `users.balance_uzs` hisobidan yechiladi. Qo‘shimcha login talab qilinmaydi. [Telegram qoidalari](https://core.telegram.org/bots/payments-stars) platforma ichidagi raqamli savdo uchun XTR talab qiladi. Boshqa valyuta ishlatilsa, mobil qurilmalarda bot yoki Mini App ko‘rinishi cheklanishi mumkin.
+2. Alohida Telegram akkauntiga username belgilang. [Telegram API](https://my.telegram.org/apps) orqali olingan qiymatlarni mahalliy `.env` faylidagi `GIFT_API_ID` va `GIFT_API_HASH` ga kiriting.
+3. O‘z terminalingizda `npm run gift:login` buyrug‘ini bajaring. Tasdiqlash kodi va 2FA parolini faqat shu terminalga kiriting. Buyruq `GIFT_SENDER_ID` va `GIFT_SENDER_SESSION` ni `.env` ga saqlaydi. Sessiya akkauntni boshqarishga imkon beradi. Uni repoga qo‘shmang, log yoki chatga yubormang. Serverda barcha to‘rtta qiymatni maxfiy sozlama sifatida saqlang. Bir sessiyani bir vaqtning o‘zida bir nechta serverda ishlatmang.
+4. `FRAGMENT_MODE=direct` va mavjud Fragment hamyon sozlamalari kerak. Quyidagi qiymatlarni kiriting va serverni qayta ishga tushiring.
+
+```dotenv
+GIFT_PAYMENT_MODE=balance
+GIFT_BASE_50_UZS=10000
+GIFT_EXTRA_FEE_UZS=400
+```
+
+Narx sovg‘adagi Stars soni × 50 Stars narxi ÷ 50 hisobidan butun so‘mga yaxlitlanadi. Ustama har bir sovg‘aga bir marta qo‘shiladi. Misolda 15 Stars 3 400 so‘m, 50 Stars 10 400 so‘m, 100 Stars 20 400 so‘m. `GIFT_BASE_50_UZS=0` bo‘lsa, mavjud `STARS_SELL_50_UZS` yoki avtomatik sotuv narxi ishlatiladi.
+
+Xarid puli va tranzaksiya bitta PostgreSQL operatsiyasida saqlanadi. Xizmat akkauntida Stars yetishmasa, Fragment TON hamyonidan yetishmagan miqdorni, kamida 50 Stars sotib oladi. Ortiqcha Stars keyingi buyurtmalarga qoladi. Telegram yuborishni rad etsa, pul xaridorning ichki balansiga qaytadi. Xizmat akkaunti uchun xarid qilingan Stars zaxirada qoladi. Tasdiqlanmagan TON to‘lovini qayta jo‘natmaslik uchun `gift_topups` da ochiq yozuv saqlanadi. Admin bunday holatda Fragment tarixi va akkauntning Stars balansini tekshirishi kerak.
+
+[Telegram maxfiylik sozlamasi](https://core.telegram.org/api/gifts) orqali jo‘natuvchi nomi sovg‘a profilda ko‘rsatilganda yashiriladi. Oluvchining o‘zi xizmat akkauntini ko‘radi. Xaridorning ismi va xabari jo‘natilmaydi.
+
+### Boshqa rejimlar
+
+Mustaqil brauzerda xarid qilish uchun [Telegram Login](https://core.telegram.org/bots/telegram-login) sozlamalarida BotFather → Login Widget → Allowed URLs ro‘yxatiga do‘konning HTTPS manzilini kiriting. Manzil `/app?tab=gifts`.
+
+`GIFT_PAYMENT_MODE=stars` rejimida Mini App XTR to‘lov oynasini ochadi. Bot o‘z Stars zaxirasidan [sendGift](https://core.telegram.org/bots/api#sendgift) orqali yuboradi. Oluvchi avval botga /start yuborgan bo‘lishi lozim. Bunday sovg‘a Starsga almashtirilmaydi. `GIFT_EXTRA_STARS` faqat XTR ustamasini belgilaydi. `GIFT_PAYMENT_MODE=stars` mustaqil veb-do‘konning balans to‘lovini o‘chiradi.
+
+### Sinov
+
+`npm run test:gifts` katalogni tekshiradi. `GIFT_TEST_DATABASE_URL` alohida PostgreSQL test bazasiga yo‘naltirilsa, vaqtinchalik sxemada to‘lov, balans, avtomatik zaxira xaridi, sovg‘a yetkazish, qaytarish va qayta ishga tushish ham tekshiriladi. Telegram va Fragment o‘rnida sinov javoblari ishlatiladi. Natijasi noaniq yuborishlar `review` holatiga o‘tadi. Admin `gift_payments` va Telegram tranzaksiyasini tekshirmaguncha sovg‘ani qayta yubormasligi lozim.

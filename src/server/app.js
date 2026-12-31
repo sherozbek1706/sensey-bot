@@ -32,6 +32,9 @@ function createApp(bot = null) {
 
   // WebApp statik fayllari (public/index.html)
   const publicDir = path.join(__dirname, '../../public');
+  app.get('/vendor/gift-player.js', (req, res) => {
+    res.sendFile(require.resolve('lottie-web/build/player/lottie_light_canvas.min.js'));
+  });
   app.use(express.static(publicDir));
 
   // /app yo'li ham WebApp'ni ochadi

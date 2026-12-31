@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <path id="star" d="M48 12Q55 -2 63 12L76 36 103 40Q119 42 108 54L89 74 93 100Q95 115 81 108L56 96 31 109Q17 116 19 100L23 74 4 54Q-6 42 9 40L36 36Z"/>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#fff893"/><stop offset=".32" stop-color="#ff9900"/>
+      <stop offset=".46" stop-color="#ffdb35"/><stop offset=".6" stop-color="#ed6200"/>
+      <stop offset=".87" stop-color="#ffad08"/><stop offset="1" stop-color="#ec5600"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".25" y2="1">
+      <stop stop-color="#fffad0"/><stop offset=".4" stop-color="#ffef67"/>
+      <stop offset=".65" stop-color="#ffb914"/><stop offset="1" stop-color="#ffda38"/>
+    </linearGradient>
+    <linearGradient id="face" x1=".24" x2=".7" y2="1">
+      <stop stop-color="#fff884"/><stop offset=".4" stop-color="#ffdc26"/>
+      <stop offset=".72" stop-color="#ffb400"/><stop offset="1" stop-color="#ff8c00"/>
+    </linearGradient>
+    <linearGradient id="shine" x2=".32" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/>
+    </linearGradient>
+    <clipPath id="cut"><use href="#star"/></clipPath>
+  </defs>
+  <use href="#star" x="6" y="5" fill="url(#edge)"/>
+  <use href="#star" fill="url(#rim)"/>
+  <use href="#star" transform="translate(5 5) scale(.915)" fill="url(#face)"/>
+  <g clip-path="url(#cut)">
+    <path fill="url(#shine)" d="M-5 77L111 17V0H0Z"/>
+    <path fill="#fff" opacity=".23" d="M-2 86L120 23V28L0 92Z"/>
+    <path fill="#fff8ac" opacity=".32" d="M56 63L5 49 36 40 55 8ZM56 63L23 105 28 72Z"/>
+    <path fill="#ff7600" opacity=".19" d="M56 63L89 105 56 90ZM56 63L74 40 106 45Z"/>
+    <path fill="none" stroke="white" stroke-width="3.4" stroke-linecap="round" d="M9 45L34 41Q39 41 41 36L51 16"/>
+    <path fill="#fff" d="M32 31Q33 42 44 43Q33 44 32 55Q31 44 20 43Q31 42 32 31"/>
+  </g>
+</svg>

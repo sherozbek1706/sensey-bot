@@ -43,6 +43,7 @@ router.use((req, res, next) => {
 });
 
 router.use('/million', require('./million'));
+router.use('/gifts', require('./gifts'));
 
 /**
  * Platformani aniqlash yordamchisi

@@ -26,6 +26,7 @@ function registerStartHandlers(bot) {
         `🚀 <b>SENSEY BOY</b> — Telegram Stars, Premium, SMM Nakrutka va AI raqamli obunalar yagona zamonaviy <b>Mini App (Web Ilova)</b> ichida!\n\n` +
         `✨ <b>Ilova orqali:</b>\n` +
         `• ⭐️ <b>Telegram Stars & Premium:</b> <i>Eng arzon narxda va avto-yetkazish</i>\n` +
+        `• 🎁 <b>Telegram Gifts</b> — o‘zingizga yoki do‘stingizga sovg‘a yuboring\n` +
         `• 🚀 <b>1 600+ SMM xizmatlar:</b> <i>Telegram, Instagram, YouTube, TikTok</i>\n` +
         `• 🤖 <b>AI & Obunalar:</b> <i>ChatGPT Plus, Duolingo Super, Adobe Express, CapCut Pro</i>\n` +
         `• 💳 <b>Hisobni to'ldirish va buyurtmalar tarixi</b>\n\n` +

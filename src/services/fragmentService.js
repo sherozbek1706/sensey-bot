@@ -747,7 +747,7 @@ class FragmentService {
   /**
    * TON Hamyon orqali Fragment to'lov tranzaksiyasini imzolab blokcheynga yuborish
    */
-  async _sendTonTransaction({ toAddress, amountNano, payloadBase64 }) {
+  async _sendTonTransaction({ toAddress, amountNano, payloadBase64, beforeBroadcast }) {
     const mnemonicStr = config.fragment.walletMnemonic;
     if (!mnemonicStr) {
       throw new Error('FRAGMENT_WALLET_MNEMONIC .env faylida kiritilmagan!');
@@ -797,6 +797,7 @@ class FragmentService {
     const signedBocBase64 = beginCell().store(storeMessage(extMsg)).endCell().toBoc().toString('base64');
 
     // Blokcheynga yuborish (TonAPI -> Toncenter fallback)
+    if (beforeBroadcast) await beforeBroadcast({ amountNano: requiredNano.toString(), refCode });
     await this._broadcastSignedBoc(signedBocBase64);
 
     return {
@@ -812,7 +813,7 @@ class FragmentService {
   /**
    * ⭐️ Fragment.com orqali Telegram Stars sotib olish va yuborish
    */
-  async buyStars({ username, quantity }) {
+  async buyStars({ username, quantity, showSender = config.fragment.showSender, beforeBroadcast }) {
     const cleanUsername = cleanTelegramUsername(username);
     const qty = Number(quantity);
 
@@ -875,7 +876,7 @@ class FragmentService {
       'getBuyStarsLink',
       {
         id: reqId,
-        show_sender: config.fragment.showSender ? 1 : 0,
+        show_sender: showSender ? 1 : 0,
         transaction: 1
       },
       '/stars/buy'
@@ -894,6 +895,7 @@ class FragmentService {
     const txResult = await this._sendTonTransaction({
       toAddress: txMsg.address,
       amountNano: txMsg.amount,
+      beforeBroadcast: beforeBroadcast && (tx => beforeBroadcast({ ...tx, reqId })),
       payloadBase64: txMsg.payload
     });
 

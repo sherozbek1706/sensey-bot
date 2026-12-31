@@ -1,0 +1,126 @@
+@media (max-width: 380px) {
+  .stars-seg-btn { font-size: 12px; padding-inline: 3px; gap: 3px; }
+}
+
+#starsPaneGifts, #giftSheet { font-size: 13px; color: var(--text-primary); }
+#starsPaneGifts button, #giftSheet button { cursor: pointer; font-family: inherit; }
+#starsPaneGifts button:disabled, #giftSheet button:disabled { opacity: .48; cursor: default; }
+.gift-heading { display: flex; align-items: center; justify-content: space-between; margin: 14px 1px 10px; }
+.gift-heading h2, .gift-heading h3, #giftSendTitle { font-size: 18px; font-weight: 800; letter-spacing: -.5px; }
+.gift-heading h3 { font-size: 16px; }
+.gift-icon-btn {
+  display: grid; place-items: center; width: 35px; height: 35px; border: 0;
+  border-radius: 50%; background: var(--bg-card); color: var(--text-secondary); box-shadow: var(--card-shadow);
+}
+.gift-icon-btn svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#giftHelp { color: var(--brand-blue); background: none; border: 0; font-size: 13px; font-weight: 700; padding: 8px 0; }
+#giftCatalog { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 10px 0 18px; }
+#giftCatalog p { grid-column: 1 / -1; text-align: center; padding: 20px; }
+#giftCatalog button {
+  display: grid; justify-items: center; align-content: center; position: relative;
+  background: linear-gradient(145deg, hsla(var(--hue), 94%, 65%, .21), hsla(var(--hue), 85%, 65%, .06)), var(--bg-card);
+  border-radius: 21px; padding: 8px 0 11px; border: 1px solid hsla(var(--hue), 88%, 60%, .09);
+  transition: transform .16s ease, box-shadow .18s ease;
+}
+#giftCatalog button:active { transform: scale(.95); }
+@media (hover:hover) {
+  #giftCatalog button:hover { transform: translateY(-2px); box-shadow: 0 7px 18px hsla(var(--hue), 80%, 55%, .18); }
+}
+.gift-art { display: grid; place-items: center; width: min(21vw,104px); aspect-ratio: 1; font-size: 44px; position: relative; }
+.gift-art canvas, .gift-art img { position: absolute; width: 100%; height: 100%; inset: 0; object-fit: contain; }
+.gift-price {
+  display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums;
+  font-size: 13px; font-weight: 800; gap: 4px; line-height: 1.3; min-width: 59px; border-radius: 50px;
+  padding: 5px 10px; background: var(--bg-card); color: var(--text-primary); margin-top: 4px;
+  box-shadow: 0 1px 4px #18193709;
+}
+.gift-star { width: 16px; height: 16px; fill: #ffb014; filter: drop-shadow(0 1px 0 #df8400); }
+#giftOrders p, #giftCatalog p, .gift-order small, #giftForm p { font-size: 12px; line-height: 1.5; color: var(--text-secondary); }
+#giftNotice:not(:empty), #giftError:not(:empty) { background: var(--brand-blue-soft); padding: 12px; border-radius: 13px; margin: 10px 0; }
+#giftError:not(:empty) { background: var(--danger-soft); color: var(--danger); }
+body:has(#giftSheet[open]) { overflow: hidden; }
+#giftSheet {
+  width: min(100%, 480px); max-width: 100%; margin: auto auto 0; max-height: 95vh; max-height: 95dvh;
+  overflow: auto; overscroll-behavior: contain; border: 0; border-radius: 28px 28px 0 0; background: var(--bg-card);
+}
+#giftSheet::backdrop { background: rgba(10,15,30,.54); backdrop-filter: blur(5px); }
+#giftForm { position: relative; padding: 10px 20px max(22px, env(safe-area-inset-bottom)); }
+#giftClose { position: absolute; right: 15px; top: 15px; z-index: 1; }
+#giftClose:focus:not(:focus-visible) { outline: none; }
+#giftShowcase {
+  display: grid; place-items: center; position: relative; margin: -10px -20px 0; padding: 12px 0 6px;
+  background: radial-gradient(ellipse at 50% 20%, hsla(var(--hue), 94%, 66%, .24), transparent 68%);
+}
+#giftShowcase::before, #giftShowcase::after {
+  content: '✦'; position: absolute; top: 28%; left: 25%; color: hsla(var(--hue), 90%, 65%, .65);
+  font-size: 22px; text-shadow: -20px 41px 0 hsla(var(--hue), 90%, 75%, .42);
+}
+#giftShowcase::after { left: auto; right: 22%; top: 19%; transform: rotate(20deg) scale(.72); }
+#giftShowcase .gift-art { width: clamp(90px, 18vh, 158px); font-size: 76px; }
+#giftSendTitle { font-size: 21px; text-align: center; margin-bottom: 15px; }
+#giftForm fieldset { border: 0; min-width: 0; }
+.gift-recipient-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 0 2px 8px; }
+#giftTo { font-size: 14px; font-weight: 750; }
+#giftPrivacy:not([hidden]) { display: inline-flex; align-items: center; gap: 4px; color: var(--text-secondary); font-size: 11.5px; font-weight: 600; }
+#giftPrivacy svg, .gift-input svg {
+  width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+#giftPrivacy svg { width: 14px; height: 14px; }
+.gift-input {
+  display: flex; align-items: center; background: var(--bg-input); border-radius: 17px;
+  border: 1px solid var(--border-hairline); padding: 6px 7px 6px 14px; color: var(--brand-blue);
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.gift-input:focus-within { border-color: var(--brand-blue); box-shadow: 0 0 0 3px var(--brand-blue-soft); }
+.gift-input:has([aria-invalid="true"]) { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
+.gift-at { cursor: text; padding-right: 1px; color: var(--text-primary); }
+.gift-input:has(:placeholder-shown) .gift-at { color: var(--text-muted); font-weight: 500; }
+.gift-input:focus-within .gift-at { color: var(--brand-blue); }
+.gift-at, #giftRecipient { font: inherit; font-size: 16px; line-height: 22px; font-weight: 650; }
+#giftRecipient {
+  flex: 1; min-width: 0; background: transparent; color: var(--text-primary); outline: none; border: 0;
+  padding: 10px 0;
+}
+#giftRecipient::placeholder { color: var(--text-muted); font-weight: 500; }
+.gift-input button:not([hidden]) {
+  display: flex; align-items: center; justify-content: center; gap: 5px; height: 38px;
+  flex: none; font-weight: 700; font-size: 12px; border-radius: 12px; border: 0;
+}
+#giftPaste, #giftClear { width: 38px; color: var(--text-secondary); background: transparent; margin-right: 3px; }
+#giftSelf { background: var(--brand-blue-soft); color: var(--brand-blue); padding: 0 11px; }
+#giftSelf[aria-pressed="true"] { background: var(--brand-blue); color: white; }
+#giftSelf svg { width: 15px; height: 15px; }
+@media (max-width: 350px) {
+  #giftSelf { padding-inline: 9px; }
+  #giftSelf svg { display: none; }
+}
+#giftClear svg { width: 24px; height: 24px; padding: 3px; background: var(--accent-soft); border-radius: 50%; }
+#giftHint { margin: 7px 2px 14px; }
+#giftError:not(:empty) + #giftHint { display: none; }
+#giftDisclaimer { margin: 0 2px 15px; }
+#giftPay { background: linear-gradient(110deg,#2466eb,#6445db); color: white; font-size: 15px; font-weight: 700; padding: 11px; gap: 10px; min-height: 52px; }
+#giftPay .gift-price { background: #ffffff29; color: white; margin-top: 0; font-size: 14px; }
+@media (min-width: 600px) { #giftSheet { margin: auto; border-radius: 28px; } }
+@media (max-width: 350px) {
+  #giftCatalog { gap: 7px; }
+  #giftCatalog button { border-radius: 16px; }
+  #giftForm { padding-inline: 15px; }
+  #giftShowcase { margin-inline: -15px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #giftSheet[open] { animation: slideUp .22s ease-out; }
+  #giftRefresh:disabled svg { animation: gift-turn .9s infinite linear; }
+  @keyframes gift-turn { to { transform: rotate(360deg); } }
+}
+.gift-order { display: flex; align-items: center; gap: 10px; padding: 12px 2px; border-bottom: 1px solid var(--border-hairline); }
+.gift-order > span:first-child { font-size: 24px; }
+.gift-order div { min-width: 0; overflow-wrap: anywhere; flex: 1; }
+.gift-order small { display: block; margin: 2px 0; }
+.gift-order strong { text-align: right; font-size: 12px; max-width: 38%; }
+.gift-order strong.sent { color: var(--success); }
+#giftLogin { width: 100%; border: none; border-radius: 15px; background: var(--brand-blue); color: white; font-size: 14px; font-weight: 700; padding: 15px; }
+#giftFunds:not([hidden]) { display: flex; justify-content: space-between; gap: 10px; background: var(--brand-blue-soft); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+#giftCatalog .gift-uzs { font-size: clamp(10px, 3vw, 13px); padding-inline: 7px; white-space: nowrap; }
+#giftCatalog .gift-cost { color: var(--text-secondary); display: flex; align-items: center; gap: 4px; font-weight: 600; font-size: 12px; margin: 3px 0; }
+#giftCatalog .gift-cost svg { width: 13px; height: 13px; }

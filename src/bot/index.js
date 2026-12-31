@@ -21,6 +21,9 @@ function createBot() {
     ctx.reply('Kutilmagan xatolik yuz berdi. Iltimos, keyinroq urinib ko\'ring.').catch(() => {});
   });
 
+  // To‘lovni obuna tekshiruvi to‘sib qo‘ymasligi kerak.
+  require('./handlers/gifts')(bot);
+
   // 1. Majburiy obunani tekshirish middleware va callback handler
   bot.use(subscriptionMiddleware(bot));
   registerSubscriptionHandler(bot);

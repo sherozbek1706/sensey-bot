@@ -26,7 +26,9 @@ async function bootstrap() {
     try {
       const me = await bot.telegram.getMe();
       console.log(`🤖 Telegram Bot faol: @${me.username} (${me.first_name})`);
-      bot.launch({ dropPendingUpdates: true }).catch((err) => {
+      // Preserve payment updates received during a restart.
+      require('./services/giftService').startRecovery(bot.telegram);
+      bot.launch({ dropPendingUpdates: false }).catch((err) => {
         console.error('❌ Bot polling xatosi:', err.message);
       });
       console.log('✅ Polling muvaffaqiyatli boshlandi!');

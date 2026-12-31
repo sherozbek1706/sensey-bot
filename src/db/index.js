@@ -225,6 +225,53 @@ async function initDatabase() {
       WHERE block_reason IS NOT NULL AND blocked_until IS NOT NULL
       ON CONFLICT DO NOTHING;
 
+    CREATE TABLE IF NOT EXISTS gift_orders (
+      id UUID PRIMARY KEY,
+      buyer_id BIGINT NOT NULL,
+      recipient_id BIGINT NOT NULL,
+      recipient_label TEXT NOT NULL,
+      gift_id TEXT NOT NULL,
+      emoji TEXT NOT NULL,
+      gift_text TEXT NOT NULL,
+      language TEXT NOT NULL,
+      star_cost INTEGER NOT NULL CHECK (star_cost > 0),
+      price INTEGER NOT NULL CHECK (price >= star_cost),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      checkout_id TEXT UNIQUE
+    );
+    CREATE INDEX IF NOT EXISTS gift_orders_buyer ON gift_orders(buyer_id, created_at DESC);
+    ALTER TABLE gift_orders ADD COLUMN IF NOT EXISTS price_uzs BIGINT CHECK (price_uzs > 0);
+
+    CREATE TABLE IF NOT EXISTS gift_payments (
+      charge_id TEXT PRIMARY KEY,
+      order_id UUID UNIQUE REFERENCES gift_orders(id),
+      payload TEXT NOT NULL,
+      payer_id BIGINT NOT NULL,
+      amount INTEGER NOT NULL,
+      status TEXT NOT NULL CHECK (status IN
+        ('paid', 'sending', 'sent', 'refund_due', 'refunding', 'refunded', 'review')),
+      reason TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS gift_payments_pending ON gift_payments(status, updated_at)
+      WHERE status IN ('paid','sending','refund_due','refunding');
+    ALTER TABLE gift_payments ADD COLUMN IF NOT EXISTS currency TEXT NOT NULL DEFAULT 'XTR'
+      CHECK (currency IN ('XTR','UZS'));
+
+    CREATE TABLE IF NOT EXISTS gift_topups (
+      order_id UUID PRIMARY KEY REFERENCES gift_orders(id),
+      sender_id BIGINT NOT NULL,
+      stars_before INTEGER NOT NULL,
+      quantity INTEGER NOT NULL CHECK (quantity >= 50),
+      amount_nano BIGINT NOT NULL,
+      reference TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      confirmed_at TIMESTAMPTZ
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS gift_topups_pending ON gift_topups(sender_id)
+      WHERE confirmed_at IS NULL;
+
     CREATE TABLE IF NOT EXISTS app_settings (
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL DEFAULT '',
