@@ -94,8 +94,8 @@ body.quiz-open #game-picker, body.game-open #game-picker {
 .fq-row span{flex:1;min-width:0}
 .fq-row small{display:block;color:var(--text-secondary);font-size:12px;font-weight:500;margin-top:3px}
 .fq-row strong{color:var(--link)}
-.fq-share{margin-top:16px}
-#tab-quiz .fq-share input{margin:0;font-size:13px}
+#tab-quiz .fq-share .fq-primary{flex:1;min-width:0}
+#tab-quiz .fq-share .fq-primary:disabled{opacity:.7;cursor:wait}
 #tab-quiz .fq-empty{padding:40px 5px}
 #tab-quiz summary{cursor:pointer;font-weight:700;justify-content:space-between}
 #tab-quiz summary:after{content:"＋";color:var(--link)}

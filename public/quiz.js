@@ -29,11 +29,14 @@ window.friendQuiz = (() => {
     noteHint: ['Hayotimda borligingdan xursandman!', 'Как здорово, что ты есть!', 'I’m glad you’re in my life!'],
     privacy: ['Havolani olgan har bir kishi testni tugatgach, xabar va javoblaringni ko‘ra oladi.', 'Каждый, у кого есть ссылка, увидит сообщение и ответы после игры.', 'Anyone with the link can see your message and answers after finishing.'],
     review: ['Javoblarni tahrirlash', 'Изменить ответы', 'Edit answers'],
-    create: ['Havola yaratish', 'Создать ссылку', 'Create link'],
+    create: ['Testni yaratish', 'Создать тест', 'Create quiz'],
     ready: ['Testing tayyor!', 'Тест готов!', 'Your quiz is ready!'],
     invitation: ['10 ta savol. Meni qanchalik yaxshi bilishingni tekshiramiz!', '10 вопросов. Посмотрим, как хорошо ты меня знаешь!', '10 questions. Let’s see how well you know me!'],
     share: ['Telegramda ulashish', 'Поделиться в Telegram', 'Share on Telegram'],
-    copy: ['Nusxa olish', 'Копировать', 'Copy link'],
+    shareLink: ['Havolani ulashish', 'Поделиться ссылкой', 'Share link'],
+    preparing: ['Taklif tayyorlanmoqda…', 'Готовим приглашение…', 'Preparing invite…'],
+    shareFailed: ['Taklif tayyorlanmadi. Qayta urinib ko‘ring yoki havolani nusxalang.', 'Не удалось подготовить приглашение. Попробуйте ещё раз или скопируйте ссылку.', 'Could not prepare the invite. Try again or copy the link.'],
+    copy: ['Havolani nusxalash', 'Копировать ссылку', 'Copy link'],
     copied: ['Havola nusxalandi', 'Ссылка скопирована', 'Link copied'],
     board: ['Natijalar', 'Результаты', 'Results'],
     none: ['Hozircha hech kim o‘ynamadi.', 'Пока никто не сыграл.', 'Nobody has played yet.'],
@@ -165,10 +168,15 @@ window.friendQuiz = (() => {
       draft.questions.map((q,i)=>row('change:'+i,(i+1)+'. '+esc(text(q)[0]),esc(text(q)[Number(draft.answers[i])+1]))).join('');
   }
 
+  function canShareMessage() {
+    return typeof tg?.shareMessage === 'function' && tg.isVersionAtLeast('8.0');
+  }
+
   function shareBox() {
-    return `<div class="fq-share"><input readonly aria-label="URL" value="${esc(quiz.url)}">
-        ${button('copy',icon('copy'),'round',`aria-label="${t('copy')}"`)}</div>`+
-      primary('share',icon('share')+t('share'));
+    return `<div class="fq-share">
+      ${primary('share',icon('share')+t(canShareMessage()?'share':'shareLink'))}
+      ${button('copy',icon('copy'),'round',`aria-label="${t('copy')}" title="${t('copy')}"`)}
+    </div>`;
   }
 
   function dashboard() {
@@ -359,21 +367,28 @@ window.friendQuiz = (() => {
     draft.answers[index]=undefined;
     go('choose');
   }
-  function share() {
-    const url='https://t.me/share/url?'+new URLSearchParams({url:quiz.url,text:'🐧 '+t('title')+' '+t('invitation')});
-    if (tg?.openTelegramLink) tg.openTelegramLink(url);
-    else window.open(url,'_blank','noopener');
+  async function share(target) {
+    if (!canShareMessage()) {
+      const url='https://t.me/share/url?'+new URLSearchParams({url:quiz.url,text:'🐧 '+t('title')+' '+t('invitation')});
+      if (tg?.openTelegramLink) tg.openTelegramLink(url);
+      else window.open(url,'_blank','noopener');
+      return;
+    }
+    target.disabled=true;
+    target.textContent=t('preparing');
+    try {
+      const {messageId}=await api('/'+quiz.id+'/share','POST');
+      if (active && target.isConnected) tg.shareMessage(messageId);
+    } catch (err) {
+      if (active && target.isConnected) showToast(t(err.message==='expired'?'expired':'shareFailed'));
+    } finally {
+      target.disabled=false;
+      target.innerHTML=icon('share')+t('share');
+    }
   }
   async function copyLink() {
-    const field=$('.fq-share input');
-    try {
-      await navigator.clipboard.writeText(quiz.url);
-      showToast(t('copied'));
-    } catch {
-      field.focus();
-      field.select();
-      if(document.execCommand('copy')) showToast(t('copied'));
-    }
+    if (await copyText(quiz.url)) showToast(t('copied'));
+    else window.prompt(t('copy'),quiz.url);
   }
   root.addEventListener('input',e=>{
     if (e.target.id==='fq-note') {
@@ -408,7 +423,7 @@ window.friendQuiz = (() => {
         editing={question:draft.questions[index],answer:draft.answers[index],pool:[...draft.pool]};
         return showDraft();
       case 'create': return create();
-      case 'share': return share();
+      case 'share': return share(target);
       case 'copy': return copyLink();
       case 'mine': return showMine();
       case 'open': return request(()=>loadQuiz(arg));

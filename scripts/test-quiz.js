@@ -82,9 +82,17 @@ async function integration() {
   db.pool.options.onConnect = client => client.query('SET search_path TO ' + schema);
   await db.query('CREATE SCHEMA ' + schema);
   const notices = [];
+  const prepared = [];
   const fakeBot = {
     botInfo: {username: 'test_quiz_bot'},
-    telegram: {sendMessage: async (...args) => notices.push(args)}
+    telegram: {
+      sendMessage: async (...args) => notices.push(args),
+      callApi: async (method, payload) => {
+        assert.equal(method,'savePreparedInlineMessage');
+        prepared.push(payload);
+        return {id:'invitation-'+prepared.length};
+      }
+    }
   };
   process.env.BOT_USERNAME = fakeBot.botInfo.username;
   let server;
@@ -109,6 +117,24 @@ async function integration() {
     ]) await api(1,'',{...data,...override},400);
     const { id, url } = await api(1,'',data,201);
     assert.equal(url,'https://t.me/test_quiz_bot?startapp=quiz_'+id);
+    await api(0,'/'+id+'/share',{},401);
+    await api(2,'/'+id+'/share',{},404);
+    assert.equal(prepared.length,0);
+    for (const [lang,label] of [['uz','Testni ochish'],['ru','Открыть тест'],['en','Open quiz']]) {
+      const quiz = lang==='uz' ? {id,url} : await api(1,'',{...data,lang},201);
+      const share = await api(1,'/'+quiz.id+'/share',{url:'https://example.org',user_id:2});
+      assert.equal(share.messageId,'invitation-'+prepared.length);
+      const {user_id,result,allow_user_chats,allow_group_chats} = prepared.at(-1);
+      assert.equal(user_id,1);
+      assert(allow_user_chats && allow_group_chats);
+      assert.equal(result.type,'article');
+      assert.deepEqual(result.reply_markup.inline_keyboard,[[{text:'🎮 '+label,url:quiz.url}]]);
+      assert(!result.input_message_content.message_text.includes('https://'));
+      for (const secret of [data.answers,data.message,'X <script>?']) assert(!JSON.stringify(result).includes(secret));
+      if (lang!=='uz') await api(1,'/'+quiz.id,null,200,'DELETE');
+    }
+    assert.equal(notices.length,0);
+    console.log('Private owner-only inline invitations in three languages OK');
     await testBotInvite(id);
     const replies = [];
     const ctx = {from:{language_code:'en'},chat:{type:'private'},reply:(...args)=>replies.push(args)};
@@ -139,6 +165,7 @@ async function integration() {
     assert.equal((await api(2,'/'+id)).results,undefined);
     await api(2,'/'+id,null,404,'DELETE');
     await api(1,'/'+id,null,200,'DELETE');
+    await api(1,'/'+id+'/share',{},404);
     await api(2,'/'+id,null,404);
     assert.equal((await db.query('SELECT * FROM friend_results')).rowCount,0);
     console.log('Signed invites, ownership, message privacy, scoring, duplicate submits, notifications and deletion OK');

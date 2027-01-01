@@ -30,6 +30,21 @@ function parseQuiz(body) {
   return { category, questions: clean, answers, message: message.trim(), lang };
 }
 
+function invitation(quiz, url) {
+  const [title, prompt, button] = {
+    uz: ['Meni qanchalik taniysan?', '10 ta savoldan nechtasini topa olasan? Har biriga 7 soniya!', 'Testni ochish'],
+    ru: ['Как хорошо ты меня знаешь?', 'Сколько из 10 ответов угадаешь? На каждый вопрос 7 секунд!', 'Открыть тест'],
+    en: ['How well do you know me?', 'How many of my 10 answers can you guess? You get 7 seconds each!', 'Open quiz']
+  }[quiz.lang];
+  return {
+    type: 'article',
+    id: quiz.id,
+    title,
+    input_message_content: { message_text: '🐧 <b>' + title + '</b>\n\n' + prompt, parse_mode: 'HTML' },
+    reply_markup: { inline_keyboard: [[{ text: '🎮 ' + button, url }]] }
+  };
+}
+
 async function notify(bot, quiz, player, score, link) {
   if (!bot || config.disableBotPolling) return;
   const [line, label] = {
@@ -93,6 +108,24 @@ module.exports = function quizRouter(getBotUsername) {
     }
     const { rows: [result] } = await db.query('SELECT guesses,score FROM friend_results WHERE quiz_id=$1 AND player_id=$2', [id,user.userId]);
     res.json(result ? { ...payload, answers, message, result } : payload);
+  }));
+
+  router.post('/:id/share', route(async (req, res, user, link) => {
+    const { rows: [quiz] } = await db.query(
+      'SELECT id, lang FROM friend_quizzes WHERE id=$1 AND creator_id=$2', [req.params.id, user.userId]);
+    if (!quiz) return res.sendStatus(404);
+    if (!req.bot || config.disableBotPolling) return res.sendStatus(503);
+
+    const result = invitation(quiz, await link(quiz.id));
+    try {
+      const prepared = await req.bot.telegram.callApi('savePreparedInlineMessage', {
+        user_id: user.userId, result, allow_user_chats: true, allow_group_chats: true, allow_channel_chats: true
+      }, { signal: AbortSignal.timeout(8000) });
+      res.json({ messageId: prepared.id });
+    } catch (err) {
+      console.warn('[Quiz] Cannot prepare invitation', err.code || 'unavailable');
+      res.sendStatus(502);
+    }
   }));
 
   router.post('/:id/finish', route(async (req, res, user, link) => {

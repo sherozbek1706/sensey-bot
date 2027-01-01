@@ -120,6 +120,8 @@ Testlar va natijalar PostgreSQL bazasida saqlanadi. Server ishga tushganda jadva
 
 Eski `?start=quiz_…` havolalari ham ishlaydi. Ular bot chatini ochadi va obunani tasdiqlashda test identifikatorini saqlaydi. Botdagi «Testni ochish» tugmasi uchun `WEBAPP_URL` Mini App’ning HTTPS manziliga yo‘naltirilishi kerak.
 
+Telegram Mini Apps 8.0 va undan yangi versiyalarda «Telegramda ulashish» orqali muallif «🎮 Testni ochish» tugmali taklifni yuborishi mumkin. Server `savePreparedInlineMessage` orqali taklifni faqat muallif uchun tayyorlaydi. Muallif `shareMessage` oynasida chatni tanlab, yuborishni tasdiqlaydi. Eski versiyalarda «Havolani ulashish» ishlaydi.
+
 Har bir testda 10 ta savol bor. Ishtirokchining birinchi yakunlangan urinishi hisoblanadi. Testni tugatgan har bir kishi muallifning javoblari va matnli xabarini ko‘radi. Barcha ishtirokchilar natijalarini faqat muallif ko‘ra oladi. Muallif «Testlarim» orqali test va natijalarni o‘chirishi mumkin.
 
 `public/quiz-questions.json` ichidagi savol identifikatorlari saqlangan testlarda ishlatiladi. Mavjud identifikatorlarning ma’nosi va javob tartibini saqlang. Shaxsiy savollar va xabarlar muallif yozgan tilda qoladi.
