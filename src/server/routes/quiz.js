@@ -48,7 +48,7 @@ module.exports = function quizRouter(getBotUsername) {
     try {
       const user = resolveWebAppUser(req, { requireVerified: true });
       if (!user.verified) return res.sendStatus(401);
-      const link = async id => 'https://t.me/' + await getBotUsername(req.bot) + '?start=quiz_' + id;
+      const link = async id => 'https://t.me/' + await getBotUsername(req.bot) + '?startapp=quiz_' + id;
       await handler(req, res, user, link);
     } catch (err) {
       if (err.status) return res.sendStatus(err.status);

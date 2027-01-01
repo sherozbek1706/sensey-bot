@@ -108,7 +108,7 @@ async function integration() {
       {questions:Array(10).fill(questions[0])}, {questions:[...questions.slice(0,-1), ['ok','same','Same']]}
     ]) await api(1,'',{...data,...override},400);
     const { id, url } = await api(1,'',data,201);
-    assert.equal(url,'https://t.me/test_quiz_bot?start=quiz_'+id);
+    assert.equal(url,'https://t.me/test_quiz_bot?startapp=quiz_'+id);
     await testBotInvite(id);
     const replies = [];
     const ctx = {from:{language_code:'en'},chat:{type:'private'},reply:(...args)=>replies.push(args)};
@@ -127,8 +127,13 @@ async function integration() {
     const attempts = await Promise.all([0,1].map(()=>api(3,finish,{guesses:data.answers})));
     assert.deepEqual(attempts[0],attempts[1]);
     const owner = await api(1,'/'+id);
+    assert.equal(owner.url,url);
     assert.deepEqual(owner.results.map(r=>r.score),[10,9]);
     assert.equal(notices.length,2);
+    for (const [recipient, , options] of notices) {
+      assert.equal(String(recipient),'1');
+      assert.equal(options.reply_markup.inline_keyboard[0][0].url,url);
+    }
     assert.equal((await api(1,''))[0].count,2);
     assert.deepEqual(await api(2,''),[]);
     assert.equal((await api(2,'/'+id)).results,undefined);

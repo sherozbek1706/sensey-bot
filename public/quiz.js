@@ -82,7 +82,11 @@ window.friendQuiz = (() => {
   const t = key => copy[key][['uz','ru','en'].indexOf(lang)];
   let lang = 'uz', active = false, screen = 'home', bank, draft, quiz, list, player, edit, retry;
   let index = 0, editing = null, busy = false, guesses = '', timer, deadline, remaining, lockedUntil = 0;
-  const incoming = new URLSearchParams(location.search).get('quiz');
+  const params = new URLSearchParams(location.search);
+  const startParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param
+    || params.get('tgWebAppStartParam') || params.get('start_param');
+  // Existing /start buttons still open the Mini App with ?tab=quiz&quiz=...
+  const incoming = /^quiz_([a-f0-9]{32})$/.exec(startParam)?.[1] || params.get('quiz');
   let initial = /^[a-f0-9]{32}$/.test(incoming) ? incoming : null;
   const art = () => `<div class="fq-art" aria-hidden="true"><i></i><b>♥</b><i></i></div>`;
   const button = (act, text, cls = 'link', attrs = '') => `<button type="button" class="fq-${cls}" data-fq="${act}" ${attrs}>${text}</button>`;
@@ -430,6 +434,7 @@ window.friendQuiz = (() => {
     }
   });
   return {
+    hasInvite: Boolean(initial),
     setLanguage(value) {
       lang=value;
       document.getElementById('pick-quiz').textContent=t('picker');

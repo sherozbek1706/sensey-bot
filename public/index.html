@@ -5087,6 +5087,8 @@
     async function initApp() {
       initTheme();
       applyLanguage();
+      const initialTab = window.friendQuiz.hasInvite ? 'quiz' : urlParams.get('tab');
+      if (initialTab === 'quiz') switchTab('quiz');
       initHeroSlider();
       renderPendingMirpayBox();
 
@@ -5108,12 +5110,11 @@
       loadSmmServices();
       loadUserOrders();
 
-      const initialTab = urlParams.get('tab');
       if (initialTab === 'gifts') {
         switchStarsPane('gifts');
         document.querySelector('.stars-seg-switcher').scrollIntoView({ block: 'center' });
       }
-      if (initialTab && ['stars', 'bonus', 'services', 'profile', 'wheel', 'game', 'quiz', 'admin'].includes(initialTab)) {
+      if (initialTab && ['stars', 'bonus', 'services', 'profile', 'wheel', 'game', 'admin'].includes(initialTab)) {
         if (initialTab !== 'admin' || currentUser.isAdmin) {
           switchTab(initialTab);
         }

@@ -116,7 +116,9 @@ flowchart TD
 
 Mini App ichidagi «O‘yinlar» bo‘limida yangi test va «Millionga yetkaz» alohida ochiladi. Test uchun `/app?tab=quiz`, eski o‘yin uchun `/app?tab=game` ishlaydi.
 
-Testlar va natijalar PostgreSQL bazasida saqlanadi. Server ishga tushganda jadvallar yaratiladi. Havoladan kirish uchun bot ishlashi va `WEBAPP_URL` Mini App’ning HTTPS manziliga yo‘naltirilishi kerak. Bot `/start quiz_…` buyrug‘idan keyin aynan shu testni ochadigan tugma chiqaradi. Obunani tasdiqlashda test identifikatori saqlanadi.
+Testlar va natijalar PostgreSQL bazasida saqlanadi. Server ishga tushganda jadvallar yaratiladi. BotFather’da Main Mini App uchun ilovaning HTTPS manzilini belgilang. Yangi takliflar va «Natijalarni ko‘rish» tugmasi `https://t.me/<bot>?startapp=quiz_<id>` orqali Mini App’ni bevosita ochadi. Do‘st testni boshlash sahifasini, muallif natijalarni ko‘radi.
+
+Eski `?start=quiz_…` havolalari ham ishlaydi. Ular bot chatini ochadi va obunani tasdiqlashda test identifikatorini saqlaydi. Botdagi «Testni ochish» tugmasi uchun `WEBAPP_URL` Mini App’ning HTTPS manziliga yo‘naltirilishi kerak.
 
 Har bir testda 10 ta savol bor. Ishtirokchining birinchi yakunlangan urinishi hisoblanadi. Testni tugatgan har bir kishi muallifning javoblari va matnli xabarini ko‘radi. Barcha ishtirokchilar natijalarini faqat muallif ko‘ra oladi. Muallif «Testlarim» orqali test va natijalarni o‘chirishi mumkin.
 
