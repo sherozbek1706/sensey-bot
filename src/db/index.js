@@ -108,6 +108,8 @@ async function initDatabase() {
     );
 
     ALTER TABLE users ADD COLUMN IF NOT EXISTS referred_by BIGINT;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS joined_via_quiz BOOLEAN NOT NULL DEFAULT FALSE;
+    CREATE INDEX IF NOT EXISTS users_quiz_signups ON users (created_at) WHERE joined_via_quiz;
 
     CREATE TABLE IF NOT EXISTS pending_referrals (
       referred_id BIGINT PRIMARY KEY,
@@ -237,6 +239,15 @@ async function initDatabase() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
     CREATE INDEX IF NOT EXISTS quiz_creator ON friend_quizzes (creator_id, created_at DESC);
+    -- Keep creation counts when a quiz and its private answers are deleted.
+    CREATE TABLE IF NOT EXISTS friend_quiz_creations (
+      quiz_id TEXT PRIMARY KEY,
+      creator_id BIGINT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL
+    );
+    INSERT INTO friend_quiz_creations (quiz_id, creator_id, created_at)
+      SELECT id, creator_id, created_at FROM friend_quizzes
+      ON CONFLICT DO NOTHING;
     CREATE TABLE IF NOT EXISTS friend_results (
       quiz_id TEXT REFERENCES friend_quizzes(id) ON DELETE CASCADE,
       player_id BIGINT NOT NULL,
@@ -300,6 +311,8 @@ async function initDatabase() {
       value TEXT NOT NULL DEFAULT '',
       updated_at TIMESTAMPTZ DEFAULT NOW()
     );
+    INSERT INTO app_settings (key, value) VALUES ('quiz_tracking_since', NOW()::text)
+      ON CONFLICT DO NOTHING;
   `);
 
   // Lift any still-active game penalty when an account becomes the admin.

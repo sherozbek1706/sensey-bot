@@ -102,7 +102,9 @@ async function notifyAdminNewUser(bot, user) {
       referrerId = Number(refRow.rows[0]?.referrer_id || 0);
     }
 
-    let sourceLine = '🚶 <b>Manba:</b> O\'zi qo\'shilgan (taklifsiz)';
+    let sourceLine = user.joined_via_quiz
+      ? '🐧 <b>Manba:</b> «Meni taniysanmi?» testi'
+      : '🚶 <b>Manba:</b> O\'zi qo\'shilgan (taklifsiz)';
     if (referrerId) {
       const refUserRes = await db.query(
         'SELECT telegram_id, username, first_name FROM users WHERE telegram_id = $1',
@@ -111,7 +113,8 @@ async function notifyAdminNewUser(bot, user) {
       const refUser = refUserRes.rows[0];
       const refName = escapeHtml(refUser?.first_name || 'Mijoz');
       const refUname = refUser?.username ? ` (@${escapeHtml(refUser.username)})` : '';
-      sourceLine = `🎁 <b>Manba:</b> Taklif orqali\n👥 <b>Taklif qilgan:</b> ${refName}${refUname} [<code>${referrerId}</code>]`;
+      if (!user.joined_via_quiz) sourceLine = '🎁 <b>Manba:</b> Taklif orqali';
+      sourceLine += `\n👥 <b>Taklif qilgan:</b> ${refName}${refUname} [<code>${referrerId}</code>]`;
     }
 
     await bot.telegram.sendMessage(

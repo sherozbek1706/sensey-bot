@@ -126,6 +126,7 @@ function registerSubscriptionHandler(bot) {
       telegramId: ctx.from.id,
       username: ctx.from.username || '',
       firstName: ctx.from.first_name || '',
+      startPayload: ctx.match[1] || '',
       bot
     });
     if (regResult.isNew) {

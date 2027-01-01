@@ -77,8 +77,13 @@ module.exports = function quizRouter(getBotUsername) {
     if (!data) return res.sendStatus(400);
     const id = randomBytes(16).toString('hex');
     const url = await link(id);
-    await db.query(`INSERT INTO friend_quizzes (id,creator_id,creator_name,category,lang,questions,answers,message)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+    await db.query(`WITH created AS (
+        INSERT INTO friend_quizzes (id,creator_id,creator_name,category,lang,questions,answers,message)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+        RETURNING id, creator_id, created_at
+      )
+      INSERT INTO friend_quiz_creations (quiz_id, creator_id, created_at)
+      SELECT id, creator_id, created_at FROM created`,
       [id, user.userId, name(user), data.category, data.lang, JSON.stringify(data.questions), data.answers, data.message]);
     res.status(201).json({ id, url });
   }));
@@ -88,6 +93,28 @@ module.exports = function quizRouter(getBotUsername) {
       (SELECT count(*) FROM friend_results WHERE quiz_id=q.id) AS count
       FROM friend_quizzes q WHERE creator_id=$1 ORDER BY created_at DESC`, [user.userId]);
     res.json(rows);
+  }));
+
+  router.get('/admin/stats', route(async (req, res, user) => {
+    if (user.userId !== config.adminId) return res.sendStatus(403);
+    const { rows } = await db.query(`
+      WITH periods AS (
+        SELECT days,
+          CASE WHEN days = 0 THEN '-infinity'::timestamptz
+            ELSE ((NOW() AT TIME ZONE 'Asia/Tashkent')::date - (days - 1))::timestamp
+              AT TIME ZONE 'Asia/Tashkent' END AS since
+        FROM (VALUES (0), (1), (7), (30)) AS ranges(days)
+      )
+      SELECT days, COUNT(DISTINCT creator_id) AS creators, COUNT(quiz_id) AS quizzes,
+        (SELECT COUNT(*) FROM users WHERE joined_via_quiz AND created_at >= p.since) AS signups,
+        (SELECT value::timestamptz FROM app_settings WHERE key='quiz_tracking_since') AS tracking_since
+      FROM periods p LEFT JOIN friend_quiz_creations c ON c.created_at >= p.since
+      GROUP BY days, p.since ORDER BY days
+    `);
+    res.json({
+      trackingSince: rows[0].tracking_since,
+      periods: rows.map(({ days, creators, quizzes, signups }) => ({ days, creators, quizzes, signups }))
+    });
   }));
 
   router.delete('/:id', route(async (req, res, user) => {

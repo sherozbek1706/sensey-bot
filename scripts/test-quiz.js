@@ -8,13 +8,15 @@ config.databaseUrl = url || 'postgres://localhost/unused';
 config.pgSsl = false;
 config.disableBotPolling = false;
 config.botToken = '10000:quiz-test';
+config.adminId = 777;
 config.webappUrl = 'https://example.org/app';
 const db = require('../src/db');
 const keyboards = require('../src/bot/keyboards');
 
-function signed(id) {
+function signed(id, startParam = '') {
   const params = new URLSearchParams({
     auth_date: Math.floor(Date.now() / 1000),
+    ...(startParam ? {start_param:startParam} : {}),
     user: JSON.stringify({ id, first_name: 'Friend ' + id })
   });
   const key = crypto.createHmac('sha256', 'WebAppData').update(config.botToken).digest();
@@ -49,8 +51,10 @@ async function testBotInvite(id) {
   const replies = [];
   const prototype = Object.getPrototypeOf(bot.telegram);
   const original = prototype.callApi;
+  const adminId = config.adminId;
   assert(bot instanceof Telegraf);
   try {
+    config.adminId = 0; // No asynchronous admin notifications after restoring callApi.
     prototype.callApi = async (method,payload) => {
       if (method === 'getChatMember') return {status:member?'member':'left'};
       if (method === 'sendMessage') replies.push(payload);
@@ -64,6 +68,9 @@ async function testBotInvite(id) {
     await bot.handleUpdate({update_id:1,message});
     assert.equal(button().web_app.url, config.webappUrl+'?tab=quiz&quiz='+id);
     assert.equal(button().text,'Открыть тест');
+    from.id = chat.id = 43;
+    await bot.handleUpdate({update_id:4,message});
+    from.id = chat.id = 44;
     member = false;
     await bot.handleUpdate({update_id:2,message});
     const data = button().callback_data;
@@ -71,8 +78,11 @@ async function testBotInvite(id) {
     member = true;
     await bot.handleUpdate({update_id:3,callback_query:{id:'demo',from,data,message:{chat,message_id:2}}});
     assert.equal(button().web_app.url,config.webappUrl+'?tab=quiz&quiz='+id);
+    const users = await db.query('SELECT telegram_id FROM users WHERE joined_via_quiz ORDER BY telegram_id');
+    assert.deepEqual(users.rows.map(u=>u.telegram_id),[43,44]);
     console.log('Bot start and subscription continuation OK');
   } finally {
+    config.adminId = adminId;
     prototype.callApi = original;
   }
 }
@@ -109,6 +119,10 @@ async function integration() {
       return res.ok && res.json();
     };
     const questions = Object.keys(bank).slice(0,9).concat([['X <script>?','ABC','XYZ']]);
+    const stats = () => api(config.adminId,'/admin/stats');
+    await api(0,'/admin/stats',null,401);
+    await api(1,'/admin/stats',null,403);
+    assert.deepEqual((await stats()).periods[0],{days:0,creators:0,quizzes:0,signups:0});
     const data = { category:'friends', answers:'0101010101', lang:'uz', questions, message:'<b>Salom!</b>' };
     await api(0,'',data,401);
     for (const override of [
@@ -163,10 +177,39 @@ async function integration() {
     assert.equal((await api(1,''))[0].count,2);
     assert.deepEqual(await api(2,''),[]);
     assert.equal((await api(2,'/'+id)).results,undefined);
+    const init = async (uid, payload, query = '') => {
+      const res = await fetch('http://127.0.0.1:'+server.address().port+'/api/webapp/init?start_param='+query,{
+        headers: {'X-Telegram-Init-Data':signed(uid,payload)}
+      });
+      assert.equal(res.status,200);
+    };
+    const payload = 'quiz_'+id;
+    await Promise.all([init(100,payload),init(100,payload)]);
+    await init(100,payload);
+    await init(101,'',payload); // Unsigned query must not establish the source.
+    await init(101,payload);    // Already registered.
+    await init(102,'quiz_'+'0'.repeat(32));
+    await init(1,payload);      // Author opening their own quiz.
+    assert.equal((await db.query('SELECT COUNT(*) AS n FROM referrals')).rows[0].n,0);
+    assert.equal((await db.query('SELECT COUNT(*) AS n FROM bonus_transactions')).rows[0].n,0);
+    const second = await api(2,'',data,201);
+    await db.query("UPDATE friend_quiz_creations SET created_at=NOW()-interval '10 days' WHERE quiz_id=$1",[second.id]);
+    await db.query("UPDATE users SET created_at=NOW()-interval '40 days' WHERE telegram_id=43");
+    const report = await stats();
+    assert(report.trackingSince);
+    assert.deepEqual(report.periods,[
+      {days:0,creators:2,quizzes:4,signups:3},
+      {days:1,creators:1,quizzes:3,signups:2},
+      {days:7,creators:1,quizzes:3,signups:2},
+      {days:30,creators:2,quizzes:4,signups:2}
+    ]);
     await api(2,'/'+id,null,404,'DELETE');
     await api(1,'/'+id,null,200,'DELETE');
     await api(1,'/'+id+'/share',{},404);
     await api(2,'/'+id,null,404);
+    await init(103,payload); // Deleted quiz cannot acquire a new user.
+    assert.deepEqual(await stats(),report);
+    console.log('Admin-only analytics, unique authors, verified signups, periods and deletion OK');
     assert.equal((await db.query('SELECT * FROM friend_results')).rowCount,0);
     console.log('Signed invites, ownership, message privacy, scoring, duplicate submits, notifications and deletion OK');
   } finally {

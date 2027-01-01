@@ -69,11 +69,13 @@ class ReferralService {
    * Yangi foydalanuvchini ro'yxatdan o'tkazish va (faqat birinchi marta bo'lsa)
    * referral + 600 so'm bonusni atomik hisoblash
    */
-  async registerUserWithReferral({ telegramId, username = '', firstName = '', startPayload = '', bot = null }) {
+  async registerUserWithReferral({ telegramId, username = '', firstName = '', startPayload = '', referralPayload = startPayload, bot = null }) {
     const uid = Number(telegramId);
     const uname = String(username || '').trim();
     const fname = String(firstName || '').trim();
-    const parsedRef = parseReferralCode(startPayload);
+    const parsedRef = parseReferralCode(referralPayload);
+    // Only a Telegram bot update or signed Mini App start parameter can establish the source.
+    const quizId = /^quiz_([a-f0-9]{32})$/.exec(startPayload)?.[1] || null;
 
     const txResult = await db.withTransaction(async (client) => {
       const existingRes = await client.query('SELECT * FROM users WHERE telegram_id = $1 FOR UPDATE', [uid]);
@@ -112,11 +114,17 @@ class ReferralService {
       }
 
       const insUser = await client.query(
-        `INSERT INTO users (telegram_id, username, first_name, balance_uzs, referred_by)
-         VALUES ($1, $2, $3, 0, $4)
+        `INSERT INTO users (telegram_id, username, first_name, balance_uzs, referred_by, joined_via_quiz)
+         VALUES ($1, $2, $3, 0, $4,
+           EXISTS (SELECT 1 FROM friend_quizzes WHERE id = $5 AND creator_id <> $1))
+         ON CONFLICT (telegram_id) DO NOTHING
          RETURNING *`,
-        [uid, uname, fname, validReferrerId]
+        [uid, uname, fname, validReferrerId, quizId]
       );
+      if (!insUser.rowCount) {
+        const { rows: [user] } = await client.query('SELECT * FROM users WHERE telegram_id = $1', [uid]);
+        return { user, isNew: false, referralCreated: false, signupBonusPaid: false, referrerId: null };
+      }
       const user = insUser.rows[0];
       user.isNew = true;
 

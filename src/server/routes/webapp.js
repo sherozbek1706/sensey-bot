@@ -70,13 +70,14 @@ router.get('/init', async (req, res) => {
     }
     const username = authUser.username || req.query.username || '';
     const firstName = authUser.firstName || req.query.first_name || 'Foydalanuvchi';
-    const startPayload = String(req.query.start_param || authUser.startParam || '');
+    const startPayload = authUser.verified ? authUser.startParam : '';
 
     const regResult = await referralService.registerUserWithReferral({
       telegramId: userId,
       username,
       firstName,
       startPayload,
+      referralPayload: req.query.start_param || authUser.startParam,
       bot: req.bot
     });
     const user = regResult.user;
@@ -927,7 +928,7 @@ router.post('/referral/register', async (req, res) => {
       return res.status(401).json({ error: 'Telegram foydalanuvchisi aniqlanmadi' });
     }
 
-    const startPayload = String(req.body?.startParam || authUser.startParam || '');
+    const startPayload = authUser.verified ? authUser.startParam : '';
     const username = authUser.username || req.body?.username || '';
     const firstName = authUser.firstName || req.body?.firstName || '';
 
@@ -936,6 +937,7 @@ router.post('/referral/register', async (req, res) => {
       username,
       firstName,
       startPayload,
+      referralPayload: req.body?.startParam || authUser.startParam,
       bot: req.bot
     });
 
@@ -984,12 +986,7 @@ router.get('/admin/dashboard', async (req, res) => {
 
     const {
       stats,
-      todayAgg,
-      weekAgg,
-      monthAgg,
-      starsAgg,
-      aiOnlyAgg,
-      smmOnlyAgg,
+      revenue,
       depSummary,
       deposits,
       users: allUsers,
@@ -1014,18 +1011,7 @@ router.get('/admin/dashboard', async (req, res) => {
       stats,
       rates: { usdToUzsRate: usdRate, tonRateUsd },
       revenue: {
-        today: todayAgg,
-        week: weekAgg,
-        month: monthAgg,
-        totalUzs: (stats.totalTurnoverUzs || 0) + (stats.smm?.turnoverUzs || 0),
-        totalOrders: (stats.totalOrders || 0) + (stats.smm?.totalOrders || 0),
-        stars: { count: starsAgg?.count || 0, turnoverUzs: starsAgg?.turnover || 0, profitUzs: starsAgg?.profit || 0 },
-        ai: { count: aiOnlyAgg?.count || 0, turnoverUzs: aiOnlyAgg?.turnover || 0 },
-        smm: {
-          count: smmOnlyAgg?.count || 0,
-          turnoverUzs: smmOnlyAgg?.turnover || 0,
-          profitUzs: smmOnlyAgg?.profit || 0
-        },
+        ...revenue,
         deposits: {
           confirmedCount: depSummary?.confirmedCount || 0,
           confirmedUzs: depSummary?.confirmedUzs || 0,

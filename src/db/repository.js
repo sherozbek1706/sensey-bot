@@ -1,4 +1,5 @@
 const db = require('./index');
+const { getAdminSales } = require('./adminSales');
 
 class Repository {
   /**
@@ -351,26 +352,9 @@ class Repository {
    * Admin Dashboard uchun to'liq modulli ma'lumotlar
    */
   async getAdminDashboardData() {
-    const tzNow = "(NOW() AT TIME ZONE 'Asia/Tashkent')";
-    const periodQuery = async (sqlCondition) => {
-      const [o, sm] = await Promise.all([
-        db.query(`SELECT COUNT(*)::int AS c, COALESCE(SUM(total_uzs), 0) AS s FROM orders WHERE ${sqlCondition}`),
-        db.query(`SELECT COUNT(*)::int AS c, COALESCE(SUM(total_uzs), 0) AS s FROM smm_orders WHERE ${sqlCondition}`)
-      ]);
-      return {
-        count: (o.rows[0]?.c || 0) + (sm.rows[0]?.c || 0),
-        turnoverUzs: Number(o.rows[0]?.s || 0) + Number(sm.rows[0]?.s || 0)
-      };
-    };
-
     const [
       stats,
-      todayAgg,
-      weekAgg,
-      monthAgg,
-      starsAggRes,
-      aiOnlyAggRes,
-      smmOnlyAggRes,
+      revenue,
       depSummaryRes,
       depositsRes,
       usersRes,
@@ -378,12 +362,7 @@ class Repository {
       recentSmmRes
     ] = await Promise.all([
       this.getBotStats(),
-      periodQuery(`(created_at AT TIME ZONE 'Asia/Tashkent')::date = ${tzNow}::date`),
-      periodQuery(`created_at >= NOW() - INTERVAL '7 days'`),
-      periodQuery(`created_at >= NOW() - INTERVAL '30 days'`),
-      db.query('SELECT COUNT(*)::int AS count, COALESCE(SUM(total_uzs), 0) AS turnover, COALESCE(SUM(profit_uzs), 0) AS profit FROM smm_orders WHERE service_id IN (88888, 99999)'),
-      db.query('SELECT COUNT(*)::int AS count, COALESCE(SUM(total_uzs), 0) AS turnover FROM orders'),
-      db.query('SELECT COUNT(*)::int AS count, COALESCE(SUM(total_uzs), 0) AS turnover, COALESCE(SUM(profit_uzs), 0) AS profit FROM smm_orders WHERE service_id NOT IN (88888, 99999)'),
+      getAdminSales(),
       db.query(`
         SELECT
           COALESCE(SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END), 0)::int AS "confirmedCount",
@@ -440,12 +419,7 @@ class Repository {
 
     return {
       stats,
-      todayAgg,
-      weekAgg,
-      monthAgg,
-      starsAgg: starsAggRes.rows[0],
-      aiOnlyAgg: aiOnlyAggRes.rows[0],
-      smmOnlyAgg: smmOnlyAggRes.rows[0],
+      revenue,
       depSummary: depSummaryRes.rows[0],
       deposits: depositsRes.rows,
       users: usersRes.rows,

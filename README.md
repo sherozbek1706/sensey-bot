@@ -112,6 +112,14 @@ flowchart TD
     CallAPI --> Deliver[🎉 1 soniyada litsenziya/link beriladi]
 ```
 
+## Kunlik savdo
+
+**Admin paneli → Daromadlar** sahifasida grafik avval bugun va undan oldingi 9 kunni ko‘rsatadi. «Jami tushum» yoki «Sotilgan Stars» kartasini bosib grafik ko‘rsatkichini almashtiring. Kalendar orqali bir kun yoki ikkala chegara sanasi ham kiradigan oraliqni tanlash mumkin. «Jami» birinchi savdodan bugungacha bo‘lgan davrni qamrab oladi. O‘n kundan uzun oraliqni varaqlaganda jami ko‘rsatkichlar butun tanlangan davrga tegishli bo‘lib qoladi.
+
+Kun chegaralari Toshkent vaqti bilan olinadi. Tushum xarajatlarni ayirishdan oldingi savdo summasi bo‘lib, Stars, Premium, AI, SMM va so‘mda to‘langan, yuborilgan sovg‘alarni qamrab oladi. Balans to‘ldirish, bekor qilingan va qaytarilgan buyurtmalar hisobga olinmaydi. Sotilgan Stars soni faqat `88888` xizmatidagi savdolarning `quantity` maydonidan olinadi.
+
+`SALES_TEST_DATABASE_URL` orqali alohida PostgreSQL sinov bazasini ko‘rsatib, `npm run test:sales` bilan hisobotni tekshirish mumkin.
+
 ## Meni qanchalik taniysan?
 
 Mini App ichidagi «O‘yinlar» bo‘limida yangi test va «Millionga yetkaz» alohida ochiladi. Test uchun `/app?tab=quiz`, eski o‘yin uchun `/app?tab=game` ishlaydi.
@@ -123,6 +131,10 @@ Eski `?start=quiz_…` havolalari ham ishlaydi. Ular bot chatini ochadi va obuna
 Telegram Mini Apps 8.0 va undan yangi versiyalarda «Telegramda ulashish» orqali muallif «🎮 Testni ochish» tugmali taklifni yuborishi mumkin. Server `savePreparedInlineMessage` orqali taklifni faqat muallif uchun tayyorlaydi. Muallif `shareMessage` oynasida chatni tanlab, yuborishni tasdiqlaydi. Eski versiyalarda «Havolani ulashish» ishlaydi.
 
 Har bir testda 10 ta savol bor. Ishtirokchining birinchi yakunlangan urinishi hisoblanadi. Testni tugatgan har bir kishi muallifning javoblari va matnli xabarini ko‘radi. Barcha ishtirokchilar natijalarini faqat muallif ko‘ra oladi. Muallif «Testlarim» orqali test va natijalarni o‘chirishi mumkin.
+
+**Admin paneli → O‘yinlar → Meni taniysanmi?** bo‘limida testlar, mualliflar va test orqali kelgan yangi foydalanuvchilar soni ko‘rinadi. Bugun, oxirgi 7 va 30 kun Toshkent vaqti bo‘yicha hisoblanadi. Har bir davrda bir muallif bir marta sanaladi.
+
+Birinchi ishga tushishda bazadagi mavjud testlar statistikaga qo‘shiladi. Keyin test o‘chirilsa ham uning yaratilgan vaqti, test va muallif identifikatorlari hisob uchun saqlanadi. Yangi foydalanuvchilar hisobi panelda ko‘rsatilgan sanadan boshlanadi. Faqat birinchi ro‘yxatdan o‘tishda Telegram tasdiqlagan, boshqa foydalanuvchining mavjud testiga olib boradigan taklif hisobga olinadi. Buning uchun testni yakunlash shart emas. Test havolasi referal bonusi bermaydi.
 
 `public/quiz-questions.json` ichidagi savol identifikatorlari saqlangan testlarda ishlatiladi. Mavjud identifikatorlarning ma’nosi va javob tartibini saqlang. Shaxsiy savollar va xabarlar muallif yozgan tilda qoladi.
 

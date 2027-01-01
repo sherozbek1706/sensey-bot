@@ -98,6 +98,25 @@
 }
 .adm-link b.adm-warn { color: var(--danger); background: var(--danger-soft); }
 
+/* Friendship quiz */
+.aq-totals { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; margin-bottom:14px; }
+.aq-totals > div {
+  display:flex; flex-direction:column; gap:6px; padding:14px 12px;
+  background:var(--bg-card); border:1px solid var(--border-hairline); border-radius:18px;
+  box-shadow:var(--card-shadow); font-size:13px; font-weight:700; overflow-wrap:anywhere;
+}
+.aq-totals > div:last-child { background:var(--brand-blue-soft); color:var(--brand-blue); }
+.aq-totals strong { font-size:clamp(24px,7vw,32px); margin-top:auto; letter-spacing:-.03em; }
+.aq-totals small, .aq-notes { color:var(--text-secondary); font-size:12px; line-height:1.55; font-weight:500; }
+.aq-notes p { margin:10px 4px; }
+#adminModQuiz table { width:100%; border-collapse:collapse; text-align:right; font-size:13px; }
+#adminModQuiz caption { text-align:left; padding:14px 12px; font-weight:700; font-size:15px; }
+#adminModQuiz th, #adminModQuiz td { padding:12px 6px; border-top:1px solid var(--border-hairline); }
+#adminModQuiz tr > :first-child { text-align:left; padding-left:12px; }
+#adminModQuiz tr > :last-child { padding-right:12px; }
+#adminModQuiz thead { color:var(--text-secondary); font-size:clamp(10px,3vw,12px); background:var(--bg-subtle); }
+#adminModQuiz tbody td:last-child { color:var(--brand-blue); font-weight:700; }
+
 /* Million game */
 .ga-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
 #adminModGame .ga-stats button {
@@ -243,3 +262,71 @@ body.admin-open { padding-bottom: 0; min-height: 0; }
   background: var(--accent);
 }
 .ga-confirm bdi { overflow-wrap: anywhere; }
+
+/* Daily sales */
+#adminSales {
+  --plot:var(--brand-blue);
+  --plot-soft:var(--brand-blue-soft);
+  background:var(--bg-card);
+  border-radius:20px;
+  border:1px solid var(--border-hairline);
+  box-shadow:var(--card-shadow);
+  padding:15px;
+  margin-bottom:20px;
+}
+#adminSales[data-plot="starsQty"] { --plot:#087d6c; --plot-soft:#10b49318; }
+:root[data-theme="dark"] #adminSales[data-plot="starsQty"] { --plot:#50dec1; }
+#adminSales button { cursor:pointer; font:inherit; color:inherit; border:none; background:none; }
+.sales-title,.sales-pages,#salesDetail div { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+.sales-title h2 { font-size:17px; letter-spacing:-.35px; }
+.sales-title small,#salesRange,.sales-note,#salesDates label { font-size:12px; color:var(--text-secondary); }
+.sales-periods { margin-top:12px; padding:4px; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-radius:13px; background:var(--bg-subtle); }
+#adminSales .sales-periods button { font-size:12px; font-weight:700; min-height:36px; border-radius:10px; padding:0; }
+#adminSales .sales-periods [aria-pressed=true] { background:var(--bg-card); color:var(--brand-blue); box-shadow:0 1px 5px #081c401a; }
+#salesDates,.sales-metrics { display:flex; gap:8px; }
+#salesDates label { flex:1; min-width:0; margin-top:12px; font-weight:600; }
+#salesDates input { display:block; width:100%; min-width:0; min-height:42px; margin-top:5px; border:1px solid var(--border-hairline); border-radius:11px; background:var(--bg-input); color:var(--text-primary); font:inherit; font-size:13px; padding:5px; }
+:root[data-theme="dark"] #salesDates input { color-scheme:dark; }
+#salesError { color:var(--danger); margin-top:8px; font-size:13px; }
+#salesRange { margin:12px 0 8px; font-weight:600; }
+#adminSales .sales-metrics button {
+  text-align:left; display:flex; flex:1; flex-direction:column; gap:5px; min-width:0;
+  padding:11px 10px; border-radius:14px; border:1px solid var(--border-hairline); overflow-wrap:anywhere;
+}
+#adminSales .sales-metrics [aria-pressed=true] { border-color:var(--plot); background:var(--plot-soft); }
+.sales-metrics span,.sales-metrics small { font-size:11px; font-weight:600; color:var(--text-secondary); }
+.sales-metrics span::before { content:""; display:inline-block; width:7px; height:7px; background:var(--brand-blue); border-radius:50%; margin-right:5px; }
+.sales-metrics [data-metric="starsQty"] span::before { background:#10b493; }
+.sales-metrics b { font-size:clamp(15px,4.2vw,19px); letter-spacing:-.35px; }
+.sales-metrics [aria-pressed=true] b { color:var(--plot); }
+.sales-metrics small { margin-top:auto; }
+.sales-pages { font-size:12px; font-weight:700; margin:8px 0 -12px; }
+#adminSales .sales-pages button { width:38px; height:38px; border-radius:12px; background:var(--bg-subtle); font-size:22px; }
+#adminSales button:disabled { opacity:.35; cursor:default; }
+#salesPlot { display:flex; gap:7px; margin:26px 0 34px; height:138px; }
+.sales-axis { display:flex; flex-direction:column; justify-content:space-between; text-align:right; font-size:10px; color:var(--text-secondary); margin:-6px 0; line-height:12px; }
+.sales-bars {
+  flex:1; display:flex; background:linear-gradient(transparent calc(50% - .5px),var(--border-hairline) 50%,transparent calc(50% + .5px));
+  border-block:1px solid var(--border-hairline);
+}
+#adminSales .sales-bars button { padding:0; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; position:relative; }
+.sales-bars span { width:68%; max-width:48px; background:var(--plot); opacity:.45; border-radius:6px 6px 1px 1px; min-height:2px; }
+.sales-bars small { position:absolute; top:calc(100% + 6px); font-size:11px; color:var(--text-secondary); }
+.sales-bars [aria-pressed=true] span { opacity:1; }
+.sales-bars [aria-pressed=true] small { color:var(--plot); font-weight:800; }
+#salesDetail { display:grid; gap:3px; padding:11px 13px; border-radius:13px; background:var(--bg-subtle); font-size:12px; }
+#salesDetail span { color:var(--text-secondary); }
+#salesDetail strong { font-size:18px; }
+#adminSales table { border-collapse:collapse; margin-top:10px; width:100%; font-size:13px; text-align:right; }
+#adminSales th,#adminSales td { padding:11px 6px; border-bottom:1px solid var(--border-hairline); }
+#adminSales th:first-child { text-align:left; }
+#adminSales thead { font-size:11px; color:var(--text-secondary); }
+#adminSales tbody tr { cursor:pointer; }
+#adminSales tr.is-selected { background:var(--plot-soft); color:var(--plot); font-weight:700; }
+.sales-note { line-height:1.5; margin-top:12px; }
+@media (max-width:370px) {
+  #adminSales { padding:10px; }
+  #adminSales .sales-metrics button { padding:9px 7px; }
+  #adminSales .sales-periods button,#salesDates input { font-size:11px; }
+  #adminSales table { font-size:12px; }
+}

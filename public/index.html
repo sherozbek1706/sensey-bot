@@ -3618,6 +3618,11 @@
         </div>
         <h2>O‘yinlar</h2>
         <div class="adm-group">
+          <button type="button" class="adm-link" onclick="switchAdminModule('quiz')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM8 16v-3m4 3V8m4 8v-5"/></svg>
+            <span><strong>Meni taniysanmi?</strong><small id="adminMenuQuizSub">Testlar va yangi foydalanuvchilar</small></span>
+            <b id="adminMenuQuizBadge"></b>
+          </button>
           <button type="button" class="adm-link" onclick="switchAdminModule('game')">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h10q4 0 5 11c.4 4-3 5-5 2l-2-3H9l-2 3c-2 3-5 2-5-2Q3 5 7 5ZM6 10h4M8 8v4m7-1h.1m2.8-2h.1"/></svg>
             <span><strong>Millionga yetkaz</strong><small id="adminMenuGameSub">Reyting va bloklar</small></span>
@@ -3628,6 +3633,27 @@
             <span><strong>Omad barabani</strong><small id="adminMenuWheelSub">Story va yutuqlar</small></span>
             <b id="adminMenuWheelBadge"></b>
           </button>
+        </div>
+      </div>
+      <div id="adminModQuiz" hidden>
+        <div id="quizStatsStatus" role="status" class="empty-state">Yuklanmoqda…</div>
+        <div id="quizStatsData" hidden>
+          <div class="aq-totals">
+            <div><span>Test yaratganlar</span><strong id="aqCreators"></strong><small id="aqCount"></small></div>
+            <div><span>Yangi foydalanuvchilar</span><strong id="aqSignups"></strong><small>Test orqali kelgan</small></div>
+          </div>
+          <div class="adm-group">
+            <table>
+              <caption>Davrlar bo‘yicha</caption>
+              <thead><tr><th>Davr</th><th>Mualliflar</th><th>Testlar</th><th>Yangi<br>foydalanuvchilar</th></tr></thead>
+              <tbody id="aqPeriods"></tbody>
+            </table>
+          </div>
+          <div class="aq-notes">
+            <p>Bir kishi bir nechta test yaratsa ham, har bir davrda bir marta sanaladi.</p>
+            <p>Yangi foydalanuvchi botga ilk bor test havolasi orqali kirgan odam. Testni yakunlashi shart emas.</p>
+            <p id="aqSince"></p>
+          </div>
         </div>
       </div>
       <div id="adminModGame" hidden>
@@ -3658,6 +3684,42 @@
 
       <!-- MODUL 1: Daromadlar va Hamyonlar -->
       <div id="adminModOverview" style="display:none;">
+        <section id="adminSales" aria-label="Kunlik savdo">
+          <div class="sales-title"><h2>Kunlik savdo</h2><small>Toshkent vaqti</small></div>
+          <div id="salesLoading" class="empty-state">Yuklanmoqda…</div>
+          <div id="salesReport" hidden>
+            <div class="sales-periods" role="group" aria-label="Hisobot davri">
+              <button type="button" data-period="ten">10 kun</button>
+              <button type="button" data-period="one">Bir kun</button>
+              <button type="button" data-period="range">Oraliq</button>
+              <button type="button" data-period="all">Jami</button>
+            </div>
+            <div id="salesDates" hidden>
+              <label><span id="salesFromLabel">Boshlanishi</span><input type="date" id="salesFrom"></label>
+              <label id="salesToLabel">Tugashi<input type="date" id="salesTo"></label>
+            </div>
+            <p id="salesError" role="alert" hidden></p>
+            <div id="salesContent">
+              <div id="salesRange"></div>
+              <div class="sales-metrics" role="group" aria-label="Grafik ko‘rsatkichi">
+                <button type="button" data-metric="turnoverUzs"><span>Jami tushum</span><b></b><small></small></button>
+                <button type="button" data-metric="starsQty"><span>Sotilgan Stars</span><b></b><small></small></button>
+              </div>
+              <div class="sales-pages" hidden>
+                <button type="button" data-move="-1" aria-label="Oldingi kunlar">‹</button>
+                <span></span>
+                <button type="button" data-move="1" aria-label="Keyingi kunlar">›</button>
+              </div>
+              <div id="salesPlot" role="group" aria-label="Kunlik savdo grafigi"></div>
+              <div id="salesDetail" aria-live="polite"></div>
+              <table aria-label="Kunlar bo‘yicha savdo">
+                <thead><tr><th>Sana</th><th>Tushum, so‘m</th><th>Stars, dona</th></tr></thead>
+                <tbody id="salesRows"></tbody>
+              </table>
+              <p class="sales-note">Tushumga barcha xizmatlar savdosi kiradi. Stars ustunida faqat sotilgan Stars soni ko‘rsatiladi.</p>
+            </div>
+          </div>
+        </section>
         <div class="section-head">
           <h2 class="section-title" style="font-size:15.5px;">💳 Hisoblarimizdagi pullar</h2>
           <span class="section-meta" id="adminBalancesTotalUzs"></span>
@@ -4005,6 +4067,7 @@
   <script src="/million.js"></script>
   <script src="/quiz.js"></script>
   <script src="/admin-game.js"></script>
+  <script src="/admin-sales.js"></script>
   <script src="/gift-art.js"></script>
   <script src="/gifts.js"></script>
   <script src="/stars.js"></script>
@@ -6643,6 +6706,48 @@
     let adminDepFilter = 'pending';
     let adminOrderFilter = 'all';
 
+    let quizStatsRequest = 0;
+    async function loadQuizStats() {
+      if (!currentUser?.isAdmin) return;
+      const version = ++quizStatsRequest;
+      const status = document.getElementById('quizStatsStatus');
+      const panel = document.getElementById('quizStatsData');
+      const badge = document.getElementById('adminMenuQuizBadge');
+      const sub = document.getElementById('adminMenuQuizSub');
+      const number = n => Number(n).toLocaleString('ru-RU');
+      status.textContent = 'Yuklanmoqda…';
+      status.hidden = !panel.hidden;
+      try {
+        const res = await fetch('/api/webapp/quiz/admin/stats', { headers: tgHeaders(), cache: 'no-store' });
+        if (!res.ok) throw new Error();
+        const { periods, trackingSince } = await res.json();
+        if (version !== quizStatsRequest) return;
+        const total = periods.find(row => row.days === 0);
+        badge.textContent = '+' + number(total.signups) + ' yangi';
+        sub.textContent = number(total.creators) + ' muallif · ' + number(total.quizzes) + ' test';
+        document.getElementById('aqCreators').textContent = number(total.creators);
+        document.getElementById('aqCount').textContent = 'Jami ' + number(total.quizzes) + ' ta test';
+        document.getElementById('aqSignups').textContent = number(total.signups);
+        const labels = { 1: 'Bugun', 7: '7 kun', 30: '30 kun' };
+        document.getElementById('aqPeriods').innerHTML = periods.filter(row => row.days).map(row =>
+          `<tr><th scope="row">${labels[row.days]}</th><td>${number(row.creators)}</td><td>${number(row.quizzes)}</td><td>${number(row.signups)}</td></tr>`
+        ).join('');
+        const since = new Date(trackingSince).toLocaleString('ru-RU', {
+          timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+        document.getElementById('aqSince').textContent = 'Yangi foydalanuvchilar ' + since + ' dan boshlab hisoblanadi. Vaqt Toshkent bo‘yicha.';
+        panel.hidden = false;
+        status.hidden = true;
+      } catch {
+        if (version !== quizStatsRequest) return;
+        badge.textContent = '—';
+        sub.textContent = 'Statistika yuklanmadi';
+        panel.hidden = true;
+        status.hidden = false;
+        status.textContent = 'Statistika yuklanmadi. «Yangilash» tugmasini bosing.';
+      }
+    }
+
     function refreshAdminView() {
       if (activeAdminModule === 'game') return gameAdmin.load();
       if (activeAdminModule === 'wheel') return loadAdminWheel(false);
@@ -6662,6 +6767,7 @@
         orders: 'Buyurtmalar',
         referrals: 'Takliflar va bonuslar',
         expenses: 'Xarajatlar',
+        quiz: 'Meni taniysanmi?',
         game: 'Millionga yetkaz',
         wheel: 'Omad barabani'
       };
@@ -6680,6 +6786,8 @@
       document.getElementById('adminModReferrals').style.display = activeAdminModule === 'referrals' ? 'block' : 'none';
       document.getElementById('adminModExpenses').style.display = activeAdminModule === 'expenses' ? 'block' : 'none';
       document.getElementById('adminModGame').hidden = activeAdminModule !== 'game';
+      document.getElementById('adminModQuiz').hidden = activeAdminModule !== 'quiz';
+      if (isMenu || activeAdminModule === 'quiz') loadQuizStats();
       if (activeAdminModule === 'game') gameAdmin.load();
       else gameAdmin.stop();
       if (isMenu) gameAdmin.summary();
@@ -6714,6 +6822,8 @@
     async function loadAdminDashboard() {
       if (!currentUser?.isAdmin) return;
       if (activeAdminModule === 'game') return gameAdmin.load();
+      if (activeAdminModule === 'quiz') return loadQuizStats();
+      if (activeAdminModule === 'menu') loadQuizStats();
       window.gameAdmin?.summary();
       try {
         const res = await fetch(`/api/webapp/admin/dashboard?user_id=${encodeURIComponent(currentUser.telegramId)}&_t=${Date.now()}`, {
@@ -6722,6 +6832,7 @@
         });
         const data = await res.json();
         if (!res.ok || !data.success) {
+          window.adminSales.failed();
           return showToast(data.error || 'Dashboard yuklanmadi');
         }
         adminDataCache = data;
@@ -6733,6 +6844,7 @@
         loadAdminExpenses(true);
         loadAdminWheel(true);
       } catch (e) {
+        window.adminSales.failed();
         showToast('Dashboard xatoligi');
       }
     }
@@ -6741,6 +6853,7 @@
       if (!adminDataCache) return;
       const st = adminDataCache.stats || {};
       const rev = adminDataCache.revenue || {};
+      window.adminSales.update(rev);
       const depSum = rev.deposits || {};
 
       const revSubEl = document.getElementById('adminMenuRevSub');
@@ -6757,7 +6870,7 @@
 
       document.getElementById('adminKpiGrid').innerHTML = `
         <div class="admin-kpi-card">
-          <span class="admin-kpi-label">📅 Bugungi daromad</span>
+          <span class="admin-kpi-label">📅 Bugungi tushum</span>
           <span class="admin-kpi-val">${formatUzs(rev.today?.turnoverUzs || 0)}</span>
           <span class="admin-kpi-sub">${rev.today?.count || 0} ta savdo</span>
         </div>
@@ -6780,9 +6893,19 @@
 
       document.getElementById('adminBreakdownGrid').innerHTML = `
         <div class="admin-kpi-card">
-          <span class="admin-kpi-label">⭐️ Stars & Premium</span>
+          <span class="admin-kpi-label">⭐️ Stars</span>
           <span class="admin-kpi-val">${formatUzs(rev.stars?.turnoverUzs || 0)}</span>
-          <span class="admin-kpi-sub">${rev.stars?.count || 0} ta savdo</span>
+          <span class="admin-kpi-sub">${Number(rev.totalStars || 0).toLocaleString('ru-RU')} dona · ${rev.stars?.count || 0} ta savdo</span>
+        </div>
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label">Telegram Premium</span>
+          <span class="admin-kpi-val">${formatUzs(rev.premium?.turnoverUzs || 0)}</span>
+          <span class="admin-kpi-sub">${rev.premium?.count || 0} ta savdo</span>
+        </div>
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label">🎁 Sovg‘alar</span>
+          <span class="admin-kpi-val">${formatUzs(rev.gifts?.turnoverUzs || 0)}</span>
+          <span class="admin-kpi-sub">${rev.gifts?.count || 0} ta savdo</span>
         </div>
         <div class="admin-kpi-card">
           <span class="admin-kpi-label">🤖 AI & Obunalar</span>
