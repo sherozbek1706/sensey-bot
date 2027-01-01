@@ -43,6 +43,7 @@ router.use((req, res, next) => {
 });
 
 router.use('/million', require('./million'));
+router.use('/quiz', require('./quiz')(getBotUsername));
 router.use('/gifts', require('./gifts'));
 
 /**

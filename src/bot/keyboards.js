@@ -13,6 +13,22 @@ function safeTruncate(str, maxLength = 30) {
 }
 
 const keyboards = {
+  async openQuiz(ctx, payload) {
+    const id = /^quiz_([a-f0-9]{32})$/.exec(payload)?.[1];
+    if (!id || !config.webappUrl?.startsWith('https://') || ctx.chat?.type !== 'private') return false;
+    const url = new URL(config.webappUrl);
+    url.searchParams.set('tab', 'quiz');
+    url.searchParams.set('quiz', id);
+    const lang = ctx.from.language_code?.split('-')[0];
+    const [text, label] = ({
+      uz: ['Meni qanchalik taniysan?', 'Testni ochish'],
+      ru: ['Как хорошо ты меня знаешь?', 'Открыть тест'],
+      en: ['How well do you know me?', 'Open quiz']
+    })[lang] || ['Meni qanchalik taniysan?', 'Testni ochish'];
+    await ctx.reply('🐧 ' + text, Markup.inlineKeyboard([[Markup.button.webApp(label, url.href)]]));
+    return true;
+  },
+
   /**
    * Asosiy menyu (Hozircha faqat WebApp ishlashi uchun eski tugmalar komentga olindi)
    */

@@ -225,6 +225,29 @@ async function initDatabase() {
       WHERE block_reason IS NOT NULL AND blocked_until IS NOT NULL
       ON CONFLICT DO NOTHING;
 
+    CREATE TABLE IF NOT EXISTS friend_quizzes (
+      id TEXT PRIMARY KEY,
+      creator_id BIGINT NOT NULL,
+      creator_name TEXT NOT NULL,
+      category TEXT NOT NULL,
+      lang TEXT NOT NULL,
+      questions JSONB NOT NULL,
+      answers TEXT NOT NULL CHECK (answers ~ '^[01]{10}$'),
+      message TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS quiz_creator ON friend_quizzes (creator_id, created_at DESC);
+    CREATE TABLE IF NOT EXISTS friend_results (
+      quiz_id TEXT REFERENCES friend_quizzes(id) ON DELETE CASCADE,
+      player_id BIGINT NOT NULL,
+      player_name TEXT NOT NULL,
+      guesses TEXT NOT NULL CHECK (guesses ~ '^[01-]{10}$'),
+      score SMALLINT NOT NULL CHECK (score BETWEEN 0 AND 10),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (quiz_id, player_id)
+    );
+    CREATE INDEX IF NOT EXISTS quiz_ranking ON friend_results (quiz_id, score DESC, created_at);
+
     CREATE TABLE IF NOT EXISTS gift_orders (
       id UUID PRIMARY KEY,
       buyer_id BIGINT NOT NULL,

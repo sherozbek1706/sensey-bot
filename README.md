@@ -112,6 +112,18 @@ flowchart TD
     CallAPI --> Deliver[🎉 1 soniyada litsenziya/link beriladi]
 ```
 
+## Meni qanchalik taniysan?
+
+Mini App ichidagi «O‘yinlar» bo‘limida yangi test va «Millionga yetkaz» alohida ochiladi. Test uchun `/app?tab=quiz`, eski o‘yin uchun `/app?tab=game` ishlaydi.
+
+Testlar va natijalar PostgreSQL bazasida saqlanadi. Server ishga tushganda jadvallar yaratiladi. Havoladan kirish uchun bot ishlashi va `WEBAPP_URL` Mini App’ning HTTPS manziliga yo‘naltirilishi kerak. Bot `/start quiz_…` buyrug‘idan keyin aynan shu testni ochadigan tugma chiqaradi. Obunani tasdiqlashda test identifikatori saqlanadi.
+
+Har bir testda 10 ta savol bor. Ishtirokchining birinchi yakunlangan urinishi hisoblanadi. Testni tugatgan har bir kishi muallifning javoblari va matnli xabarini ko‘radi. Barcha ishtirokchilar natijalarini faqat muallif ko‘ra oladi. Muallif «Testlarim» orqali test va natijalarni o‘chirishi mumkin.
+
+`public/quiz-questions.json` ichidagi savol identifikatorlari saqlangan testlarda ishlatiladi. Mavjud identifikatorlarning ma’nosi va javob tartibini saqlang. Shaxsiy savollar va xabarlar muallif yozgan tilda qoladi.
+
+`npm run test:quiz` uch tildagi savollarni tekshiradi. Alohida PostgreSQL sinov bazasini `QUIZ_TEST_DATABASE_URL` orqali ko‘rsatsangiz, vaqtinchalik sxemada API, bot havolalari va natijalarni saqlash ham tekshiriladi. Sinov haqiqiy Telegram xabarlarini yubormaydi.
+
 ## Telegram Gifts
 
 Doimiy sotuvdagi sovg‘alar va animatsiyalar [Telegram katalogidan](https://core.telegram.org/bots/api#getavailablegifts) olinadi. Oluvchining username qiymatini @ belgisi bilan yoki usiz kiritish mumkin.

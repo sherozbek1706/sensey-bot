@@ -20,6 +20,7 @@ function registerStartHandlers(bot) {
         notifyAdminNewUser(bot, regResult.user);
       }
 
+      if (await keyboards.openQuiz(ctx, startPayload)) return;
       const isAdmin = ctx.from.id === config.adminId;
 
       const welcomeText = `👋 <b>Assalomu alaykum, ${ctx.from.first_name}!</b>\n\n` +

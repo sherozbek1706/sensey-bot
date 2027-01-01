@@ -28,7 +28,7 @@ async function isSubscribed(bot, channelId, userId) {
 /**
  * Obuna bo'lishni so'rovchi klaviatura va xabar
  */
-async function getSubscriptionPrompt() {
+async function getSubscriptionPrompt(quiz = '') {
   const channelUsername = config.salesChannelId.replace('@', '');
   const channelUrl = `https://t.me/${channelUsername}`;
   const igUrl = config.instagramProfileUrl || config.wheel?.instagramUrl || '';
@@ -40,7 +40,7 @@ async function getSubscriptionPrompt() {
   if (igEnabled && igUrl) {
     rows.push([Markup.button.url('📸 Instagram sahifaga obuna bo\'lish', igUrl)]);
   }
-  rows.push([Markup.button.callback('✅ Tasdiqlash (Tekshirish)', 'check_subscription')]);
+  rows.push([Markup.button.callback('✅ Tasdiqlash (Tekshirish)', quiz ? 'check_subscription:' + quiz : 'check_subscription')]);
 
   const kb = Markup.inlineKeyboard(rows);
 
@@ -71,7 +71,7 @@ function subscriptionMiddleware(bot) {
     }
 
     // Obunani tekshirish callback tugmasining o'zini o'tkazib yuboramiz
-    if (ctx.callbackQuery && ctx.callbackQuery.data === 'check_subscription') {
+    if (/^check_subscription(?::quiz_[a-f0-9]{32})?$/.test(ctx.callbackQuery?.data)) {
       return next();
     }
 
@@ -88,7 +88,8 @@ function subscriptionMiddleware(bot) {
       await referralService.savePendingReferral(ctx.from.id, refId).catch(() => {});
     }
 
-    const { text, kb } = await getSubscriptionPrompt();
+    const quiz = /^\/start(?:@\w+)?\s+(quiz_[a-f0-9]{32})$/.exec(incomingText)?.[1];
+    const { text, kb } = await getSubscriptionPrompt(quiz);
 
     if (ctx.callbackQuery) {
       await ctx.answerCbQuery('⚠️ Iltimos, avval kanalimizga a\'zo bo\'ling!', { show_alert: true });
@@ -103,7 +104,7 @@ function subscriptionMiddleware(bot) {
  * Obunani tekshirish tugmasi bosilganda
  */
 function registerSubscriptionHandler(bot) {
-  bot.action('check_subscription', async (ctx) => {
+  bot.action(/^check_subscription(?::(quiz_[a-f0-9]{32}))?$/, async (ctx) => {
     const subscribed = await isSubscribed(bot, config.salesChannelId, ctx.from.id);
 
     if (!subscribed) {
@@ -130,6 +131,7 @@ function registerSubscriptionHandler(bot) {
     if (regResult.isNew) {
       notifyAdminNewUser(bot, regResult.user);
     }
+    if (await keyboards.openQuiz(ctx, ctx.match[1])) return;
     const isAdmin = ctx.from.id === config.adminId;
 
     const welcomeText = `👋 <b>Assalomu alaykum, ${ctx.from.first_name}!</b>\n\n` +

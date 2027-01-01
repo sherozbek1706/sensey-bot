@@ -2770,6 +2770,7 @@
     }
   </style>
   <link rel="stylesheet" href="/million.css">
+  <link rel="stylesheet" href="/quiz.css">
   <link rel="stylesheet" href="/admin.css">
   <link rel="stylesheet" href="/gifts.css">
   <link rel="stylesheet" href="/stars.css">
@@ -3022,6 +3023,11 @@
       </div>
     </section>
 
+    <div id="game-picker">
+      <button type="button" id="pick-quiz" onclick="switchTab('quiz')"></button>
+      <button type="button" id="pick-million" onclick="switchTab('game')"></button>
+    </div>
+    <section id="tab-quiz" class="tab-view"></section>
     <section id="tab-game" class="tab-view"></section>
 
     <!-- TAB: OMAD BARABANI -->
@@ -3873,7 +3879,7 @@
         <span class="nav-label" data-i18n="navStars">Stars</span>
       </button>
 
-      <button class="nav-item" data-tab="game" onclick="switchTab('game')">
+      <button class="nav-item" data-tab="game" onclick="switchTab(lastGame)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
           <path d="M7 5h10q4 0 5 11c.4 4-3 5-5 2l-2-3H9l-2 3c-2 3-5.4 2-5-2Q3 5 7 5Z"/>
           <path d="M6 10h4M8 8v4m7-1h.1m2.8-2h.1"/>
@@ -3997,6 +4003,7 @@
 
   <script src="/million-rules.js"></script>
   <script src="/million.js"></script>
+  <script src="/quiz.js"></script>
   <script src="/admin-game.js"></script>
   <script src="/gift-art.js"></script>
   <script src="/gifts.js"></script>
@@ -4108,6 +4115,7 @@
       if (smmPane) smmPane.style.display = isAi ? 'none' : 'block';
     }
 
+    let lastGame = 'quiz';
     function switchTab(tabId) {
       let resolvedTab = tabId === 'wheel' && !document.querySelector('#heroSliderTrack .wheel-ad')
         ? 'stars' : tabId;
@@ -4127,10 +4135,16 @@
       const targetView = document.getElementById(`tab-${resolvedTab}`);
       if (targetView) targetView.classList.add('active');
 
-      const targetNav = document.querySelector(`.nav-item[data-tab="${resolvedTab === 'wheel' ? 'stars' : resolvedTab}"]`);
+      const navId = resolvedTab === 'quiz' ? 'game' : resolvedTab === 'wheel' ? 'stars' : resolvedTab;
+      const targetNav = document.querySelector(`.nav-item[data-tab="${navId}"]`);
       if (targetNav) targetNav.classList.add('active');
 
+      if (navId === 'game') lastGame = resolvedTab;
       document.body.classList.toggle('game-open', resolvedTab === 'game');
+      document.body.classList.toggle('quiz-open', resolvedTab === 'quiz');
+      document.getElementById('pick-quiz').setAttribute('aria-pressed', String(lastGame === 'quiz'));
+      document.getElementById('pick-million').setAttribute('aria-pressed', String(lastGame === 'game'));
+      window.friendQuiz.setActive(resolvedTab === 'quiz');
       document.body.classList.toggle('admin-open', resolvedTab === 'admin');
       if (resolvedTab !== 'admin') window.gameAdmin?.stop();
       window.winterGame?.setActive(resolvedTab === 'game', currentUser.telegramId, currentUser.isAdmin);
@@ -4267,7 +4281,7 @@
         depStep3: 'To\'lov cheki (skrinshot)',
         submitDepBtn: 'Chekni yuborish',
         navStars: 'Stars',
-        navGame: 'O‘yin',
+        navGame: 'O‘yinlar',
         navBonus: 'Bonus',
         navServices: 'Xizmatlar',
         navSubs: 'Obunalar',
@@ -4462,7 +4476,7 @@
         depStep3: 'Чек оплаты (скриншот)',
         submitDepBtn: 'Отправить чек',
         navStars: 'Stars',
-        navGame: 'Игра',
+        navGame: 'Игры',
         navBonus: 'Бонус',
         navServices: 'Услуги',
         navSubs: 'Подписки',
@@ -4657,7 +4671,7 @@
         depStep3: 'Payment receipt (screenshot)',
         submitDepBtn: 'Submit Receipt',
         navStars: 'Stars',
-        navGame: 'Game',
+        navGame: 'Games',
         navBonus: 'Bonus',
         navServices: 'Services',
         navSubs: 'Subs',
@@ -4796,6 +4810,7 @@
     }
 
     function applyLanguage() {
+      window.friendQuiz.setLanguage(currentLang);
       window.winterGame?.setLanguage(currentLang);
       window.giftShop?.translate();
       const flagEl = document.getElementById('langFlag');
@@ -5098,7 +5113,7 @@
         switchStarsPane('gifts');
         document.querySelector('.stars-seg-switcher').scrollIntoView({ block: 'center' });
       }
-      if (initialTab && ['stars', 'bonus', 'services', 'profile', 'wheel', 'game', 'admin'].includes(initialTab)) {
+      if (initialTab && ['stars', 'bonus', 'services', 'profile', 'wheel', 'game', 'quiz', 'admin'].includes(initialTab)) {
         if (initialTab !== 'admin' || currentUser.isAdmin) {
           switchTab(initialTab);
         }

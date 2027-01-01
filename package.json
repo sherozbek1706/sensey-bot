@@ -7,6 +7,7 @@
     "start": "node src/index.js",
     "gift:login": "node scripts/gift-login.mjs",
     "test:gifts": "node scripts/test-gifts.js",
+    "test:quiz": "node scripts/test-quiz.js",
     "dev": "node --watch src/index.js",
     "dev:webapp": "DISABLE_BOT_POLLING=true node --watch src/index.js",
     "migrate:users": "node scripts/migrate-users-to-pg.js",
